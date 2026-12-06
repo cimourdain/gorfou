@@ -242,11 +242,13 @@ use small PNGs drawn with the [icon generator](./icons.md), so they work offline
 with `node app/scripts/generate-mock-images.mjs` after `make icon-fonts`). The cards follow the inspiration applications: fixed-width cards (160 px) with a portrait
 (2:3) cover on top, then the title on one line, the attributes, the tags and the buttons. One
 picture shows alone; several show a left and a right button to see the previous and the next one
-(wrapping around) and a counter such as `2/3`. An element without picture renders no cover at all;
-one whose picture can't be loaded shows the initials of its title. The table shows the first picture
+(wrapping around) and a counter such as `2/3`. An element without picture renders no image, only an
+empty space of the cover's size so that the titles line up; one whose picture can't be loaded shows the
+initials of its title. The table shows the first picture
 only, as a static small cover (40 px wide, no arrows, no counter) in a first column, and nothing for
 an element without picture. An
-`images` attribute is never shown as text, nor offered in the View, Sort or Filter panels.
+`images` attribute is offered in the View menu like the other attributes (ticked, the pictures show; unticked, the
+cards and the table have none), never shown as text, and never offered in the Sort or Filter panels.
 
 The definition's `itemActions` are `ElementAction`s (see [Selection and actions](#selection-and-actions))
 shown as a button each on every card and in the last column of every row. They run on that element

@@ -75,7 +75,8 @@ function tagText(element: ListElement, attribute: ListAttribute): string | null 
 
 /** The attributes the View menu shows, in the structure's order. */
 const shownAttributes = computed<ListAttribute[]>(
-  () => view?.attributes.filter((a) => state.visible.includes(a.key)) ?? []
+  () =>
+    view?.attributes.filter((a) => a.type !== 'images' && state.visible.includes(a.key)) ?? []
 )
 
 /**
@@ -112,6 +113,8 @@ const shown = computed(() =>
 const actions = definition?.actions ?? []
 const itemActions = definition?.itemActions ?? []
 const pictures = definition ? imageKey(definition) : null
+/** Whether the View menu has the pictures ticked. */
+const showPictures = computed(() => pictures !== null && state.visible.includes(pictures))
 
 /**
  * Tells whether an element has at least one picture, and so a cover.
@@ -122,7 +125,7 @@ const pictures = definition ? imageKey(definition) : null
  * hasPictures(element) // true for an element with images: ['a.png']
  */
 function hasPictures(element: ListElement): boolean {
-  return pictures !== null && imagesOf(element, pictures).length > 0
+  return showPictures.value && imagesOf(element, pictures).length > 0
 }
 const selected = ref<Set<string>>(new Set())
 const chosenAction = ref(actions[0]?.key ?? '')
@@ -720,7 +723,6 @@ onMounted(async () => {
         <input
           v-if="actions.length > 0"
           type="checkbox"
-          :class="{ 'list-card-check--bare': !hasPictures(element) }"
           :aria-label="`Select ${element.title}`"
           :checked="selected.has(element.id)"
           @change="toggleSelected(element.id)"
@@ -730,6 +732,7 @@ onMounted(async () => {
           :images="imagesOf(element, pictures)"
           :label="element.title"
         />
+        <div v-else-if="showPictures" class="list-card-nocover" aria-hidden="true"></div>
         <strong class="list-card-title" :title="element.title">{{ element.title }}</strong>
         <template v-for="attribute in shownAttributes" :key="attribute.key">
           <span v-if="tagText(element, attribute) === undefined">
@@ -765,7 +768,7 @@ onMounted(async () => {
               @change="toggleAll"
             />
           </th>
-          <th v-if="pictures" class="list-thumb-cell"><span class="sr-only">Picture</span></th>
+          <th v-if="showPictures" class="list-thumb-cell"><span class="sr-only">Picture</span></th>
           <th>{{ definition.structure.titleLabel }}</th>
           <th v-for="attribute in shownAttributes" :key="attribute.key">{{ attribute.label }}</th>
           <th v-if="itemActions.length > 0"><span class="sr-only">Actions</span></th>
@@ -781,7 +784,7 @@ onMounted(async () => {
               @change="toggleSelected(element.id)"
             />
           </td>
-          <td v-if="pictures" class="list-thumb-cell">
+          <td v-if="showPictures" class="list-thumb-cell">
             <img
               v-if="imagesOf(element, pictures).length > 0"
               class="list-thumb"
@@ -1028,9 +1031,8 @@ onMounted(async () => {
   left: 14px;
   z-index: 1;
 }
-.list-card > input[type='checkbox'].list-card-check--bare {
-  position: static;
-  align-self: flex-start;
+.list-card-nocover {
+  aspect-ratio: 2 / 3;
 }
 .list-card:hover {
   border-color: var(--color-accent);

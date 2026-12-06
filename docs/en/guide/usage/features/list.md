@@ -23,7 +23,8 @@ The search is part of the screen's address, so copying it restores the same sear
 ## Pictures and buttons
 
 Each element is a card with a portrait cover when it has a picture; an element without picture shows
-no cover at all. Some elements have one picture, some several, some none. With several, the arrows on
+an empty space where the cover would be, so the titles line up. The **Images** entry of the View menu
+shows or hides the pictures. Some elements have one picture, some several, some none. With several, the arrows on
 the left and the right of the picture show the previous and the next one, and a counter such as `2/3`
 says which one is shown. The table view shows only the first picture, small and without arrows. Each element has two buttons, **Details** and **Archive** (placeholders: they only log,
 and **Archive** says it skipped an element that is already archived), and the note under the

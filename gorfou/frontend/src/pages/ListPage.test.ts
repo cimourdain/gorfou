@@ -561,7 +561,7 @@ describe('ListPage', () => {
       expect(wrapper.find('.carousel-initials').text()).toBe('D')
     })
 
-    it('shows the first picture in the table and keeps images out of the View menu', async () => {
+    it('shows the first picture in the table', async () => {
       vi.mocked(listElements).mockResolvedValue(rows)
       const wrapper = await mountPage(gallery, '?view=list')
       await flushPromises()
@@ -572,8 +572,21 @@ describe('ListPage', () => {
       expect(wrapper.find('tbody .carousel').exists()).toBe(false) // static: no carousel
       expect(wrapper.find('tbody [aria-label="Next image"]').exists()).toBe(false)
       expect(wrapper.findAll('tbody tr')[2].find('img').exists()).toBe(false)
+    })
+
+    it('offers the pictures in the View menu and hides them when unticked', async () => {
+      vi.mocked(listElements).mockResolvedValue(rows)
+      const wrapper = await mountPage(gallery)
+      await flushPromises()
       await open(wrapper, 'View')
-      expect(wrapper.findAll('.field-option').map((f) => f.text())).toEqual(['Author'])
+      const options = wrapper.findAll('.field-option')
+      expect(options.map((f) => f.text())).toEqual(['Author', 'Covers'])
+      expect(wrapper.findAll('.list-card img').length).toBe(2)
+      // Imageless cards keep the cover's room, so the titles line up.
+      expect(wrapper.findAll('.list-card')[2].find('.list-card-nocover').exists()).toBe(true)
+      await options[1].find('input').setValue(false)
+      expect(wrapper.find('.list-card img').exists()).toBe(false)
+      expect(wrapper.find('.list-card-nocover').exists()).toBe(false)
     })
 
     it('puts the item actions on each element and reports what they do', async () => {

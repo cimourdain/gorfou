@@ -157,10 +157,8 @@ export function viewSettings(definition: ListDefinition): {
 } {
   const modes = definition.viewModes?.length ? definition.viewModes : VIEW_MODES
   const keys = definition.viewAttributes ?? definition.structure.attributes.map((a) => a.key)
-  // An images attribute is the elements' picture, not a field to show as text.
-  const attributes = definition.structure.attributes.filter(
-    (a) => keys.includes(a.key) && a.type !== 'images'
-  )
+  // An images attribute is offered like the others: ticked, the pictures show.
+  const attributes = definition.structure.attributes.filter((a) => keys.includes(a.key))
   const first = definition.defaultVisible ?? attributes.map((a) => a.key)
   return {
     modes,
