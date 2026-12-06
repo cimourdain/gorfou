@@ -32,6 +32,7 @@ describe('pageRoutes', () => {
     expect(routes.filter((route) => route.name).map((route) => [route.name, route.path])).toEqual([
       ['home', '/'],
       ['list', '/list'],
+      ['list-preset', '/list/presets/:id'],
       ['settings', '/settings/general'],
       ['about', '/about']
     ])
@@ -46,6 +47,8 @@ describe('pageRoutes', () => {
   it('has no route, and no redirect, for a hidden page or without any page', () => {
     expect(pageRoutes(pages('list')).map((route) => route.path)).toEqual([
       '/list',
+      '/list/presets',
+      '/list/presets/:id',
       '/:pathMatch(.*)*'
     ])
     expect(pageRoutes([])).toEqual([])

@@ -19,6 +19,7 @@ import {
   type RouterHistory
 } from 'vue-router'
 import type { PageDefinition } from './entries'
+import PresetPage from './pages/PresetPage.vue'
 
 /**
  * Gives the address of a page.
@@ -53,6 +54,13 @@ export function pageRoutes(pages: readonly PageDefinition[]): RouteRecordRaw[] {
     // The settings' sub-page is named for the breadcrumb.
     const meta = page.id === 'settings' ? { title: 'General' } : undefined
     routes.push({ path: pagePath(page.id), name: page.id, component: page.component, meta })
+    if (page.id === 'list') {
+      // The presets of the List page: each one has a page of its own.
+      routes.push(
+        { path: '/list/presets', redirect: pagePath('list'), meta: { title: 'Presets' } },
+        { path: '/list/presets/:id', name: 'list-preset', component: PresetPage }
+      )
+    }
   }
   const [first] = pages
   if (first) routes.push({ path: '/:pathMatch(.*)*', redirect: pagePath(first.id) })

@@ -11,6 +11,7 @@ import { createApp, type App } from 'vue'
 import type { Router, RouterHistory } from 'vue-router'
 import { APP_ENTRIES, type AppEntries } from './appEntries'
 import { LIST_DEFINITION } from './list/definition'
+import { createListSession, LIST_SESSION, type ListSession } from './list/presets'
 import { resolveEntries, resolveMenu, type AppCustomization } from './entries'
 import { createAppRouter } from './router'
 import { createSidebar, SIDEBAR } from './sidebar'
@@ -23,6 +24,8 @@ export interface StartedApp extends AppEntries {
   app: App
   /** Its router, installed on the application. */
   router: Router
+  /** The List page's presets and remembered state. */
+  session: ListSession
 }
 
 /**
@@ -53,10 +56,13 @@ export function createTemplateApp(
   const router = createAppRouter(entries.pages, history)
   const app = createApp(TemplateShell)
   app.provide(APP_ENTRIES, entries)
-  app.provide(SIDEBAR, createSidebar())
+  const sidebar = createSidebar()
+  const session = createListSession(sidebar)
+  app.provide(SIDEBAR, sidebar)
+  app.provide(LIST_SESSION, session)
   if (customization.list) app.provide(LIST_DEFINITION, customization.list)
   app.use(router)
-  return { app, router, ...entries }
+  return { app, router, session, ...entries }
 }
 
 /**
@@ -73,6 +79,7 @@ export function startApp(customization: AppCustomization = {}, selector = '#app'
   try {
     const started = createTemplateApp(customization)
     started.app.mount(selector)
+    void started.session.load()
     console.info(`[template] The application started with ${started.pages.length} page(s)`)
     return started
   } catch (error) {

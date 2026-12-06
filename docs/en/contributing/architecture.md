@@ -364,6 +364,9 @@ pub fn list_elements<R: Runtime>(app: AppHandle<R>) -> Result<Vec<Element>, Stri
 invoke<ListElement[]>('plugin:template|list_elements')
 ```
 
+`AppStorage` (`storage_load`, `storage_save`, `storage_delete`, `collection_get`, `collection_put` and
+`collection_remove`) saves the template's named items; see [Saving data](../gorfou/storage.md).
+
 The storage components behind it (`gorfou/backend/plugin/src/storage/`) are an interface any
 database implements (`Storage`), the template's JSON implementation and one layer, `Database`, that
 validates against the application's structure, seeds, stamps dates and records deletions; Story CPP
@@ -373,7 +376,7 @@ the plugin (`sqlite`, `postgres`), tested by `make tests` (the PostgreSQL ones o
 
 ## Persisted data
 
-**Today the app persists one file:** `elements.json` in the data directory, the elements of the List
+**Today the app persists two files in the data directory.** `presets.json` holds the List presets, saved through `AppStorage` (see [Saving data](../gorfou/storage.md)), and `elements.json` the elements of the List
 page (the application's own data, in the database its folder chooses: here the template's JSON
 implementation), with each element's modification date and the records of deleted elements. It is
 filled with the mock elements of `app/data/mocks.json` when empty, and a file that doesn't match the
@@ -387,7 +390,6 @@ The following is **planned**:
 
   | Data                                      | File                                   | Story |
   | ----------------------------------------- | -------------------------------------- | ----- |
-  | List presets                              | `presets.json`                         | LPR   |
   | Active theme                              | `theme.json` or a general settings key | THM   |
   | Custom themes                             | `custom-themes.json`                   | THM   |
   | Password marker (never the password)      | for example `security.json`            | CPP   |
@@ -397,8 +399,9 @@ The following is **planned**:
 
 - Items that will be synchronized (Story SYN) have a stable identifier, a modification date and a
   record of their deletion; the List's elements already have them.
-- A single Rust module, `AppStorage`, will be the only way to read and write the persisted data
-  (Story CPP). Once a user sets an optional password, it will encrypt that data at rest. There will
+- A single Rust module, `AppStorage` (done for the template's own items), will be the only way to
+  read and write the persisted data (Story CPP finishes it). Once a user sets an optional password,
+  it will encrypt that data at rest. There will
   be no password recovery. The password marker file stays unencrypted. Exported files are plain
   JSON, unless the user protects one with a password of its own (Story IEX).
 - The user will be able to move the data directory to another folder (Story CPP).

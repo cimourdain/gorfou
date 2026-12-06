@@ -11,6 +11,7 @@
  * component as the default.
  */
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { listElements } from '../commands'
 import {
   labelOf,
@@ -31,11 +32,20 @@ import {
   isSet
 } from '../list/filter'
 import { directionLabels, sortElements } from '../list/sort'
-import { useListState } from '../list/listState'
+import { defaultsOf, useListState } from '../list/listState'
+import { useListSession } from '../list/presets'
 import { compileSearch, searchElements } from '../list/search'
 
+const props = defineProps<{ presetId?: string }>()
 const definition = useListDefinition()
-const state = useListState(definition)
+const session = useListSession()
+const router = useRouter()
+const state = useListState(definition, props.presetId ?? null)
+const preset = computed(() => session?.presets.value.find((p) => p.id === props.presetId))
+const saving = ref(false)
+const presetName = ref('')
+const confirmingDelete = ref(false)
+const presetError = ref('')
 const view = definition ? viewSettings(definition) : null
 const elements = ref<ListElement[]>([])
 const loading = ref(true)
@@ -160,6 +170,77 @@ async function runAction(): Promise<void> {
   } finally {
     running.value = false
   }
+}
+
+/**
+ * Saves the page's state as a preset under the typed name, replacing a preset of that name.
+ *
+ * @returns a promise settled when it is saved.
+ * @example
+ * await savePreset()
+ */
+async function savePreset(): Promise<void> {
+  if (!session || presetName.value.trim() === '') return
+  console.info('[template] The user saved a preset')
+  try {
+    await session.save(presetName.value, state)
+    saving.value = false
+    presetName.value = ''
+    presetError.value = ''
+  } catch (error) {
+    console.error('[template] The preset could not be saved:', error)
+    presetError.value = `The preset could not be saved: ${String(error)}`
+  }
+}
+
+/**
+ * Replaces the saved state of the preset being shown with the current one.
+ *
+ * @returns a promise settled when it is saved.
+ * @example
+ * await updatePreset()
+ */
+async function updatePreset(): Promise<void> {
+  if (!session || !props.presetId) return
+  console.info('[template] The user updated a preset')
+  try {
+    await session.update(props.presetId, state)
+    presetError.value = ''
+  } catch (error) {
+    console.error('[template] The preset could not be updated:', error)
+    presetError.value = `The preset could not be updated: ${String(error)}`
+  }
+}
+
+/**
+ * Deletes the preset being shown, after the confirmation, and goes back to the List page.
+ *
+ * @returns a promise settled when it is deleted.
+ * @example
+ * await deletePreset()
+ */
+async function deletePreset(): Promise<void> {
+  if (!session || !props.presetId) return
+  console.info('[template] The user deleted a preset')
+  try {
+    await session.remove(props.presetId)
+    confirmingDelete.value = false
+    await router.replace('/list')
+  } catch (error) {
+    console.error('[template] The preset could not be deleted:', error)
+    presetError.value = `The preset could not be deleted: ${String(error)}`
+  }
+}
+
+/**
+ * Puts the search, the filters, the sort, the layout and the shown attributes back to their defaults.
+ *
+ * @example
+ * resetState()
+ */
+function resetState(): void {
+  console.info('[template] The user reset the list')
+  Object.assign(state, defaultsOf(definition))
 }
 
 /** The filter groups the definition declares, with the values the elements have. */
@@ -447,6 +528,63 @@ onMounted(async () => {
         </label>
       </details>
     </div>
+    <h2 v-if="preset" class="list-preset-name">{{ preset.name }}</h2>
+    <div v-if="session" class="list-presets">
+      <template v-if="!presetId">
+        <button
+          type="button"
+          class="list-save-preset"
+          aria-label="Save preset"
+          title="Save preset"
+          @click="saving = !saving"
+        >
+          💾
+        </button>
+        <button
+          type="button"
+          class="list-reset"
+          aria-label="Reset"
+          title="Reset"
+          @click="resetState"
+        >
+          🧹
+        </button>
+      </template>
+      <template v-else>
+        <button
+          type="button"
+          class="list-update-preset"
+          aria-label="Update preset"
+          title="Update preset"
+          @click="updatePreset"
+        >
+          💾
+        </button>
+        <button
+          type="button"
+          class="list-delete-preset"
+          aria-label="Delete preset"
+          title="Delete preset"
+          @click="confirmingDelete = true"
+        >
+          🗑
+        </button>
+      </template>
+    </div>
+    <form v-if="saving && !presetId" class="list-preset-form" @submit.prevent="savePreset">
+      <label>
+        Preset name
+        <input v-model="presetName" type="text" autofocus />
+      </label>
+      <button type="submit" :disabled="presetName.trim() === ''">Save</button>
+      <button type="button" @click="saving = false">Cancel</button>
+    </form>
+    <div v-if="confirmingDelete" class="list-confirm" role="alertdialog" aria-label="Delete preset">
+      <p>Delete the preset "{{ preset?.name }}"? This cannot be undone.</p>
+      <button type="button" class="list-confirm-delete" @click="deletePreset">Delete</button>
+      <button type="button" @click="confirmingDelete = false">Cancel</button>
+    </div>
+    <p v-if="presetError" class="list-error" role="alert">{{ presetError }}</p>
     <div v-if="actions.length > 0" class="list-actions">
       <button type="button" class="list-select-all" @click="toggleAll">
         {{ selectedElements.length > 0 ? 'Unselect all' : 'Select all' }}
@@ -566,6 +704,14 @@ onMounted(async () => {
 .list-toolbar button[aria-pressed='true'] {
   border-color: var(--color-accent);
   color: var(--color-accent);
+}
+.list-presets,
+.list-preset-form,
+.list-confirm {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
 }
 .list-actions {
   display: flex;

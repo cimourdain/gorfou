@@ -4,5 +4,7 @@
 "$schema" = "schemas/schema.json"
 
 [default]
-description = "Allows every command of the template: is_portable and list_elements."
-permissions = ["allow-is-portable", "allow-list-elements"]
+description = "Allows every command of the template: is_portable, list_elements and the storage commands."
+permissions = ["allow-is-portable", "allow-list-elements",
+  "allow-storage-load", "allow-storage-save", "allow-storage-delete",
+  "allow-collection-get", "allow-collection-put", "allow-collection-remove"]

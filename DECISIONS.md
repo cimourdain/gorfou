@@ -210,6 +210,12 @@ user request, it is added to the section of its topic (and removed from the ques
   ✓ or ✕ mark and a border or strike-through, in the accent and text colors, not by green and red:
   the theme has four tokens and a success/danger pair would be a theme-token change for Story THM
   to take on. The filters travel in the address as JSON (`filters=`).
+- **AppStorage and presets** (2026-12-06): `AppStorage` writes named JSON items and collections
+  straight to files of the data folder (atomic write, damaged file copied to `.damaged.json` before
+  a save), not through LST's `Storage` snapshot interface: that one is the application's database,
+  and the template's own small files need no SQL or server. Story CPP adds encryption in its
+  `read_item`/`write_item`. A preset's id is the slug of its name, so the same name replaces it. The
+  List page's own state is remembered in memory (not in `presets.json`), per the window's session.
 - **License** (2026-12-05): MIT, the most permissive common choice for a public template others
   build on. `LICENSE.md` names the template's author as copyright holder; a project generated from
   the template updates it.

@@ -24,7 +24,18 @@ export {
   type PageDefinition,
   type SettingsSectionDefinition
 } from './entries'
-export { isPortable, listElements } from './commands'
+export {
+  collectionGet,
+  collectionPut,
+  collectionRemove,
+  isPortable,
+  listElements,
+  storageDelete,
+  storageLoad,
+  storageSave,
+  type Collection,
+  type CollectionItem
+} from './commands'
 export {
   labelOf,
   TITLE_FIELD,
@@ -62,6 +73,13 @@ export {
   isRange,
   isSet
 } from './list/filter'
+export {
+  createListSession,
+  presetId,
+  useListSession,
+  type ListSession,
+  type Preset
+} from './list/presets'
 export { directionLabels, sortElements } from './list/sort'
 export { compileSearch, searchElements, type Search } from './list/search'
 export { createLogger, type Logger } from './logger'

@@ -11,16 +11,21 @@ import { computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useAppEntries } from './appEntries'
 import { breadcrumbOf } from './breadcrumb'
+import { useListSession } from './list/presets'
 
 const { pages } = useAppEntries()
 const route = useRoute()
 const router = useRouter()
+const session = useListSession()
 
 /** The items of the current route's breadcrumb. */
 const crumbs = computed(() =>
   breadcrumbOf(route.path, pages, (path) => {
     const title = router.resolve(path).meta.title
-    return typeof title === 'string' ? title : undefined
+    if (typeof title === 'string') return title
+    // A preset's page is named after the preset.
+    const preset = /^\/list\/presets\/([^/]+)$/.exec(path)?.[1]
+    return preset ? session?.presets.value.find((p) => p.id === preset)?.name : undefined
   })
 )
 console.debug('[template] Showing the breadcrumb')

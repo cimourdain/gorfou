@@ -10,6 +10,7 @@
 import { reactive, toRaw, watch } from 'vue'
 import { isSet } from './filter'
 import { useRoute, useRouter, type LocationQuery } from 'vue-router'
+import { useListSession } from './presets'
 import {
   sortSettings,
   VIEW_MODES,
@@ -195,21 +196,45 @@ export function stateToQuery(state: ListState, defaults: ListDefaults): Record<s
  * (replacing the history entry, so typing doesn't fill it); follows the route when it changes.
  *
  * @param definition - the application's definition, which gives the defaults.
+ * @param presetId - the preset the page shows: without an address query the state starts from the
+ * preset's, and never touches the List page's own remembered state. Without it, it starts from the
+ * List page's own remembered state.
  * @returns the reactive state.
  * @example
  * const state = useListState(definition)
  * state.search = '^foo'
  */
-export function useListState(definition: ListDefinition | null = null): ListState {
+export function useListState(
+  definition: ListDefinition | null = null,
+  presetId: string | null = null
+): ListState {
   const route = useRoute()
   const router = useRouter()
   const defaults = defaultsOf(definition)
   const known = definition ? viewSettings(definition).attributes.map((a) => a.key) : undefined
   const sortKeys = definition ? sortSettings(definition).criteria.map((c) => c.key) : undefined
   const filterKeys = definition?.filters
+  const session = useListSession()
+  const fromQuery = Object.keys(route.query).length > 0
+  const remembered = presetId
+    ? session?.presets.value.find((p) => p.id === presetId)?.state
+    : session?.memory.list
   const state = reactive<ListState>(
-    stateFromQuery(route.query, defaults, known, sortKeys, filterKeys)
+    fromQuery || !remembered
+      ? stateFromQuery(route.query, defaults, known, sortKeys, filterKeys)
+      : structuredClone(JSON.parse(JSON.stringify(remembered)))
   )
+  // A preset that finishes loading after the page opened gives its state, unless the user began.
+  if (presetId && !fromQuery && !remembered && session) {
+    const stop = watch(
+      () => session.presets.value.find((p) => p.id === presetId)?.state,
+      (preset) => {
+        if (!preset) return
+        Object.assign(state, structuredClone(JSON.parse(JSON.stringify(preset))))
+        stop()
+      }
+    )
+  }
   // Our own address changes come back through the route: they must not overwrite newer input.
   let pending = 0
   watch(
@@ -221,6 +246,8 @@ export function useListState(definition: ListDefinition | null = null): ListStat
     }),
     (next) => {
       console.debug('[template] Reflecting the list state in the address')
+      if (!presetId && session)
+        session.memory.list = structuredClone(JSON.parse(JSON.stringify(next)))
       pending++
       void router.replace({ query: stateToQuery(next, defaults) }).finally(() => pending--)
     }

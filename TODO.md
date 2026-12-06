@@ -233,117 +233,6 @@ note in `template/UPGRADE_NOTES.md`.
 
 ### 2.3 - Priority 3 — The List page
 
-#### Story LPR - List Presets
-
-**Code:** template: presets, their pages and sidebar entries in `template/frontend/src/`, and Rust
-code persisting them in `template/backend/plugin/`; a third-party plugin used to persist them
-(LPR-03) is wired in `template/backend/host/`. Repository: the List guide page; that plugin's
-JavaScript package in the root `package.json`.
-
-##### LPR-00 - Refinement - Design what a preset captures and how its page behaves
-
-- **Type:** Feature.
-- **Agent:** most-capable model / medium effort — the isolation rule between the List page's own
-  state and a preset's is easy to get subtly wrong.
-- **Pre-requisites:** none.
-- **Context:** neither Story has defined yet what exactly a preset saves nor how visiting one
-  must never leak into the List page's own, separately-remembered state.
-- **Functional description/requirements this Refinement settles, building LPR-01..05:**
-  - A preset captures the whole `useListState()` object (LST-04): search, filters, sort order,
-    view mode and visible attributes.
-  - The List page (`/list`) keeps **its own** state across visits (as long as the window stays
-    open); a preset's own page (`/list/presets/:id`) opens with **the preset's** state instead,
-    never touches the List page's own state, and changes made while visiting a preset aren't saved
-    unless the user explicitly updates it (LPR-04).
-  - Builds LPR-01 (save), LPR-02 (preset page + sidebar entry), LPR-06 (storage component), LPR-03
-    (persistence), LPR-04
-    (update/delete), LPR-05 (reset), each an `Action` task.
-
-##### LPR-01 - Action - Add "Save preset"
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — a form plus the save action.
-- **Pre-requisites:** LPR-00.
-- **Context:** there is no way to persist the current List page state yet.
-- **Functional description:** a floppy-disk "Save preset" button, next to the Filter/Sort/View
-  icons, names the current state and saves it as a preset.
-- **Functional requirements:**
-  - Saving under a name that already exists for an existing preset replaces it (same id).
-
-##### LPR-02 - Action - Add the preset's own page and its sidebar entry
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — a route + NAV-02's reserved sidebar slot.
-- **Pre-requisites:** LPR-01.
-- **Context:** saved presets (LPR-01) aren't reachable or visible anywhere yet.
-- **Functional description:** every saved preset appears under List in the sidebar (per LPR-00's
-  isolation rule) and opens its own page, titled after it, showing the elements under that
-  preset's own search/filters/sort/view.
-- **Functional requirements:**
-  - Navigating away from a preset's page and back to "List" shows the List page's own state,
-    unaffected by having visited the preset.
-
-##### LPR-06 - Action - Add the template's storage component for named items
-
-- **Type:** Feature.
-- **Agent:** most-capable model / medium effort — the layer every saved file goes through, and
-  which encryption is later added to.
-- **Pre-requisites:** none (the List page is built).
-- **Context:** the template's own data (presets, themes, settings) has no common way to be saved.
-- **Functional description:** a feature saves and loads a named item, without handling files.
-- **Functional requirements:**
-  - `AppStorage`, in the template's backend, saves, loads and deletes named JSON items in the app's
-    data directory, over LST-00's storage layer; the frontend calls it through typed commands and
-    needs no access to the file system.
-  - A name can't lead outside the data directory.
-  - An interrupted write keeps the former content; a damaged item is reported and never silently
-    replaced.
-  - It records identifiers, modification dates and deletions for lists of items (Story SYN).
-  - It writes plain JSON; CPP-03 adds encryption inside it without changing its callers.
-  - Tests cover each of these.
-
-##### LPR-03 - Action - Persist presets to disk
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — presets saved through the template's storage component.
-- **Persisted data impact:** adds a `presets.json` file in the app's data directory; no migration
-  needed (first version).
-- **Pre-requisites:** LPR-02, LPR-06.
-- **Context:** presets only live in memory so far; they disappear on restart.
-- **Functional description:** presets created, updated or deleted survive an app restart.
-- **Functional requirements:**
-  - Presets are saved through `AppStorage` (LPR-06) as `presets.json`, and loaded on startup;
-    no file is written directly.
-  - Each preset has a stable identifier and a modification date, and a deletion is recorded, for
-    Story SYN's merge.
-
-##### LPR-04 - Action - Add Update and Delete on a preset's page
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — two actions, available only on a preset's own page.
-- **Pre-requisites:** LPR-03.
-- **Context:** a preset, once saved, can't be changed or removed yet.
-- **Functional description:** on a preset's own page (never on the plain List page, per the
-  request), the floppy-disk icon becomes **Update preset** (replaces its saved state with the
-  current one) and a bin icon is **Delete preset** (after a confirmation dialog).
-- **Functional requirements:**
-  - Deleting a preset removes its sidebar entry and its own route stops resolving; no undo.
-
-##### LPR-05 - Action - Add Reset on the List page
-
-- **Type:** Feature.
-- **Agent:** small/fast model / low effort — one button clearing the page's own state.
-- **Pre-requisites:** LPR-02.
-- **Context:** there is no quick way back to the defaults yet; the request specifically asks for
-  reset to be on the List page, not on preset pages.
-- **Functional description:** a broom icon, next to Save preset, on the **List page only**,
-  clears the search, every filter, restores the definition's default sort and the default
-  view (mode + every attribute shown).
-- **Functional requirements:**
-  - The button is not offered on a preset's own page (presets are changed only via Update, LPR-04).
-- **Technical details:** close out `list.md`'s "Presets" section with its screenshots (saving a
-  preset, a preset's own page).
-
 ### 2.4 - Priority 4 — Settings and About
 
 #### Story SET - Settings Shell and General Page
@@ -394,7 +283,7 @@ new preset fields needs. Repository: `docs/en/guide/usage/features/presets.md`.
 - **Persisted data impact:** adds `showInSidebar` (boolean) and `sidebarName` (optional string) to
   each entry of `presets.json` (Story LPR-03); both default to "shown"/unset for presets saved
   before this task.
-- **Pre-requisites:** LPR-03, SET-01.
+- **Pre-requisites:** SET-01.
 - **Context:** `/settings/presets` is still an empty sub-page stub; List presets (Story LPR) exist
   but can't yet be reordered, hidden from the sidebar or given a distinct sidebar name.
 - **Functional description:** Settings → Presets lists every saved preset in its current sidebar
@@ -463,7 +352,7 @@ move to the tokens (THM-01); `docs/en/guide/usage/features/themes.md` and the ar
 
 - **Type:** Feature.
 - **Agent:** capable model / high effort — palettes plus the mock-preview gallery grid.
-- **Pre-requisites:** THM-01, LPR-06.
+- **Pre-requisites:** THM-01.
 - **Context:** `/settings/themes` is still an empty stub; only one (default) palette exists.
 - **Functional description:** Settings → Themes shows a gallery, one tile per included theme, each
   previewed live on the mock pages (THM-00); clicking a tile applies it at once and it's
@@ -561,7 +450,7 @@ plugin's JavaScript package in the root `package.json`;
 
 - **Type:** Feature.
 - **Agent:** capable model / medium effort — a file-save dialog plus a JSON serializer.
-- **Pre-requisites:** LPR-03, THM-02, SET-01.
+- **Pre-requisites:** THM-02, SET-01.
 - **Context:** `/settings/import-export` is still an empty stub; presets and themes can't be moved
   between installs or backed up.
 - **Functional description:** "Export settings…" asks where to save, then writes a JSON file
@@ -664,7 +553,7 @@ in `docs/en/`.
 - **Agent:** most-capable model / medium effort — a cross-cutting module every other
   persisted-data Story (LPR, THM, IEX, BGT, LOG) ends up going through; getting its contract and
   the no-recovery trade-off right matters more than any single task.
-- **Pre-requisites:** SET-02, LPR-06, LPR-03, THM-02, THM-03.
+- **Pre-requisites:** SET-02, THM-02, THM-03.
 - **Context:** presets and themes already go through `AppStorage` (LPR-06), and the database
   through Story LST's storage layer, both in clear; nothing lets a user relocate or encrypt their
   data.
@@ -738,7 +627,7 @@ in `docs/en/`.
 - **Persisted data impact:** adds an unencrypted marker file (e.g. `security.json`) recording
   whether a password is set and the data needed to verify an attempt and derive the key (a salt
   and a verification token — never the password, never the derived key).
-- **Pre-requisites:** CPP-02, LPR-06.
+- **Pre-requisites:** CPP-02.
 - **Context:** CPP-02 lets a user set a password; nothing reads/writes an encrypted file yet.
 - **Functional description:** setting a password (CPP-02) re-encrypts every existing persisted
   slot and the database's content with it; removing it decrypts them back to plain content; every
@@ -758,7 +647,7 @@ in `docs/en/`.
 - **Type:** Precision (refines an existing task).
 - **Agent:** capable model / medium effort — checks and wiring once CPP-03 exists; no behavior
   change when no password is set.
-- **Pre-requisites:** CPP-03, LPR-03, THM-02, THM-03.
+- **Pre-requisites:** CPP-03, THM-02, THM-03.
 - **Context:** presets, themes (through `AppStorage`) and the application's database (Story LST)
   were written before encryption existed.
 - **Functional description:** no visible change when no password is set; once one is set, presets

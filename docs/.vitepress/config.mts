@@ -43,6 +43,7 @@ export default ({ mode }: { mode: string }) =>
                 { text: 'Pages and settings', link: 'pages' },
                 { text: 'Backend commands', link: 'backend' },
                 { text: 'List page and data', link: 'list' },
+                { text: 'Saving data', link: 'storage' },
                 { text: 'Logging', link: 'logging' },
                 { text: 'Tauri and window title', link: 'tauri' },
                 { text: 'Icons', link: 'icons' },

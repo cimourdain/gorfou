@@ -14,6 +14,12 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### The List presets
+
+In your plugin's setup (`app/backend/src/lib.rs`), after opening the database, manage the template's
+storage: `app.manage(tauri_plugin_template::app_storage::AppStorage::new(data_dir))`. The presets
+are saved in `presets.json` of the data folder.
+
 ### The template has a List page and its storage
 
 Add the application's data to your application folder: `data/structure.json` (the structure) and

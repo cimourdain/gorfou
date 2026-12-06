@@ -1,9 +1,7 @@
 # List
 
-The List screen shows your elements, one row each, with their attributes. This page grows as the
-screen does; for now it covers searching.
-
-Will cover next: presets.
+The List screen shows your elements with their attributes. This page covers searching, the layout,
+sorting, filtering, selecting elements to run actions on, and presets.
 
 ## Search
 
@@ -68,3 +66,24 @@ or failed on, and why.
 ![Two elements selected in the table, and the note after running the placeholder action](../../images/list-actions.png)
 
 The example action only logs how many elements are selected: it changes nothing.
+
+## Presets
+
+A preset is a name for a whole arrangement of the List screen: its search, filters, sort, layout and
+shown attributes.
+
+- **Save:** on the List screen, press the floppy-disk button, type a name and press **Save**.
+  Saving under a name that already exists replaces that preset. The preset appears under **List**
+  in the menu (while it is expanded) and survives restarts.
+- **Open:** choose it in the menu. Its own screen, titled with its name, opens with the preset's
+  arrangement. What you change there is not saved unless you update the preset, and the List
+  screen keeps its own arrangement, whatever you did in a preset.
+- **Update and delete:** on a preset's screen only, the floppy-disk button updates the preset with the
+  current arrangement and the bin button deletes it, after a confirmation. A deleted preset
+  disappears from the menu, and cannot be restored.
+- **Reset:** on the List screen only, the broom button clears the search and the filters and puts
+  back the default sort, layout and attributes.
+
+![The List screen with the menu showing two presets, and the name of a new preset being typed](../../images/list-presets-save.png)
+
+![The screen of the preset "Ada by size", with the update and delete buttons](../../images/list-presets-page.png)

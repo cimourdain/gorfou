@@ -295,6 +295,42 @@
       "type": "string",
       "oneOf": [
         {
+          "description": "Enables the collection_get command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-collection-get",
+          "markdownDescription": "Enables the collection_get command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the collection_get command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-collection-get",
+          "markdownDescription": "Denies the collection_get command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the collection_put command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-collection-put",
+          "markdownDescription": "Enables the collection_put command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the collection_put command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-collection-put",
+          "markdownDescription": "Denies the collection_put command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the collection_remove command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-collection-remove",
+          "markdownDescription": "Enables the collection_remove command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the collection_remove command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-collection-remove",
+          "markdownDescription": "Denies the collection_remove command without any pre-configured scope."
+        },
+        {
           "description": "Enables the is_portable command without any pre-configured scope.",
           "type": "string",
           "const": "allow-is-portable",
@@ -319,10 +355,46 @@
           "markdownDescription": "Denies the list_elements command without any pre-configured scope."
         },
         {
-          "description": "Allows every command of the template: is_portable and list_elements.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`",
+          "description": "Enables the storage_delete command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-storage-delete",
+          "markdownDescription": "Enables the storage_delete command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the storage_delete command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-storage-delete",
+          "markdownDescription": "Denies the storage_delete command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the storage_load command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-storage-load",
+          "markdownDescription": "Enables the storage_load command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the storage_load command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-storage-load",
+          "markdownDescription": "Denies the storage_load command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the storage_save command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-storage-save",
+          "markdownDescription": "Enables the storage_save command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the storage_save command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-storage-save",
+          "markdownDescription": "Denies the storage_save command without any pre-configured scope."
+        },
+        {
+          "description": "Allows every command of the template: is_portable, list_elements and the storage commands.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows every command of the template: is_portable and list_elements.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`"
+          "markdownDescription": "Allows every command of the template: is_portable, list_elements and the storage commands.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`"
         }
       ]
     }

@@ -180,6 +180,25 @@ export const list: ListDefinition = { structure, searchedFields: ['title'], acti
 
 ![Two elements selected, with the report of the placeholder action](./images/list-actions.png)
 
+## Presets
+
+A preset is a named copy of the page's whole state (`ListState`), saved through the template's
+[storage](./storage.md) as the `presets` collection (`presets.json`). `createListSession(sidebar)`
+makes the session the application provides (`useListSession()` reads it): `presets`, `load()`, `save(name,
+state)`, `update(id, state)` and `remove(id)`, and `memory`, the List page's own state. A preset's id comes
+from its name (`presetId('Ada by size')` is `ada-by-size`), so saving an existing name replaces it.
+
+The isolation rule: the List page (`/list`) keeps its own state while the window is open, and a
+preset's page (`/list/presets/:id`) starts from the preset's state, never reads or writes the List
+page's, and changes nothing saved until **Update preset**. Every preset is listed in the sidebar's
+`presets` group under List. Deleting a preset asks for a confirmation and leads back to `/list`; an
+unknown preset's address does too. The buttons: save (List page), reset (List page only), update and
+delete (preset pages only).
+
+![The sidebar listing two presets, with the save form open](./images/list-presets-save.png)
+
+![A preset's page, titled with its name](./images/list-presets-page.png)
+
 ## Sort
 
 The Sort menu offers the definition's `sortCriteria` (`title` and/or attribute keys; all of them
@@ -203,7 +222,7 @@ export const list: ListDefinition = {
 
 `useListState(definition)` holds the page's whole state (`search`, `view`, `visible`, `filters`, `sort`) as one reactive
 object and reflects it in the address's query string (`#/list?q=pay&view=list&attrs=owner,size&sort=owner:asc,size:desc&filters={…}` (the filters as JSON)): a link restores the page. Every default is left out of the address. A
-later List Story adds its key to `ListState`, `stateFromQuery` and `stateToQuery`.
+later feature adds its key to `ListState`, `stateFromQuery` and `stateToQuery`.
 
 ```ts
 import { useListState } from '@template/frontend'

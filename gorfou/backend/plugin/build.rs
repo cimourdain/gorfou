@@ -5,7 +5,16 @@
 //! to the application's build through the `links` key. Exports nothing.
 
 /// The plugin's commands: each needs a permission to be called from the frontend.
-const COMMANDS: &[&str] = &["is_portable", "list_elements"];
+const COMMANDS: &[&str] = &[
+    "is_portable",
+    "list_elements",
+    "storage_load",
+    "storage_save",
+    "storage_delete",
+    "collection_get",
+    "collection_put",
+    "collection_remove",
+];
 
 /// Generates the plugin's permission files.
 ///

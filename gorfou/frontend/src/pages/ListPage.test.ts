@@ -4,7 +4,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { listElements } from '../commands'
+import { collectionGet, collectionPut, collectionRemove, listElements } from '../commands'
+import { defaultsOf, type ListState } from '../list/listState'
+import { createListSession, LIST_SESSION } from '../list/presets'
+import { createSidebar } from '../sidebar'
 import {
   LIST_DEFINITION,
   type ElementAction,
@@ -13,7 +16,12 @@ import {
 } from '../list/definition'
 import ListPage from './ListPage.vue'
 
-vi.mock('../commands', () => ({ listElements: vi.fn() }))
+vi.mock('../commands', () => ({
+  listElements: vi.fn(),
+  collectionGet: vi.fn(),
+  collectionPut: vi.fn(),
+  collectionRemove: vi.fn()
+}))
 
 const books: ListDefinition = {
   structure: {
@@ -315,6 +323,133 @@ describe('ListPage', () => {
       await wrapper.find('.list-run').trigger('click')
       await flushPromises()
       expect(wrapper.find('.list-report').text()).toContain('failed: the service is down')
+    })
+  })
+
+  describe('presets', () => {
+    const rows = [
+      element('1', 'Dune', { author: 'Herbert' }),
+      element('2', 'Emma', { author: 'Austen' })
+    ]
+
+    /** Mounts the page on a session, with the commands of the presets mocked. */
+    async function mountWithSession(presetId?: string, query = '', first?: ListState) {
+      vi.mocked(listElements).mockResolvedValue(rows)
+      vi.mocked(collectionGet).mockResolvedValue({ items: [], deletions: [] })
+      const sidebar = createSidebar()
+      const session = createListSession(sidebar)
+      if (first) session.memory.list = first
+      await session.load()
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [
+          { path: '/list', component: ListPage },
+          { path: '/list/presets/:id', component: ListPage }
+        ]
+      })
+      await router.push(`/list${query}`)
+      const mountIt = (id?: string) =>
+        mount(ListPage, {
+          props: id ? { presetId: id } : {},
+          global: {
+            plugins: [router],
+            provide: { [LIST_DEFINITION as symbol]: books, [LIST_SESSION as symbol]: session }
+          }
+        })
+      const wrapper = mountIt(presetId)
+      await flushPromises()
+      return { wrapper, session, sidebar, router, mountIt }
+    }
+
+    it('saves the state as a preset, replacing one of the same name, and lists it', async () => {
+      const { wrapper, session, sidebar } = await mountWithSession()
+      await wrapper.find('input[type="search"]').setValue('^e')
+      await wrapper.find('.list-save-preset').trigger('click')
+      await wrapper.find('.list-preset-form input').setValue('Only E')
+      await wrapper.find('.list-preset-form').trigger('submit')
+      await flushPromises()
+      expect(collectionPut).toHaveBeenCalledWith('presets', 'only-e', {
+        name: 'Only E',
+        state: expect.objectContaining({ search: '^e' })
+      })
+      expect(sidebar.items.value.presets).toEqual([
+        { id: 'only-e', label: 'Only E', to: '/list/presets/only-e' }
+      ])
+      await wrapper.find('input[type="search"]').setValue('^d')
+      await wrapper.find('.list-save-preset').trigger('click')
+      await wrapper.find('.list-preset-form input').setValue('only e')
+      await wrapper.find('.list-preset-form').trigger('submit')
+      await flushPromises()
+      expect(session.presets.value).toHaveLength(1)
+      expect(session.presets.value[0].state.search).toBe('^d')
+    })
+
+    it("opens a preset's page with its state, and leaves the List page's own state alone", async () => {
+      const { wrapper, session, router, mountIt } = await mountWithSession()
+      await wrapper.find('input[type="search"]').setValue('^e')
+      await flushPromises()
+      await session.save('Mine', { ...defaultsOf(books), search: 'austen' })
+      const own = JSON.stringify(session.memory.list)
+      wrapper.unmount()
+
+      await router.push('/list/presets/mine')
+      const visit = mountIt('mine')
+      await flushPromises()
+      expect((visit.find('input[type="search"]').element as HTMLInputElement).value).toBe('austen')
+      expect(visit.find('.list-preset-name').text()).toBe('Mine')
+      await visit.find('input[type="search"]').setValue('changed')
+      expect(JSON.stringify(session.memory.list)).toBe(own)
+      expect(session.presets.value[0].state.search).toBe('austen')
+      visit.unmount()
+
+      await router.push('/list')
+      const back = mountIt()
+      await flushPromises()
+      expect((back.find('input[type="search"]').element as HTMLInputElement).value).toBe('^e')
+    })
+
+    it('updates and deletes a preset on its own page only, after a confirmation', async () => {
+      const { wrapper, session, router, mountIt } = await mountWithSession()
+      expect(wrapper.find('.list-update-preset').exists()).toBe(false)
+      await session.save('Mine', defaultsOf(books))
+      const visit = mountIt('mine')
+      await flushPromises()
+      expect(visit.find('.list-save-preset').exists()).toBe(false)
+      expect(visit.find('.list-reset').exists()).toBe(false)
+
+      await visit.find('input[type="search"]').setValue('zzz')
+      await visit.find('.list-update-preset').trigger('click')
+      await flushPromises()
+      expect(session.presets.value[0].state.search).toBe('zzz')
+
+      await visit.find('.list-delete-preset').trigger('click')
+      expect(collectionRemove).not.toHaveBeenCalled()
+      expect(visit.find('[role="alertdialog"]').exists()).toBe(true)
+      await visit.find('.list-confirm-delete').trigger('click')
+      await flushPromises()
+      expect(collectionRemove).toHaveBeenCalledWith('presets', 'mine')
+      expect(session.presets.value).toEqual([])
+      expect(router.currentRoute.value.path).toBe('/list')
+    })
+
+    it('resets the page to the defaults', async () => {
+      const { wrapper } = await mountWithSession()
+      await wrapper.find('input[type="search"]').setValue('^e')
+      await wrapper.findAll('[aria-label="Layout"] button')[1].trigger('click')
+      expect(wrapper.find('table').exists()).toBe(true)
+      await wrapper.find('.list-reset').trigger('click')
+      expect((wrapper.find('input[type="search"]').element as HTMLInputElement).value).toBe('')
+      expect(wrapper.find('.list-grid').exists()).toBe(true)
+    })
+
+    it('reports a save that fails', async () => {
+      const { wrapper } = await mountWithSession()
+      vi.mocked(collectionPut).mockRejectedValueOnce('the data folder is not available')
+      await wrapper.find('.list-save-preset').trigger('click')
+      await wrapper.find('.list-preset-form input').setValue('X')
+      await wrapper.find('.list-preset-form').trigger('submit')
+      await flushPromises()
+      expect(wrapper.find('[role="alert"]').text()).toContain('the data folder is not available')
     })
   })
 })

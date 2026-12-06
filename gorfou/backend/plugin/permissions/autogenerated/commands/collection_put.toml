@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-collection-put"
+description = "Enables the collection_put command without any pre-configured scope."
+commands.allow = ["collection_put"]
+
+[[permission]]
+identifier = "deny-collection-put"
+description = "Denies the collection_put command without any pre-configured scope."
+commands.deny = ["collection_put"]

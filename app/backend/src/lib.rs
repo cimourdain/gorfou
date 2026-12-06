@@ -73,6 +73,9 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             };
             let database = data::open(&data_dir)?;
             app.manage(Mutex::new(database));
+            app.manage(tauri_plugin_template::app_storage::AppStorage::new(
+                data_dir,
+            ));
             log::info!("The {PLUGIN_NAME} plugin is ready");
             Ok(())
         })
