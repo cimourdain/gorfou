@@ -6,8 +6,8 @@
  * change here, and a group is hidden with its page. A group without an item shows nothing yet.
  *
  * It is collapsed by default, showing only the icons. It expands while the mouse is over it, or
- * while it holds the keyboard's focus, and collapses when both leave, over the page without moving
- * it.
+ * while it holds the keyboard's focus, and collapses when both leave. It pushes the page aside
+ * rather than covering it.
  *
  * Part of the template's frontend package, which a template update replaces. Exports the
  * component as the default.
@@ -70,68 +70,57 @@ console.debug(`[template] Showing the sidebar with ${pages.length} page(s)`)
 </script>
 
 <template>
-  <div class="sidebar-slot">
-    <nav
-      class="sidebar"
-      :class="{ collapsed }"
-      aria-label="Main"
-      @mouseenter="setExpanded(true)"
-      @mouseleave="setExpanded(false)"
-      @focusin="setExpanded(true)"
-      @focusout="onFocusOut"
-    >
-      <template v-for="(section, index) in [top, bottom]" :key="index">
-        <ul class="sidebar-pages" :class="{ 'sidebar-bottom': index === 1 }">
-          <li v-for="{ page, groups } in section" :key="page.id">
-            <RouterLink
-              :to="pagePath(page.id)"
-              :data-page="page.id"
-              :title="page.title"
-              active-class=""
-              exact-active-class="sidebar-active"
-              aria-current-value="page"
-            >
-              <component :is="page.icon ?? DefaultIcon" />
-              <span class="sidebar-label">{{ page.title }}</span>
-            </RouterLink>
-            <section
-              v-for="{ group, items } in groups"
-              v-show="!collapsed"
-              :key="group.id"
-              :data-group="group.id"
-            >
-              <h2>{{ group.label }}</h2>
-              <ul>
-                <li v-for="item in items" :key="item.id">
-                  <RouterLink :to="item.to">{{ item.label }}</RouterLink>
-                </li>
-              </ul>
-            </section>
-          </li>
-        </ul>
-      </template>
-    </nav>
-  </div>
+  <nav
+    class="sidebar"
+    :class="{ collapsed }"
+    aria-label="Main"
+    @mouseenter="setExpanded(true)"
+    @mouseleave="setExpanded(false)"
+    @focusin="setExpanded(true)"
+    @focusout="onFocusOut"
+  >
+    <template v-for="(section, index) in [top, bottom]" :key="index">
+      <ul class="sidebar-pages" :class="{ 'sidebar-bottom': index === 1 }">
+        <li v-for="{ page, groups } in section" :key="page.id">
+          <RouterLink
+            :to="pagePath(page.id)"
+            :data-page="page.id"
+            :title="page.title"
+            active-class=""
+            exact-active-class="sidebar-active"
+            aria-current-value="page"
+          >
+            <component :is="page.icon ?? DefaultIcon" />
+            <span class="sidebar-label">{{ page.title }}</span>
+          </RouterLink>
+          <section
+            v-for="{ group, items } in groups"
+            v-show="!collapsed"
+            :key="group.id"
+            :data-group="group.id"
+          >
+            <h2>{{ group.label }}</h2>
+            <ul>
+              <li v-for="item in items" :key="item.id">
+                <RouterLink :to="item.to">{{ item.label }}</RouterLink>
+              </li>
+            </ul>
+          </section>
+        </li>
+      </ul>
+    </template>
+  </nav>
 </template>
 
 <style scoped>
-/* The slot keeps the collapsed width, so that the expanded sidebar covers the page, not moves it. */
-.sidebar-slot {
-  position: relative;
-  flex: none;
-  width: 3.5rem;
-}
 .sidebar {
-  position: absolute;
-  inset: 0 auto 0 0;
-  z-index: 1;
+  flex: none;
   display: flex;
   flex-direction: column;
   width: 12rem;
   padding: 0.5rem;
   box-sizing: border-box;
   border-right: 1px solid var(--color-border);
-  background-color: var(--color-background);
   transition: width 0.15s;
 }
 .sidebar.collapsed {

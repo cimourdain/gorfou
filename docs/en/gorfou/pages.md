@@ -130,14 +130,14 @@ on a page even when `home` is hidden. The router keeps its addresses in the wind
 ## The sidebar
 
 The sidebar is always visible, beside the page. It is **collapsed by default**: only the icon of
-each page shows. It expands, over the page without moving it, **while the mouse is over it** (or
+each page shows. It expands, **pushing the page aside** rather than covering it, **while the mouse is over it** (or
 while it holds the keyboard's focus), showing the titles, and collapses when the mouse leaves.
 Choosing a page doesn't change it. Each page has an `icon`, a component drawing an SVG in the
 text's color: `svgIcon(name, paths)` makes one from the paths of a 24 by 24 drawing, as the reports
 example above does. A page without an `icon` gets a circle. The title stays the link's tooltip and
 its name for screen readers when collapsed.
 
-![The window with the sidebar expanded under the mouse: Home and List, then Settings and About at the bottom, each with its icon](./images/sidebar-expanded.png)
+![The window with the sidebar expanded under the mouse and the page pushed aside: Home and List, then Settings and About at the bottom, each with its icon](./images/sidebar-expanded.png)
 
 The sidebar links to every page of the resolved list, in order, and marks the current one: it
 follows `add`, `hide` and `replace` (a replaced `title` is the link's text) with no change.
