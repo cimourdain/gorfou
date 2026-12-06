@@ -472,6 +472,12 @@ default theme, Catppuccin Frappé:
 | `--color-accent`     | Links, the current page and what can be acted on | `#8caaee` |
 | `--color-border`     | The lines between areas and around controls      | `#51576d` |
 
+A theme gives a value to each of these tokens (`THEME_TOKENS` of `gorfou/frontend/src/theme.ts`),
+with an identifier, a name and a light or dark scheme (`AppTheme`); `missingTokens(theme)` lists
+those it forgot. The application declares its own themes in `app/frontend/src/themes.ts`: here
+"Gruvbox Light" (`gruvbox-light`), from Gruvbox's published light palette, whose test fails when a
+token has no value.
+
 A test (`gorfou/frontend/src/theme.test.ts`) checks the values, that every variable a component
 reads is defined and every one defined is read, and that no component writes a color. The theme
 previews of Story THM are not built yet: they will show each page with these tokens.

@@ -7,6 +7,7 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { THEME_TOKENS } from './theme'
 
 // The source of every component of the template's frontend and the application's, by path.
 const SOURCES = {
@@ -27,12 +28,7 @@ describe('the theme tokens', () => {
     expect(value('--color-text')).toBe('#c6d0f5')
     expect(value('--color-accent')).toBe('#8caaee')
     expect(value('--color-border')).toBe('#51576d')
-    expect(defined).toEqual([
-      '--color-background',
-      '--color-text',
-      '--color-accent',
-      '--color-border'
-    ])
+    expect(defined).toEqual([...THEME_TOKENS])
   })
 
   it('are all defined where components read them, and each one is read', () => {

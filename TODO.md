@@ -231,31 +231,6 @@ note in `template/UPGRADE_NOTES.md`.
 
 ### 2.2 - Priority 2 — Application shell
 
-#### Story AC - Application Content
-
-What this application adds to the template, all in the application folder (`app/` here):
-its menu structure, its home page, its background tasks and its own theme. A repository created
-from the template replaces them with its own. The application folder also holds the List page's
-data and definition (Story LST) and the About page's information (Story ABT). The template renders
-and runs them, and provides no home page content and no background task of its own.
-
-**Code:** the declarations are the repository's, in `app/frontend/src/` (and `app/backend/` for
-Rust code); their types and what reads them are the template's, in `template/frontend/src/` (and
-`template/backend/plugin/` where Rust reads them).
-
-##### AC-04 - Action - Define the "Gruvbox Light" theme
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — one palette over NAV-03's tokens.
-- **Pre-requisites:** none (NAV-03 is done: the shell and the theme tokens).
-- **Context:** only the template's default colors exist.
-- **Functional description:** the application brings one theme of its own, "Gruvbox Light".
-- **Functional requirements:**
-  - The theme is declared in the application folder, with a stable identifier, a light color scheme
-    and a value for every token, from Gruvbox's published light palette.
-  - A test fails when a token has no value.
-  - Story THM lists it after the template's themes, and extends it with the tokens it adds.
-
 ### 2.3 - Priority 3 — The List page
 
 #### Story LST - List Page Core, Data Model and Search
@@ -753,7 +728,7 @@ move to the tokens (THM-01); `docs/en/guide/usage/features/themes.md` and the ar
 - **Type:** Feature.
 - **Agent:** most-capable model / high effort — every page built so far needs its colors expressed
   as tokens, and the mock-preview mechanism is reused by every later page/story.
-- **Pre-requisites:** NAV-03, AC-02, LST-02, LVM-02, LFT-01, SET-01.
+- **Pre-requisites:** LST-02, LVM-02, LFT-01, SET-01.
 - **Context:** NAV-03 defined a minimal token set; by this point several pages exist and must all
   be re-expressed over one consistent token set before a gallery/custom themes can work.
 - **Functional description/requirements this Refinement settles, building THM-01..05:**
@@ -1203,7 +1178,7 @@ concrete project replaces them with its own, through the same registry.
 - **Type:** Feature.
 - **Agent:** most-capable model / medium effort — the run/queue/schedule/history data model is
   shared by every later task of this Story and by whichever real tasks a project adds later.
-- **Pre-requisites:** CPP-03, AC-03.
+- **Pre-requisites:** CPP-03.
 - **Context:** nothing executes, queues or schedules a background task yet.
 - **Functional description/requirements this Refinement settles, building BGT-01..06:**
   - A `BackgroundTaskDefinition` registry entry, in Rust: `{ key, label, description, run(options,

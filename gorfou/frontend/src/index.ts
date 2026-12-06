@@ -7,7 +7,7 @@
  * `AppEntryError`, `resolveEntries` and `resolveMenu` (the lists and the menu), `templatePages` and
  * `templateSettingsSections` (the template's lists), `isPortable` (a command), `createLogger` (the logger), and
  * `createAppRouter`, `pageRoutes` and `pagePath` (the routes), and `useSidebar` (the sidebar's
- * groups). The build flavors are in the
+ * groups), and `THEME_TOKENS`, `missingTokens` and the theme types. The build flavors are in the
  * `@template/frontend/appFlavor` entry, usable outside the browser.
  */
 export { createTemplateApp, startApp, type StartedApp } from './app'
@@ -34,6 +34,13 @@ export {
   type SidebarGroup,
   type SidebarItem
 } from './sidebar'
+export {
+  THEME_TOKENS,
+  missingTokens,
+  type AppTheme,
+  type ThemeScheme,
+  type ThemeToken
+} from './theme'
 export { svgIcon } from './icons'
 export { createAppRouter, pagePath, pageRoutes } from './router'
 export { templatePages, templateSettingsSections } from './templateEntries'
