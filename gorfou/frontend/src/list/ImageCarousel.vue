@@ -89,6 +89,8 @@ function move(step: -1 | 1): void {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: none;
+  box-sizing: border-box;
   width: 100%;
   aspect-ratio: 2 / 3;
   overflow: hidden;

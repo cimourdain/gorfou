@@ -12,7 +12,8 @@ Four things, all in the application folder (`app/`):
 1. **The structure**, `app/data/structure.json`, read by the backend and the frontend: the label of
    the element's title and the attributes, each with a `key`, a `label` and a `type` (`text`,
    `number`, `boolean` or `date`).
-2. **The mock elements**, `app/data/mocks.json`: written into the database once, when it is empty.
+2. **The mock elements**, `app/data/mocks.json`, and their pictures, `app/data/images/`: written
+   into the database once, when it is empty (the pictures are embedded in the build).
    Existing data is never overwritten.
 3. **The database**, chosen in `app/backend/src/data.rs`: this application uses the template's JSON
    implementation, `elements.json` in the data folder.
@@ -237,9 +238,12 @@ export const list: ListDefinition = {
 
 An attribute of the type `images` (a list of image addresses, validated by the backend as a list of
 strings) holds an element's pictures; the first such attribute of the structure is used. An address
-can be a file of the application's assets, a URL or a `data:` URI (the mocks of `app/data/mocks.json`
-use small PNGs drawn with the [icon generator](./icons.md), so they work offline; regenerate them
-with `node app/scripts/generate-mock-images.mjs` after `make icon-fonts`). The cards follow the inspiration applications: fixed-width cards (160 px) with a portrait
+can be a URL or a `data:` URI. The mocks of `app/data/mocks.json` name their pictures by file
+instead (`"images": ["images/element-02-1.png"]`): the PNGs are in `app/data/images/`, drawn with the
+[icon generator](./icons.md), embedded in every build by `app/backend/build.rs`, and turned into
+`data:` URIs when `app/backend/src/data.rs` seeds the database for the first time, so they work
+offline. Regenerate them with `node app/scripts/generate-mock-images.mjs` after `make icon-fonts`
+(an element absent from the script has no picture). The cards follow the inspiration applications: fixed-width cards (160 px) with a portrait
 (2:3) cover on top, then the title on one line, the attributes, the tags and the buttons. One
 picture shows alone; several show a left and a right button to see the previous and the next one
 (wrapping around) and a counter such as `2/3`. An element without picture renders no image, only an

@@ -1,18 +1,19 @@
 /**
  * Regenerates the sample pictures of the example elements in app/data/mocks.json: draws each one
- * with the repository's icon generator (gorfou/tools/icon-generator) as a small PNG and stores it
- * in the element's `images` as a data address, so it loads in the app, the dev server and the tests
- * without any extra file. Elements absent from PICTURES get no `images` at all.
+ * with the repository's icon generator (gorfou/tools/icon-generator) as a small PNG file of
+ * app/data/images/, and names it in the element's `images` (`images/<file>.png`, relative to
+ * app/data/). The backend embeds those files in the build and turns them into data addresses when it
+ * seeds the database (app/backend/src/data.rs). Elements absent from PICTURES get no `images`.
  *
  * Run it with `node app/scripts/generate-mock-images.mjs` after `make icon-fonts`. Exports nothing.
  */
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const MOCKS = 'app/data/mocks.json'
 const MANIFEST = 'gorfou/tools/icon-generator/Cargo.toml'
+const IMAGES = 'app/data/images'
 const SIZE = 192
 
 /** Pictures by element id: an emoji and a tile color each. Elements not listed have no picture. */
@@ -28,15 +29,16 @@ const PICTURES = {
   'element-12': [['🍞', '#e5c890']]
 }
 
-const dir = mkdtempSync(join(tmpdir(), 'mock-images-'))
-try {
+rmSync(IMAGES, { recursive: true, force: true })
+mkdirSync(IMAGES, { recursive: true })
+{
   const mocks = JSON.parse(readFileSync(MOCKS, 'utf8'))
   for (const element of mocks) {
     delete element.values.images
     const pictures = PICTURES[element.id] ?? []
     if (pictures.length === 0) continue
     element.values.images = pictures.map(([text, color], index) => {
-      const file = join(dir, `${element.id}-${index}.png`)
+      const file = join(IMAGES, `${element.id}-${index + 1}.png`)
       console.info(`Drawing ${element.id} picture ${index + 1}`)
       execFileSync(
         'cargo',
@@ -45,10 +47,8 @@ try {
           '--image-style', `color: ${color}; border-radius: 0`],
         { stdio: ['ignore', 'inherit', 'inherit'] }
       )
-      return `data:image/png;base64,${readFileSync(file).toString('base64')}`
+      return `images/${element.id}-${index + 1}.png`
     })
   }
   writeFileSync(MOCKS, `${JSON.stringify(mocks, null, 2)}\n`)
-} finally {
-  rmSync(dir, { recursive: true, force: true })
 }

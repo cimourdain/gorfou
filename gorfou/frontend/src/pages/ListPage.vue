@@ -1032,7 +1032,11 @@ onMounted(async () => {
   z-index: 1;
 }
 .list-card-nocover {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
   aspect-ratio: 2 / 3;
+  border: 1px solid transparent;
 }
 .list-card:hover {
   border-color: var(--color-accent);

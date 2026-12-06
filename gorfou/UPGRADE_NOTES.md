@@ -29,6 +29,11 @@ customization (`app/frontend/src/list.ts`). In `app/backend/`, add `serde_json =
 your plugin's setup (`app.manage(Mutex::new(data::open(&dir)?))`). In `gorfou/backend/host`'s tests, nothing to do: they set `GORFOU_DATA_DIR`, which replaces the data
 folder. Without a `list` definition, the List page stays empty.
 
+Mock pictures: put the PNGs in `data/images/`, name them in the mocks (`images/<file>.png`), add
+`base64 = "0.22"` to `[dependencies]` and copy the `embed_images` function of `app/backend/build.rs`
+(plus the `IMAGES` and `resolve_images` parts of `src/data.rs`): the build embeds them and seeding
+turns them into `data:` addresses.
+
 ### The application's backend depends on the template's plugin
 
 For the declaration of background tasks, add to `[dependencies]` in your application folder's

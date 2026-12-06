@@ -379,7 +379,7 @@ the plugin (`sqlite`, `postgres`), tested by `make tests` (the PostgreSQL ones o
 **Today the app persists two files in the data directory.** `presets.json` holds the List presets, saved through `AppStorage` (see [Saving data](../gorfou/storage.md)), and `elements.json` the elements of the List
 page (the application's own data, in the database its folder chooses: here the template's JSON
 implementation), with each element's modification date and the records of deleted elements. It is
-filled with the mock elements of `app/data/mocks.json` when empty, and a file that doesn't match the
+filled with the mock elements of `app/data/mocks.json` when empty (their pictures, `app/data/images/`, are embedded by `app/backend/build.rs` and stored as `data:` addresses), and a file that doesn't match the
 structure of `app/data/structure.json` is reported, never overwritten. The `GORFOU_DATA_DIR`
 environment variable replaces the data directory (the host's tests use it).
 
