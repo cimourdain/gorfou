@@ -231,34 +231,6 @@ note in `template/UPGRADE_NOTES.md`.
 
 ### 2.2 - Priority 2 — Application shell
 
-#### Story LLM - Log Level Management
-
-One logger for the Rust backend and the frontend, whose level depends on the build flavor and can
-be overridden when the application starts. It comes early because every later task logs its steps
-(see [AGENTS.md](./AGENTS.md), "Code Best Practices"). Reading, searching and cleaning the logs
-from the application belongs to Story LOG.
-
-- Levels, from the least to the most detailed: `error`, `warn`, `info`, `debug`, `verbose`
-  (`trace` in Rust's logging crates).
-- Default level per flavor: dev `verbose`, local build `debug`, release `info`.
-- Override: the `LOG_LEVEL` environment variable, read at startup. Its name doesn't depend on
-  the app's name, so a rename leaves it alone.
-
-**Code:** template: the logger in `template/backend/plugin/` and `template/frontend/src/`, which
-the code of `app/` and `template/backend/host/` also logs through; a third-party logging plugin, if
-used, is a direct dependency registered in `template/backend/host/` (`Cargo.toml`, `src/lib.rs`,
-`capabilities/`). Repository: that plugin's JavaScript package in the root `package.json`.
-
-##### LLM-03 - Action - Document the log levels
-
-- **Remaining:** check the commands on the real packages: the Linux AppImage, macOS and Windows
-  (PowerShell), and the log folders of macOS and Windows. Only the Linux dev run was checked.
-- **Type:** Feature.
-- **Agent:** small/fast model / low effort — documentation following LLM-01 and LLM-02.
-- **Pre-requisites:** none.
-- **Acceptance criteria:** the commands of the Installation page's log section start each real
-  package at the `debug` level, and the log files are where it says.
-
 #### Story NAV - Application Shell and Navigation
 
 **Code:** template: the routes, sidebar, layout and first tokens in `template/frontend/src/`.
@@ -1454,7 +1426,7 @@ concrete project replaces them with its own, through the same registry.
 - **Type:** Feature.
 - **Agent:** most-capable model / medium effort — the storage/query shape (and its encryption) is
   shared by every later task of this Story and by whatever the backend ends up logging.
-- **Pre-requisites:** CPP-03, LLM-02.
+- **Pre-requisites:** CPP-03.
 - **Context:** the backend has no stored, queryable logs yet (Story LLM provides the logger and its
   levels); nothing can be searched, filtered or
   cleared.
