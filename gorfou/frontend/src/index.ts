@@ -33,9 +33,19 @@ export {
   type ListAttribute,
   type ListDefinition,
   type ListElement,
-  type ListStructure
+  type ListStructure,
+  type ViewMode,
+  VIEW_MODES,
+  viewSettings
 } from './list/definition'
-export { stateFromQuery, stateToQuery, useListState, type ListState } from './list/listState'
+export {
+  defaultsOf,
+  stateFromQuery,
+  stateToQuery,
+  useListState,
+  type ListDefaults,
+  type ListState
+} from './list/listState'
 export { compileSearch, searchElements, type Search } from './list/search'
 export { createLogger, type Logger } from './logger'
 export {

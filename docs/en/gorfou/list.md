@@ -115,16 +115,37 @@ The search text is a **case-insensitive regular expression** tested against the 
 element. `compileSearch(text, fields)` and `searchElements(elements, search)` do it outside the
 page.
 
+## View modes and shown attributes
+
+The page offers a **Grid** (cards) and a **List** (table, one column per shown attribute) layout,
+and a **View** menu with one checkbox per attribute; the title is always shown. The definition
+decides what is offered, all optional:
+
+```ts
+export const list: ListDefinition = {
+  structure,
+  searchedFields: ['title', 'owner'],
+  viewModes: ['grid', 'list'], // the layouts offered; a single one hides the toggle
+  defaultView: 'list', // the first one when missing
+  viewAttributes: ['owner', 'size', 'created'], // the attributes the menu lets be shown
+  defaultVisible: ['owner'] // shown at first; every viewAttributes key when missing
+}
+```
+
+![The List page as a grid, with the View menu open](./images/list-view-grid.png)
+
+![The same elements as a table showing the Owner and Size attributes](./images/list-view-table.png)
+
 ## The page's state
 
-`useListState()` holds the page's whole state as one reactive object and reflects it in the address's
-query string (`#/list?q=pay`): a link restores the page. Every default is left out of the address. A
+`useListState(definition)` holds the page's whole state (`search`, `view`, `visible`) as one reactive
+object and reflects it in the address's query string (`#/list?q=pay&view=list&attrs=owner,size`): a link restores the page. Every default is left out of the address. A
 later List Story adds its key to `ListState`, `stateFromQuery` and `stateToQuery`.
 
 ```ts
 import { useListState } from '@template/frontend'
 
-const state = useListState()
+const state = useListState(definition)
 state.search = '^foo' // the address becomes #/list?q=%5Efoo
 ```
 

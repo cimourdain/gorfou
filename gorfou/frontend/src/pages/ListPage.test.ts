@@ -21,7 +21,10 @@ const books: ListDefinition = {
   searchedFields: ['title', 'author']
 }
 const stars: ListDefinition = {
-  structure: { titleLabel: 'Star', attributes: [{ key: 'mag', label: 'Magnitude', type: 'number' }] },
+  structure: {
+    titleLabel: 'Star',
+    attributes: [{ key: 'mag', label: 'Magnitude', type: 'number' }]
+  },
   searchedFields: ['title']
 }
 const element = (id: string, title: string, values: ListElement['values']): ListElement => ({
@@ -39,7 +42,10 @@ async function mountPage(definition: ListDefinition | null, query = '') {
   })
   await router.push(`/list${query}`)
   const wrapper = mount(ListPage, {
-    global: { plugins: [router], provide: definition ? { [LIST_DEFINITION as symbol]: definition } : {} }
+    global: {
+      plugins: [router],
+      provide: definition ? { [LIST_DEFINITION as symbol]: definition } : {}
+    }
   })
   return wrapper
 }
@@ -54,7 +60,7 @@ describe('ListPage', () => {
     const wrapper = await mountPage(books)
     expect(wrapper.text()).toContain('Loading')
     await flushPromises()
-    expect(wrapper.findAll('.list-row')).toHaveLength(1)
+    expect(wrapper.findAll('.list-card')).toHaveLength(1)
     expect(wrapper.text()).toContain('Dune')
     expect(wrapper.text()).toContain('Author: Herbert')
     expect(wrapper.text()).toContain('Read: Yes')
@@ -87,22 +93,61 @@ describe('ListPage', () => {
     ])
     const wrapper = await mountPage(books, '?q=^e')
     await flushPromises()
-    expect(wrapper.findAll('.list-row')).toHaveLength(1)
+    expect(wrapper.findAll('.list-card')).toHaveLength(1)
     expect(wrapper.text()).toContain('Emma')
 
-    await wrapper.find('input').setValue('austen')
-    expect(wrapper.findAll('.list-row')).toHaveLength(1)
-    await wrapper.find('input').setValue('zzz')
+    await wrapper.find('input[type="search"]').setValue('austen')
+    expect(wrapper.findAll('.list-card')).toHaveLength(1)
+    await wrapper.find('input[type="search"]').setValue('zzz')
     expect(wrapper.text()).toContain('No match')
-    await wrapper.find('input').setValue('(')
-    expect(wrapper.findAll('.list-row')).toHaveLength(0)
+    await wrapper.find('input[type="search"]').setValue('(')
+    expect(wrapper.findAll('.list-card')).toHaveLength(0)
     expect(wrapper.find('[role="alert"]').text()).toContain('Invalid regular expression')
   })
 
   it('is empty without a definition and never calls the backend', async () => {
     const wrapper = await mountPage(null)
     await flushPromises()
-    expect(wrapper.find('input').exists()).toBe(false)
+    expect(wrapper.find('input[type="search"]').exists()).toBe(false)
     expect(listElements).not.toHaveBeenCalled()
+  })
+
+  it('switches between the grid and the table, and honours the shown attributes', async () => {
+    vi.mocked(listElements).mockResolvedValue([
+      element('1', 'Dune', { author: 'Herbert', read: true })
+    ])
+    const wrapper = await mountPage(books)
+    await flushPromises()
+    expect(wrapper.find('.list-grid').exists()).toBe(true)
+
+    await wrapper.findAll('[aria-label="Layout"] button')[1].trigger('click')
+    expect(wrapper.find('table').exists()).toBe(true)
+    expect(wrapper.findAll('th').map((h) => h.text())).toEqual(['Book', 'Author', 'Read'])
+
+    await wrapper.findAll('.list-view-menu input')[0].trigger('change')
+    expect(wrapper.findAll('th').map((h) => h.text())).toEqual(['Book', 'Read'])
+    await wrapper.findAll('[aria-label="Layout"] button')[0].trigger('click')
+    expect(wrapper.text()).not.toContain('Author: Herbert')
+    expect(wrapper.text()).toContain('Read: Yes')
+  })
+
+  it('offers only the modes and attributes the definition lets', async () => {
+    vi.mocked(listElements).mockResolvedValue([element('1', 'Dune', { author: 'H', read: true })])
+    const wrapper = await mountPage(
+      { ...books, viewModes: ['list'], viewAttributes: ['read'], defaultVisible: [] },
+      ''
+    )
+    await flushPromises()
+    expect(wrapper.find('[aria-label="Layout"]').exists()).toBe(false)
+    expect(wrapper.find('table').exists()).toBe(true)
+    expect(wrapper.findAll('.list-view-menu input')).toHaveLength(1)
+    expect(wrapper.findAll('th').map((h) => h.text())).toEqual(['Book'])
+  })
+
+  it('restores the layout and attributes from the address', async () => {
+    vi.mocked(listElements).mockResolvedValue([element('1', 'Dune', { author: 'H', read: true })])
+    const wrapper = await mountPage(books, '?view=list&attrs=read')
+    await flushPromises()
+    expect(wrapper.findAll('th').map((h) => h.text())).toEqual(['Book', 'Read'])
   })
 })

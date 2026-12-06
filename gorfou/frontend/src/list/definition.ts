@@ -7,7 +7,7 @@
  * Part of the template's frontend package, which a template update replaces.
  *
  * Exports the `AttributeType`, `ListAttribute`, `ListStructure`, `ListElement` and
- * `ListDefinition` types, `LIST_DEFINITION`, `useListDefinition`,
+ * `ListDefinition` and `ViewMode` types, `VIEW_MODES`, `viewSettings`, `LIST_DEFINITION`, `useListDefinition`,
  * `TITLE_FIELD` and `labelOf`.
  */
 import { inject, type InjectionKey } from 'vue'
@@ -45,12 +45,56 @@ export interface ListElement {
   modified: number
 }
 
+/** How the elements are laid out. */
+export type ViewMode = 'grid' | 'list'
+
+/** Every view mode the template knows. */
+export const VIEW_MODES: readonly ViewMode[] = ['grid', 'list']
+
 /** What the application provides for the List page. */
 export interface ListDefinition {
   /** The structure of its data. */
   structure: ListStructure
   /** The fields the search looks in: `title` and/or attribute keys. */
   searchedFields: readonly string[]
+  /** The view modes offered; both when missing. */
+  viewModes?: readonly ViewMode[]
+  /** The view mode at first; the first offered when missing. */
+  defaultView?: ViewMode
+  /** The attribute keys the View menu lets be shown or hidden; every attribute when missing. */
+  viewAttributes?: readonly string[]
+  /** The attribute keys shown at first; every `viewAttributes` key when missing. */
+  defaultVisible?: readonly string[]
+}
+
+/**
+ * Reads the view settings of a definition with their defaults.
+ *
+ * @param definition - the application's definition.
+ * @returns the offered modes, the first mode, the attributes that can be shown, and those shown at
+ * first.
+ * @example
+ * viewSettings(definition).modes // ['grid', 'list']
+ */
+export function viewSettings(definition: ListDefinition): {
+  modes: readonly ViewMode[]
+  mode: ViewMode
+  attributes: readonly ListAttribute[]
+  visible: readonly string[]
+} {
+  const modes = definition.viewModes?.length ? definition.viewModes : VIEW_MODES
+  const keys = definition.viewAttributes ?? definition.structure.attributes.map((a) => a.key)
+  const attributes = definition.structure.attributes.filter((a) => keys.includes(a.key))
+  const first = definition.defaultVisible ?? attributes.map((a) => a.key)
+  return {
+    modes,
+    mode:
+      definition.defaultView && modes.includes(definition.defaultView)
+        ? definition.defaultView
+        : modes[0],
+    attributes,
+    visible: attributes.map((a) => a.key).filter((k) => first.includes(k))
+  }
 }
 
 /** The name the element's title has among the searched fields. */

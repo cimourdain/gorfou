@@ -8,11 +8,21 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { stateFromQuery, stateToQuery, useListState, type ListState } from './listState'
 
 describe('stateFromQuery / stateToQuery', () => {
+  const defaults = { search: '', view: 'grid' as const, visible: ['a', 'b'] }
+
   it('round-trips and leaves out defaults', () => {
-    expect(stateFromQuery({})).toEqual({ search: '' })
-    expect(stateFromQuery({ q: ['a', 'b'] })).toEqual({ search: 'a' })
-    expect(stateToQuery({ search: '' })).toEqual({})
-    expect(stateFromQuery(stateToQuery({ search: '^x|y$' }))).toEqual({ search: '^x|y$' })
+    expect(stateFromQuery({}, defaults)).toEqual(defaults)
+    expect(stateFromQuery({ q: ['a', 'b'] }, defaults).search).toBe('a')
+    expect(stateToQuery(defaults, defaults)).toEqual({})
+    const state = { search: '^x|y$', view: 'list' as const, visible: ['b'] }
+    expect(stateToQuery(state, defaults)).toEqual({ q: '^x|y$', view: 'list', attrs: 'b' })
+    expect(stateFromQuery(stateToQuery(state, defaults), defaults)).toEqual(state)
+  })
+
+  it('ignores an unknown view and unknown attributes', () => {
+    expect(stateFromQuery({ view: 'cube' }, defaults).view).toBe('grid')
+    expect(stateFromQuery({ attrs: 'a,zzz' }, defaults, ['a', 'b']).visible).toEqual(['a'])
+    expect(stateFromQuery({ attrs: '' }, defaults).visible).toEqual([])
   })
 })
 
@@ -40,6 +50,7 @@ describe('useListState', () => {
   it('reads the address, writes changes back and follows the route', async () => {
     const { state, router } = await setup('/list?q=foo')
     expect(state.search).toBe('foo')
+    expect(state.view).toBe('grid')
     state.search = 'bar'
     await nextTick()
     await router.isReady()

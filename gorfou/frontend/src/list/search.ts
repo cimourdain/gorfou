@@ -10,8 +10,7 @@ import { labelOf, TITLE_FIELD, type ListElement } from './definition'
 
 /** A compiled search. */
 export type Search =
-  | { valid: true; test: (element: ListElement) => boolean }
-  | { valid: false; error: string }
+  { valid: true; test: (element: ListElement) => boolean } | { valid: false; error: string }
 
 /**
  * Compiles a search text. An empty text matches every element.

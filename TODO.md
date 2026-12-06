@@ -233,39 +233,6 @@ note in `template/UPGRADE_NOTES.md`.
 
 ### 2.3 - Priority 3 — The List page
 
-#### Story LVM - List View Modes and Attributes
-
-**Code:** template: the toggle and the View menu in `template/frontend/src/`. Repository: the view
-modes and shown attributes in `app/frontend/src/`; `docs/en/guide/usage/features/list.md`.
-
-##### LVM-01 - Action - Add the Grid/List view toggle
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — two layouts over the same data.
-- **Pre-requisites:** none (the List page is built).
-- **Context:** elements are shown as plain rows only; there is no grid.
-- **Functional description:** a toggle switches the same (filtered/sorted) elements between a
-  **Grid** (cards) and a **List** (table-like rows) layout; the choice is part of the page's state
-  (LST-04) so it round-trips through presets later.
-- **Functional requirements:**
-  - Grid shows one card per element (title + visible attributes, see LVM-02).
-  - List shows one row per element in a table, one column per visible attribute.
-
-##### LVM-02 - Action - Add the View menu's attribute visibility
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — a menu over the Element's dynamic attribute set.
-- **Pre-requisites:** LVM-01.
-- **Context:** every attribute is always shown; there is no way to declutter the view.
-- **Functional description:** a View menu lists every attribute the definition lets be shown,
-  each with a show/hide checkbox; the title is always shown. Both Grid cards and List
-  rows honor the current selection.
-- **Functional requirements:**
-  - The menu and the view modes offered come from the application's definition; no attribute name
-    appears in `template/`.
-  - The visible-attributes set is part of the page's state (LST-04).
-- **Technical details:** close out `list.md`'s "View" section with its screenshot.
-
 #### Story LSR - List Sort
 
 **Code:** template: the sort engine and menu in `template/frontend/src/`. Repository: the sort
@@ -360,7 +327,7 @@ Rust code they call); `docs/en/guide/usage/features/list.md`.
 
 - **Type:** Feature.
 - **Agent:** capable model / medium effort — selection state shared across Grid/List.
-- **Pre-requisites:** LVM-01.
+- **Pre-requisites:** none.
 - **Context:** elements can't be selected yet; actions need a selection to act on.
 - **Functional description:** each element (card or row) has a checkbox; a "Select all" link
   selects every currently shown (filtered) element and reads "Unselect all" once any is selected; a
@@ -401,7 +368,7 @@ JavaScript package in the root `package.json`.
 - **Type:** Feature.
 - **Agent:** most-capable model / medium effort — the isolation rule between the List page's own
   state and a preset's is easy to get subtly wrong.
-- **Pre-requisites:** LVM-02, LSR-02, LFT-02.
+- **Pre-requisites:** LSR-02, LFT-02.
 - **Context:** neither Story has defined yet what exactly a preset saves nor how visiting one
   must never leak into the List page's own, separately-remembered state.
 - **Functional description/requirements this Refinement settles, building LPR-01..05:**
@@ -585,7 +552,7 @@ move to the tokens (THM-01); `docs/en/guide/usage/features/themes.md` and the ar
 - **Type:** Feature.
 - **Agent:** most-capable model / high effort — every page built so far needs its colors expressed
   as tokens, and the mock-preview mechanism is reused by every later page/story.
-- **Pre-requisites:** LVM-02, LFT-01, SET-01.
+- **Pre-requisites:** LFT-01, SET-01.
 - **Context:** NAV-03 defined a minimal token set; by this point several pages exist and must all
   be re-expressed over one consistent token set before a gallery/custom themes can work.
 - **Functional description/requirements this Refinement settles, building THM-01..05:**
