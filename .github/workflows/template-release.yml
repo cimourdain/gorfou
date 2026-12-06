@@ -16,7 +16,7 @@
 #     gorfou/scripts/tauri.mjs) and
 #     attaches them to the release:
 #       Linux    AppImage, deb, rpm           x86_64
-#       Windows  NSIS and MSI installers      x86_64
+#       Windows  NSIS and MSI installers, and a portable .zip   x86_64
 #       macOS    disk image (dmg), universal  Apple Silicon (aarch64) and Intel (x86_64)
 #     Nothing is code signed. When updates are signed (gorfou/backend/host/tauri.updater.conf.json), each
 #     also attaches the update bundles' signatures, and macOS the app.tar.gz bundle itself.
@@ -245,12 +245,18 @@ jobs:
           if [ "$UPDATER" = true ]; then args+=(--config gorfou/backend/host/tauri.updater.conf.json); fi
           node gorfou/scripts/tauri.mjs build --flavor release "${args[@]}"
 
+      # The built executable in a .zip, to unpack and run (it relies on the WebView2 runtime).
+      - name: Make the portable archive
+        shell: bash
+        run: node gorfou/scripts/portable-archive.mjs --flavor release
+
       - uses: ./gorfou/actions/upload-release-assets
         with:
           tag: ${{ needs.release-please.outputs.tag_name }}
           files: |
             target/release/bundle/nsis/*-setup.exe
             target/release/bundle/msi/*.msi
+            target/release/bundle/portable/*-portable.zip
 
       - name: Attach the update bundles and signatures
         if: needs.updater-signing.outputs.enabled == 'true'

@@ -247,6 +247,8 @@ form in `template/backend/plugin/` and `template/frontend/` (WPB-02). Repository
 
 ##### WPB-01 - Action - Build and publish the portable archive
 
+- **Remaining:** the Windows acceptance criteria below (unpack and run a CI build's archive, and
+  see it in a release); its documentation is WPB-03's.
 - **Type:** Feature.
 - **Agent:** capable model / medium effort — one more asset in the Windows release job.
 - **Pre-requisites:** none.

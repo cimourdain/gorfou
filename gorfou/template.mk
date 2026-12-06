@@ -161,10 +161,10 @@ build-linux: ## Build the Linux packages (local flavor, on Linux only)
 	@$(MAKE) --no-print-directory check-rust
 	@$(WITH_NODE); $(TAURI) build --flavor local
 
-build-win: ## Build the Windows installers (local flavor, on Windows only)
+build-win: ## Build the Windows installers and portable archive (local flavor, on Windows only)
 	@$(REQUIRE_WINDOWS)
 	@$(MAKE) --no-print-directory check-rust
-	@$(WITH_NODE); $(TAURI) build --flavor local
+	@$(WITH_NODE); $(TAURI) build --flavor local && node gorfou/scripts/portable-archive.mjs --flavor local
 
 # From a shell such as Git Bash: `start` opens the app detached from the terminal.
 run-build-win: ## Build the Windows installers, then run the app (on Windows only)
