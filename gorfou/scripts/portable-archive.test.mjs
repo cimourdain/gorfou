@@ -119,7 +119,7 @@ test('names the archive like the installers', () => {
   assert.equal(archiveName('My App', '1.2.3'), 'My App_1.2.3_x64-portable.zip')
 })
 
-test('lists the executable and the license in a folder', () => {
+test('lists the executable, the license and the marker in a folder', () => {
   const entries = portableEntries('A_1_x64-portable', {
     executable: '/t/a.exe',
     executableName: 'a.exe',
@@ -127,7 +127,7 @@ test('lists the executable and the license in a folder', () => {
   })
   assert.deepEqual(
     entries.map((entry) => entry.path),
-    ['A_1_x64-portable/a.exe', 'A_1_x64-portable/LICENSE.md']
+    ['A_1_x64-portable/a.exe', 'A_1_x64-portable/LICENSE.md', 'A_1_x64-portable/.portable']
   )
 })
 
@@ -145,16 +145,19 @@ test('writes a zip that reads back, with UTF-8 names, and the same bytes twice',
   assert.deepEqual(zipArchive(files), zip)
 })
 
-test('builds the release archive: the executable and the license, in a folder', () => {
+test('builds the release archive: the executable, the license and the marker, in a folder', () => {
   const root = project()
   const { status, folder } = run(root)
   assert.equal(status, 0)
   assert.deepEqual(readdirSync(folder), ['My App_1.2.3_x64-portable.zip'])
   const files = readZip(readFileSync(join(folder, 'My App_1.2.3_x64-portable.zip')))
-  assert.deepEqual(files, {
+  const { ['My App_1.2.3_x64-portable/.portable']: marker, ...rest } = files
+  assert.ok(marker)
+  assert.deepEqual(rest, {
     'My App_1.2.3_x64-portable/my-app.exe': EXE,
     'My App_1.2.3_x64-portable/LICENSE.md': 'The license'
   })
+  assert.match(marker, /portable version/)
 })
 
 test('names the local flavor after its overlay', () => {
@@ -183,4 +186,14 @@ test('fails on an unknown flavor and an unknown argument', () => {
   const root = project()
   assert.match(run(root, ['--flavor', 'dev']).stderr, /unknown flavor "dev"/)
   assert.match(run(root, ['--nope', 'x']).stderr, /unknown or incomplete argument "--nope"/)
+})
+
+test("holds the marker the application's backend looks for", () => {
+  const rust = readFileSync(
+    fileURLToPath(new URL('../backend/plugin/src/commands.rs', import.meta.url)),
+    'utf8'
+  )
+  const [, marker] = /PORTABLE_MARKER: &str = "([^"]+)"/.exec(rust) ?? []
+  const entries = portableEntries('F', { executable: 'a', executableName: 'a.exe', license: 'l' })
+  assert.ok(entries.some((entry) => entry.path === `F/${marker}`))
 })

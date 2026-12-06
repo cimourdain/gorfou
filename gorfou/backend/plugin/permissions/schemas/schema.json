@@ -295,10 +295,22 @@
       "type": "string",
       "oneOf": [
         {
-          "description": "Allows every command of the template: it has none yet.",
+          "description": "Enables the is_portable command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-is-portable",
+          "markdownDescription": "Enables the is_portable command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the is_portable command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-is-portable",
+          "markdownDescription": "Denies the is_portable command without any pre-configured scope."
+        },
+        {
+          "description": "Allows every command of the template: is_portable.\n#### This default permission set includes:\n\n- `allow-is-portable`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows every command of the template: it has none yet."
+          "markdownDescription": "Allows every command of the template: is_portable.\n#### This default permission set includes:\n\n- `allow-is-portable`"
         }
       ]
     }

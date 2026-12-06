@@ -2,16 +2,18 @@
 //! application.
 //!
 //! The application registers it with [`init`], and grants its commands with the `template:default`
-//! permission in a capability. It has no command yet: the template's pages bring them. The
-//! application's own commands are not here, but in its application folder.
+//! permission in a capability. Its commands are in [`commands`]; the template's pages bring more.
+//! The application's own commands are not here, but in its application folder.
 //!
-//! A command added here goes in a `commands` module, in `build.rs`, in `permissions/default.toml`
+//! A command added here goes in the `commands` module, in `build.rs`, in `permissions/default.toml`
 //! and in the `invoke_handler` of [`init`]; the frontend calls it as `plugin:template|<command>`.
 //!
-//! Exports [`init`] and [`PLUGIN_NAME`].
+//! Exports [`init`], [`PLUGIN_NAME`] and the [`commands`] module.
 
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::Runtime;
+
+pub mod commands;
 
 /// The plugin's name: the prefix of its permissions (`template:default`) and of its commands'
 /// names on the frontend (`plugin:template|<command>`).
@@ -33,6 +35,7 @@ pub const PLUGIN_NAME: &str = "template";
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     log::debug!("Building the {PLUGIN_NAME} plugin");
     Builder::new(PLUGIN_NAME)
+        .invoke_handler(tauri::generate_handler![commands::is_portable])
         .setup(|_app, _api| {
             log::info!("The {PLUGIN_NAME} plugin is ready");
             Ok(())

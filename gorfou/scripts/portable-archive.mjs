@@ -12,7 +12,8 @@
  *
  * The archive is `<product name>_<version>_x64-portable.zip`, named like the installers. It holds
  * one folder of the same name, with the executable (named by `mainBinaryName` of the application
- * folder's Tauri configuration) and the license. The product name is the flavor's: its overlay's
+ * folder's Tauri configuration), the license and the `.portable` marker, which tells the application
+ * it is portable (it then offers to see a release instead of installing an update). The product name is the flavor's: its overlay's
  * `productName` when it has one, else the application's. Run it after `tauri build` on Windows.
  *
  * Dependency-free on purpose: it runs in the release workflow without any install, and writes the
@@ -27,6 +28,12 @@ import { fileURLToPath } from 'node:url'
 import { crc32, deflateRawSync } from 'node:zlib'
 
 const FLAVORS = ['release', 'local']
+
+// The marker the application looks for next to its executable (PORTABLE_MARKER of
+// gorfou/backend/plugin/src/commands.rs): it tells the portable form from an installed one.
+const PORTABLE_MARKER = '.portable'
+const MARKER_TEXT =
+  'This file marks the portable version: delete it and the application behaves as installed.\n'
 
 /**
  * Names the archive.
@@ -47,7 +54,8 @@ export function archiveName(productName, version) {
  * @param {string} folder - the archive's top folder, such as `Gorfou_2.0.0_x64-portable`.
  * @param {{executable: string, executableName: string, license: string}} files - the built
  * executable's path and file name, and the license's path.
- * @returns {{path: string, source: string}[]} the entries, in the order they are written.
+ * @returns {({path: string, source: string} | {path: string, data: Buffer})[]} the entries, in the
+ * order they are written: files to read (`source`) and the marker's content (`data`).
  * @example
  * portableEntries('App_1.0.0_x64-portable', { executable: 'target/release/app.exe',
  *   executableName: 'app.exe', license: 'LICENSE.md' })
@@ -56,7 +64,8 @@ export function archiveName(productName, version) {
 export function portableEntries(folder, { executable, executableName, license }) {
   return [
     { path: `${folder}/${executableName}`, source: executable },
-    { path: `${folder}/LICENSE.md`, source: license }
+    { path: `${folder}/LICENSE.md`, source: license },
+    { path: `${folder}/${PORTABLE_MARKER}`, data: Buffer.from(MARKER_TEXT) }
   ]
 }
 
@@ -207,7 +216,7 @@ function main(args) {
   })
   console.log(`Packing ${entries.length} files into ${name}`)
   const archive = zipArchive(
-    entries.map(({ path, source }) => ({ path, data: readFileSync(source) }))
+    entries.map(({ path, source, data }) => ({ path, data: data ?? readFileSync(source) }))
   )
 
   const output = resolve(outputDir || join(target, 'release', 'bundle', 'portable'))
