@@ -12,7 +12,7 @@
 //! start, not by this plugin's setup. The plugin accepts the `plugins > template` configuration the
 //! logger reads.
 //!
-//! Exports [`init`], [`PLUGIN_NAME`] and the [`commands`], [`app_storage`], [`logging`], [`relocation`], [`security`], [`storage`] and [`tasks`] modules.
+//! Exports [`init`], [`PLUGIN_NAME`] and the [`commands`], [`app_storage`], [`logging`], [`relocation`], [`security`], [`storage`], [`task_runner`] and [`tasks`] modules.
 
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::Runtime;
@@ -23,6 +23,7 @@ pub mod logging;
 pub mod relocation;
 pub mod security;
 pub mod storage;
+pub mod task_runner;
 pub mod tasks;
 
 /// The plugin's name: the prefix of its permissions (`template:default`) and of its commands'
@@ -71,7 +72,13 @@ pub fn init<R: Runtime>() -> TauriPlugin<R, Option<logging::Config>> {
             commands::data_folder_request_move,
             commands::data_folder_delete_previous,
             commands::data_folder_open,
-            commands::app_restart
+            commands::app_restart,
+            commands::tasks_state,
+            commands::task_run,
+            commands::task_schedule_put,
+            commands::task_schedule_remove,
+            commands::tasks_retention_set,
+            commands::tasks_purge
         ])
         .setup(|_app, _api| {
             log::info!("The {PLUGIN_NAME} plugin is ready");

@@ -231,8 +231,9 @@ It resolves to `false` in an installed application and under `make run-dev`, and
 
 The application declares its background tasks in one place, `TASKS` in
 `app/backend/src/tasks.rs`: Rust code, so that they don't depend on the window. The template holds
-only the type, `BackgroundTask` of `tauri_plugin_template::tasks`: a `key` (lowercase letters,
-digits and dashes, unique), a `label`, a `description` and `run`, a function returning
+the type, `BackgroundTask` of `tauri_plugin_template::tasks`: a `key` (lowercase letters,
+digits and dashes, unique), a `label`, a `description` and `run`, a function that receives a
+`report` function (call it with a step in words, such as "Step 1 of 3…") and returns
 `Result<(), String>`. The application ships two placeholders, a quick task and a long one. To add
 one:
 
@@ -244,17 +245,31 @@ BackgroundTask {
     description: "Removes the temporary files.",
     run: clean_cache,
 },
+
+fn clean_cache(report: &Report) -> Result<(), String> {
+    report("Step 1 of 2: listing the files…");
+    // …
+    report("Step 2 of 2: removing them…");
+    Ok(())
+}
 ```
 
-where `clean_cache` is a `fn() -> Result<(), String>` of your own. At startup the application checks
-the list and stops with a message naming the key when it is invalid or used twice:
+At startup the application checks the list and stops with a message naming the key when it is
+invalid or used twice:
 
 ```text
 Two background tasks have the key "clean-cache": give each task its own key.
 ```
 
-Nothing runs the tasks yet: the runner and the page that shows them come with the template's Story
-BGT.
+`tauri_plugin_template::task_runner` runs them: **one at a time**, in request order (a panic is a failed
+run, not a crash), at the request of the Settings page or of a schedule (once at a date, or every N
+minutes, hours, days or weeks; one missed while the application was closed runs once at the next
+start). The schedules (collection `task-schedules`) and the history (item `task-history`, kept for 1
+to 365 days, 5 by default, purged at start, hourly and on demand) go through `AppStorage`, so a
+password encrypts them. The runner emits the `template-tasks-changed` event with the whole state after every
+change; the frontend's `useTasksStore()` keeps it, and the commands are `tasks_state`, `task_run`,
+`task_schedule_put`, `task_schedule_remove`, `tasks_retention_set` and `tasks_purge`. The runner is
+started by your plugin's setup (`task_runner::start(app, tasks::TASKS, storage.clone())`).
 
 ## Backend dependencies
 

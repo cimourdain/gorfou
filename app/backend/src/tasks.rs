@@ -1,13 +1,14 @@
 //! The application's background tasks, declared in one place: [`TASKS`]. Their type is the
 //! template's (`tauri_plugin_template::tasks`); what they run is Rust code, so that they don't depend
-//! on the window. Nothing runs them yet: the runner and the tasks page come with the template's
-//! Story BGT. These two are placeholders, a quick task and a long one.
+//! on the window. The template's runner runs them one at a time (Settings → Background Tasks). These two
+//! are **placeholders** to replace with your own: a quick task (about two seconds, two steps) and a
+//! long one (about ten seconds, five steps).
 //!
 //! Exports [`TASKS`].
 
 use std::thread::sleep;
 use std::time::Duration;
-use tauri_plugin_template::tasks::BackgroundTask;
+use tauri_plugin_template::tasks::{BackgroundTask, Report};
 
 /// The application's background tasks. Keys are unique: [`crate::init`] checks them at startup and
 /// stops the application, with a message naming the key, when two are the same.
@@ -15,18 +16,22 @@ pub const TASKS: &[BackgroundTask] = &[
     BackgroundTask {
         key: "quick-task",
         label: "Quick task",
-        description: "A placeholder that finishes at once.",
+        description: "A placeholder that finishes after a couple of seconds.",
         run: quick,
     },
     BackgroundTask {
         key: "long-task",
         label: "Long task",
-        description: "A placeholder that takes a few seconds.",
+        description: "A placeholder that takes about ten seconds, in five steps.",
         run: long,
     },
 ];
 
-/// The quick task: does nothing, successfully.
+/// The quick task: two steps of a second, successfully.
+///
+/// # Arguments
+///
+/// * `report` - called with each step's text.
 ///
 /// # Returns
 ///
@@ -34,17 +39,20 @@ pub const TASKS: &[BackgroundTask] = &[
 ///
 /// # Examples
 ///
+/// ```text
+/// (TASKS[0].run)(&|step| println!("{step}")) // "Step 1 of 2…", "Step 2 of 2…", then Ok(())
 /// ```
-/// use tauri_plugin_application::tasks::TASKS;
-///
-/// assert_eq!((TASKS[0].run)(), Ok(()));
-/// ```
-fn quick() -> Result<(), String> {
+fn quick(report: &Report) -> Result<(), String> {
     log::debug!("Running the quick task");
+    steps(report, 2, Duration::from_secs(1));
     Ok(())
 }
 
-/// The long task: waits for two seconds, successfully.
+/// The long task: five steps of two seconds, successfully.
+///
+/// # Arguments
+///
+/// * `report` - called with each step's text.
 ///
 /// # Returns
 ///
@@ -53,12 +61,20 @@ fn quick() -> Result<(), String> {
 /// # Examples
 ///
 /// ```text
-/// (TASKS[1].run)() // returns Ok(()) after two seconds
+/// (TASKS[1].run)(&|step| println!("{step}")) // five steps over ten seconds, then Ok(())
 /// ```
-fn long() -> Result<(), String> {
+fn long(report: &Report) -> Result<(), String> {
     log::debug!("Running the long task");
-    sleep(Duration::from_secs(2));
+    steps(report, 5, Duration::from_secs(2));
     Ok(())
+}
+
+/// Reports `count` steps ("Step 1 of 3…"), waiting `each` after every one.
+fn steps(report: &Report, count: u32, each: Duration) {
+    for n in 1..=count {
+        report(&format!("Step {n} of {count}…"));
+        sleep(each);
+    }
 }
 
 #[cfg(test)]
@@ -86,7 +102,21 @@ mod tests {
     /// Takes no argument, returns nothing and panics when the assertion fails. Example:
     /// `cargo test quick_task_succeeds`.
     #[test]
+    fn steps_are_reported_in_order() {
+        let seen = std::sync::Mutex::new(Vec::new());
+        super::steps(
+            &|s| seen.lock().unwrap().push(s.to_string()),
+            3,
+            std::time::Duration::ZERO,
+        );
+        assert_eq!(
+            *seen.lock().unwrap(),
+            ["Step 1 of 3…", "Step 2 of 3…", "Step 3 of 3…"]
+        );
+    }
+
+    #[test]
     fn quick_task_succeeds() {
-        assert_eq!((TASKS[0].run)(), Ok(()));
+        assert_eq!((TASKS[0].run)(&|_| {}), Ok(()));
     }
 }

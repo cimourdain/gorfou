@@ -10,7 +10,8 @@
  * protection ones (`securityStatus`, `securitySetPassword`, `securityChangePassword`,
  * `securityRemovePassword`, `securityUnlock`, `textSeal`, `textIsSealed`, `textOpen`) and the data
  * folder ones (`dataFolder`, `dataFolderRequestMove`, `dataFolderDeletePrevious`,
- * `dataFolderOpen`, `appRestart`).
+ * `dataFolderOpen`, `appRestart`) and the background task ones (`tasksState`, `taskRun`,
+ * `taskSchedulePut`, `taskScheduleRemove`, `tasksRetentionSet`, `tasksPurge`) with their types.
  */
 import { invoke } from '@tauri-apps/api/core'
 import type { ListElement } from './list/definition'
@@ -410,4 +411,154 @@ export async function dataFolderOpen(): Promise<void> {
 export async function appRestart(): Promise<void> {
   console.debug('[template] Calling the app_restart command')
   return invoke<void>('plugin:template|app_restart')
+}
+
+/** A registered background task. */
+export interface TaskInfo {
+  /** Its key. */
+  key: string
+  /** Its name. */
+  label: string
+  /** Its description. */
+  description: string
+}
+
+/** One run of a task. */
+export interface TaskRun {
+  /** Its identifier. */
+  id: string
+  /** The key of its task. */
+  task: string
+  /** When it was requested, in milliseconds since the Unix epoch. */
+  requested: number
+  /** When it started. */
+  started: number | null
+  /** When it finished. */
+  finished: number | null
+  /** Where it is. */
+  status: 'queued' | 'running' | 'succeeded' | 'failed'
+  /** The steps the task reported, in order. */
+  steps: string[]
+  /** Why it failed. */
+  error: string | null
+  /** What asked for it: "manual" or "schedule". */
+  trigger: string
+}
+
+/** How often a schedule runs its task. */
+export type TaskFrequency =
+  | { kind: 'once'; at: number }
+  | { kind: 'every'; every: number; unit: 'minutes' | 'hours' | 'days' | 'weeks' }
+
+/** A task's schedule. */
+export interface TaskSchedule {
+  /** Its stable identifier. */
+  id: string
+  /** The key of the task it runs. */
+  task: string
+  /** How often. */
+  frequency: TaskFrequency
+  /** When it runs next, in milliseconds since the Unix epoch. */
+  nextRun: number
+  /** When it was last changed. */
+  modified: number
+}
+
+/** Everything the tasks pages show. */
+export interface TasksSnapshot {
+  /** The registered tasks. */
+  tasks: TaskInfo[]
+  /** The run in progress. */
+  running: TaskRun | null
+  /** The runs waiting, in order. */
+  queued: TaskRun[]
+  /** The past runs, newest first. */
+  history: TaskRun[]
+  /** Every saved schedule. */
+  schedules: TaskSchedule[]
+  /** How many days a run is kept. */
+  retentionDays: number
+  /** The saved data can't be read yet: it is locked. */
+  locked: boolean
+}
+
+/**
+ * Reads everything the tasks pages show.
+ *
+ * @returns the tasks, the run in progress, the queue, the history and the schedules.
+ * @throws when the command fails or its permission is not granted.
+ * @example
+ * const { running, queued } = await tasksState()
+ */
+export async function tasksState(): Promise<TasksSnapshot> {
+  console.debug('[template] Calling the tasks_state command')
+  return invoke<TasksSnapshot>('plugin:template|tasks_state')
+}
+
+/**
+ * Requests a run of a task: it starts at once, or waits behind the running one.
+ *
+ * @param task - the task's key.
+ * @throws a message when the task is unknown or the data is locked.
+ * @example
+ * await taskRun('quick-task')
+ */
+export async function taskRun(task: string): Promise<void> {
+  console.debug('[template] Calling the task_run command')
+  return invoke<void>('plugin:template|task_run', { task })
+}
+
+/**
+ * Adds a schedule, or replaces the one with the given identifier.
+ *
+ * @param id - the schedule to replace, or `null` to add one.
+ * @param task - the task's key.
+ * @param frequency - once at a date, or every N minutes, hours, days or weeks.
+ * @throws a message when the frequency is invalid.
+ * @example
+ * await taskSchedulePut(null, 'quick-task', { kind: 'every', every: 1, unit: 'days' })
+ */
+export async function taskSchedulePut(
+  id: string | null,
+  task: string,
+  frequency: TaskFrequency
+): Promise<void> {
+  console.debug('[template] Calling the task_schedule_put command')
+  return invoke<void>('plugin:template|task_schedule_put', { id, task, frequency })
+}
+
+/**
+ * Removes a schedule.
+ *
+ * @param id - the schedule's identifier.
+ * @example
+ * await taskScheduleRemove('schedule-1')
+ */
+export async function taskScheduleRemove(id: string): Promise<void> {
+  console.debug('[template] Calling the task_schedule_remove command')
+  return invoke<void>('plugin:template|task_schedule_remove', { id })
+}
+
+/**
+ * Sets how many days the history is kept.
+ *
+ * @param days - from 1 to 365.
+ * @throws a message when the number is out of range.
+ * @example
+ * await tasksRetentionSet(30)
+ */
+export async function tasksRetentionSet(days: number): Promise<void> {
+  console.debug('[template] Calling the tasks_retention_set command')
+  return invoke<void>('plugin:template|tasks_retention_set', { days })
+}
+
+/**
+ * Removes every past run now.
+ *
+ * @example
+ * await tasksPurge()
+ */
+export async function tasksPurge(): Promise<void> {
+  console.debug('[template] Calling the tasks_purge command')
+  return invoke<void>('plugin:template|tasks_purge')
 }

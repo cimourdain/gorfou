@@ -82,6 +82,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
                 .with_external(data::DATABASE_FILE);
             let database = data::open(&data_dir, storage.security())?;
             app.manage(Mutex::new(database));
+            tauri_plugin_template::task_runner::start(app, tasks::TASKS, storage.clone());
             app.manage(storage);
             log::info!("The {PLUGIN_NAME} plugin is ready");
             Ok(())

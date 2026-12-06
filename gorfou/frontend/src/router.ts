@@ -19,6 +19,7 @@ import {
   type RouterHistory
 } from 'vue-router'
 import type { PageDefinition, SettingsSectionDefinition } from './entries'
+import SettingsBackgroundTask from './pages/SettingsBackgroundTask.vue'
 import PresetPage from './pages/PresetPage.vue'
 
 /**
@@ -59,12 +60,25 @@ export function pageRoutes(
         name: page.id,
         component: page.component,
         redirect: sections[0] ? `/settings/${sections[0].id}` : undefined,
-        children: sections.map((section) => ({
-          path: section.id,
-          name: `settings-${section.id}`,
-          component: section.component,
-          meta: { title: section.title }
-        }))
+        children: [
+          ...sections.map((section) => ({
+            path: section.id,
+            name: `settings-${section.id}`,
+            component: section.component,
+            meta: { title: section.title }
+          })),
+          // Each background task has a subpage of its own.
+          ...(sections.some((section) => section.id === 'background-tasks')
+            ? [
+                {
+                  path: 'background-tasks/:key',
+                  name: 'settings-background-task',
+                  component: SettingsBackgroundTask,
+                  meta: { heading: sections.find((s) => s.id === 'background-tasks')?.title }
+                }
+              ]
+            : [])
+        ]
       })
       continue
     }

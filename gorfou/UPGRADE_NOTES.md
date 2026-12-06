@@ -14,6 +14,15 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### The background task runner
+
+A task's `run` now receives a `report` function: `fn run(report: &Report) -> Result<(), String>` (with
+`use tauri_plugin_template::tasks::Report`), and calls it with each step in words. In your plugin's
+setup (`app/backend/src/lib.rs`), after building the storage, start the runner:
+`tauri_plugin_template::task_runner::start(app, tasks::TASKS, storage.clone())`. The Settings'
+Background Tasks section lists your tasks; the placeholders of `app/backend/src/tasks.rs` are the
+template's example, replace them with your own.
+
 ### Notifications need the notification plugin
 
 The Settings' Notifications section sends a test notification with Tauri's notification plugin: add

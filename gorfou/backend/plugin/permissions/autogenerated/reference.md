@@ -1,6 +1,6 @@
 ## Default Permission
 
-Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones and the data folder ones.
+Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones and the background task ones.
 
 #### This default permission set includes the following:
 
@@ -30,6 +30,12 @@ Allows every command of the template: is_portable, list_elements, the storage co
 - `allow-data-folder-delete-previous`
 - `allow-data-folder-open`
 - `allow-app-restart`
+- `allow-tasks-state`
+- `allow-task-run`
+- `allow-task-schedule-put`
+- `allow-task-schedule-remove`
+- `allow-tasks-retention-set`
+- `allow-tasks-purge`
 
 ## Permission Table
 
@@ -634,6 +640,162 @@ Enables the storage_save command without any pre-configured scope.
 <td>
 
 Denies the storage_save command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-task-run`
+
+</td>
+<td>
+
+Enables the task_run command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-task-run`
+
+</td>
+<td>
+
+Denies the task_run command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-task-schedule-put`
+
+</td>
+<td>
+
+Enables the task_schedule_put command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-task-schedule-put`
+
+</td>
+<td>
+
+Denies the task_schedule_put command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-task-schedule-remove`
+
+</td>
+<td>
+
+Enables the task_schedule_remove command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-task-schedule-remove`
+
+</td>
+<td>
+
+Denies the task_schedule_remove command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-tasks-purge`
+
+</td>
+<td>
+
+Enables the tasks_purge command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-tasks-purge`
+
+</td>
+<td>
+
+Denies the tasks_purge command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-tasks-retention-set`
+
+</td>
+<td>
+
+Enables the tasks_retention_set command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-tasks-retention-set`
+
+</td>
+<td>
+
+Denies the tasks_retention_set command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-tasks-state`
+
+</td>
+<td>
+
+Enables the tasks_state command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-tasks-state`
+
+</td>
+<td>
+
+Denies the tasks_state command without any pre-configured scope.
 
 </td>
 </tr>

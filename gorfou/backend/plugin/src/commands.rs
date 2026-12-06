@@ -656,6 +656,108 @@ pub fn data_folder_open<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
 /// Restarts the application (`plugin:template|app_restart`), for a move to take place.
 #[tauri::command]
 pub fn app_restart<R: Runtime>(app: AppHandle<R>) {
+    // A move of the data waits for the running task to finish.
+    if let Some(runner) = app.try_state::<crate::task_runner::TaskRunner>() {
+        if !runner.0.wait_idle(std::time::Duration::from_secs(120)) {
+            log::warn!("A background task is still running: restarting anyway");
+        }
+    }
     log::info!("Restarting the application");
     app.restart();
+}
+
+/// Gets the task runner the application's plugin manages.
+///
+/// # Errors
+///
+/// A message when the application started none.
+fn runner_of<R: Runtime>(
+    app: &AppHandle<R>,
+) -> Result<std::sync::Arc<crate::task_runner::Core>, String> {
+    app.try_state::<crate::task_runner::TaskRunner>()
+        .map(|r| std::sync::Arc::clone(&r.0))
+        .ok_or_else(|| "the application started no task runner".to_string())
+}
+
+/// Gives everything the tasks pages show (`plugin:template|tasks_state`): the tasks, the run in
+/// progress, the queue, the history and the schedules.
+///
+/// # Errors
+///
+/// A message when the application started no task runner.
+#[tauri::command]
+pub fn tasks_state<R: Runtime>(app: AppHandle<R>) -> Result<crate::task_runner::Snapshot, String> {
+    let core = runner_of(&app)?;
+    core.ensure_loaded();
+    Ok(core.snapshot())
+}
+
+/// Requests a run of a task (`plugin:template|task_run`): it starts at once, or waits for the
+/// running one.
+///
+/// # Errors
+///
+/// A message when the task is unknown or the data is locked.
+#[tauri::command]
+pub fn task_run<R: Runtime>(app: AppHandle<R>, task: String) -> Result<(), String> {
+    runner_of(&app)?.request_run(&task, "manual")
+}
+
+/// Adds or replaces a schedule (`plugin:template|task_schedule_put`).
+///
+/// # Arguments
+///
+/// * `id` - the schedule to replace, none to add one.
+/// * `task` - the task's key.
+/// * `frequency` - once at a date, or every N minutes, hours, days or weeks.
+///
+/// # Errors
+///
+/// A message when the task is unknown or the frequency invalid.
+#[tauri::command]
+pub fn task_schedule_put<R: Runtime>(
+    app: AppHandle<R>,
+    id: Option<String>,
+    task: String,
+    frequency: crate::task_runner::Frequency,
+) -> Result<(), String> {
+    runner_of(&app)?.put_schedule(id, &task, frequency, now_millis())
+}
+
+/// Removes a schedule (`plugin:template|task_schedule_remove`).
+///
+/// # Errors
+///
+/// A message when the data can't be written.
+#[tauri::command]
+pub fn task_schedule_remove<R: Runtime>(app: AppHandle<R>, id: String) -> Result<(), String> {
+    runner_of(&app)?.remove_schedule(&id)
+}
+
+/// Sets how many days the history is kept (`plugin:template|tasks_retention_set`).
+///
+/// # Errors
+///
+/// A message when the number is not from 1 to 365.
+#[tauri::command]
+pub fn tasks_retention_set<R: Runtime>(app: AppHandle<R>, days: u32) -> Result<(), String> {
+    runner_of(&app)?.set_retention(days)
+}
+
+/// Purges the history now (`plugin:template|tasks_purge`).
+///
+/// # Errors
+///
+/// A message when the data can't be written.
+#[tauri::command]
+pub fn tasks_purge<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    runner_of(&app)?.purge_all()
+}
+
+/// The current time in milliseconds since the Unix epoch.
+fn now_millis() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
+        .unwrap_or(0)
 }

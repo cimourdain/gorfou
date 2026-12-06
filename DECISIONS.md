@@ -371,6 +371,13 @@ user request, it is added to the section of its topic (and removed from the ques
   offers and whether it declares the automatic sync task.
 - **Background tasks** (2026-12-05): they run in Rust, so they don't depend on the window; the
   template provides none.
+- **Task runner** (2026-12-06, BGT-00): one worker thread runs the queue in request order; the
+  runner emits one event carrying the whole state after every change (the window never polls). A
+  task reports steps through a `report` function it is given; a panic is a failed run. A schedule is
+  once-at-a-date or every N minutes/hours/days/weeks; a missed one runs once at the next start (a
+  30-second tick). Schedules are an `AppStorage` collection (identifier, date, recorded deletion for
+  the sync) and the history an item with its retention; the runner loads them once the data is
+  unlocked. A restart for a data move waits for the running task.
 - **Invalid searches** (2026-12-05): an invalid search expression shows no result and is flagged,
   in the List page and the logs alike.
 - **Presets' order** (2026-12-06): the sidebar order of the presets is persisted as an `order` number

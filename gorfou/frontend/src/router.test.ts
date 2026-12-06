@@ -42,9 +42,17 @@ describe('pageRoutes', () => {
     const routes = pageRoutes(templatePages, templateSettingsSections)
     const settings = routes.find((route) => route.path === '/settings')
     expect(settings?.redirect).toBe('/settings/general')
-    expect(settings?.children?.map((child) => child.path)).toEqual(
-      templateSettingsSections.map((section) => section.id)
-    )
+    expect(settings?.children?.map((child) => child.path)).toEqual([
+      ...templateSettingsSections.map((section) => section.id),
+      // The subpage of each background task.
+      'background-tasks/:key'
+    ])
+    const without = templateSettingsSections.filter((s) => s.id !== 'background-tasks')
+    expect(
+      pageRoutes(templatePages, without)
+        .find((route) => route.path === '/settings')
+        ?.children?.some((child) => child.path.includes(':key'))
+    ).toBe(false)
     expect(settings?.children?.[0]?.meta).toEqual({ title: 'General' })
     expect(pageRoutes(templatePages).find((r) => r.path === '/settings')?.redirect).toBeUndefined()
     expect(routes[routes.length - 1]?.redirect).toBe('/')

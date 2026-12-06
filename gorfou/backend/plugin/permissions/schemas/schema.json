@@ -571,6 +571,78 @@
           "markdownDescription": "Denies the storage_save command without any pre-configured scope."
         },
         {
+          "description": "Enables the task_run command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-task-run",
+          "markdownDescription": "Enables the task_run command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the task_run command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-task-run",
+          "markdownDescription": "Denies the task_run command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the task_schedule_put command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-task-schedule-put",
+          "markdownDescription": "Enables the task_schedule_put command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the task_schedule_put command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-task-schedule-put",
+          "markdownDescription": "Denies the task_schedule_put command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the task_schedule_remove command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-task-schedule-remove",
+          "markdownDescription": "Enables the task_schedule_remove command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the task_schedule_remove command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-task-schedule-remove",
+          "markdownDescription": "Denies the task_schedule_remove command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the tasks_purge command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-tasks-purge",
+          "markdownDescription": "Enables the tasks_purge command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the tasks_purge command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-tasks-purge",
+          "markdownDescription": "Denies the tasks_purge command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the tasks_retention_set command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-tasks-retention-set",
+          "markdownDescription": "Enables the tasks_retention_set command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the tasks_retention_set command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-tasks-retention-set",
+          "markdownDescription": "Denies the tasks_retention_set command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the tasks_state command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-tasks-state",
+          "markdownDescription": "Enables the tasks_state command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the tasks_state command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-tasks-state",
+          "markdownDescription": "Denies the tasks_state command without any pre-configured scope."
+        },
+        {
           "description": "Enables the text_is_sealed command without any pre-configured scope.",
           "type": "string",
           "const": "allow-text-is-sealed",
@@ -607,10 +679,10 @@
           "markdownDescription": "Denies the text_seal command without any pre-configured scope."
         },
         {
-          "description": "Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones and the data folder ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`\n- `allow-security-status`\n- `allow-security-set-password`\n- `allow-security-change-password`\n- `allow-security-remove-password`\n- `allow-security-unlock`\n- `allow-text-seal`\n- `allow-text-is-sealed`\n- `allow-text-open`\n- `allow-data-folder`\n- `allow-data-folder-request-move`\n- `allow-data-folder-delete-previous`\n- `allow-data-folder-open`\n- `allow-app-restart`",
+          "description": "Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones and the background task ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`\n- `allow-security-status`\n- `allow-security-set-password`\n- `allow-security-change-password`\n- `allow-security-remove-password`\n- `allow-security-unlock`\n- `allow-text-seal`\n- `allow-text-is-sealed`\n- `allow-text-open`\n- `allow-data-folder`\n- `allow-data-folder-request-move`\n- `allow-data-folder-delete-previous`\n- `allow-data-folder-open`\n- `allow-app-restart`\n- `allow-tasks-state`\n- `allow-task-run`\n- `allow-task-schedule-put`\n- `allow-task-schedule-remove`\n- `allow-tasks-retention-set`\n- `allow-tasks-purge`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones and the data folder ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`\n- `allow-security-status`\n- `allow-security-set-password`\n- `allow-security-change-password`\n- `allow-security-remove-password`\n- `allow-security-unlock`\n- `allow-text-seal`\n- `allow-text-is-sealed`\n- `allow-text-open`\n- `allow-data-folder`\n- `allow-data-folder-request-move`\n- `allow-data-folder-delete-previous`\n- `allow-data-folder-open`\n- `allow-app-restart`"
+          "markdownDescription": "Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones and the background task ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`\n- `allow-security-status`\n- `allow-security-set-password`\n- `allow-security-change-password`\n- `allow-security-remove-password`\n- `allow-security-unlock`\n- `allow-text-seal`\n- `allow-text-is-sealed`\n- `allow-text-open`\n- `allow-data-folder`\n- `allow-data-folder-request-move`\n- `allow-data-folder-delete-previous`\n- `allow-data-folder-open`\n- `allow-app-restart`\n- `allow-tasks-state`\n- `allow-task-run`\n- `allow-task-schedule-put`\n- `allow-task-schedule-remove`\n- `allow-tasks-retention-set`\n- `allow-tasks-purge`"
         }
       ]
     }

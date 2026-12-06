@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-tasks-state"
+description = "Enables the tasks_state command without any pre-configured scope."
+commands.allow = ["tasks_state"]
+
+[[permission]]
+identifier = "deny-tasks-state"
+description = "Denies the tasks_state command without any pre-configured scope."
+commands.deny = ["tasks_state"]

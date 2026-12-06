@@ -12,6 +12,8 @@
   [Import/Export](./usage/features/import-export.md) (an export can be protected by a password of its own).
 - [Notifications](./usage/features/notifications.md): a button that sends a test notification, to check
   that the application can notify you.
+- [Background Tasks](./usage/features/background-tasks.md): tasks that run one at a time, started by you or
+  on a schedule, with their progress and their history.
 - [Windows portable version](./usage/installation.md#portable-version): a `.zip` to unpack and run,
   with no installation, next to the Windows installers.
 
@@ -19,6 +21,5 @@
 
 None of these can be used yet:
 
-- [Background Tasks](./usage/features/background-tasks.md)
 - [Logs](./usage/features/logs.md)
 - [About](./usage/features/about.md)

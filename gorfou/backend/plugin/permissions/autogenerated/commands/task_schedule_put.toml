@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-task-schedule-put"
+description = "Enables the task_schedule_put command without any pre-configured scope."
+commands.allow = ["task_schedule_put"]
+
+[[permission]]
+identifier = "deny-task-schedule-put"
+description = "Denies the task_schedule_put command without any pre-configured scope."
+commands.deny = ["task_schedule_put"]

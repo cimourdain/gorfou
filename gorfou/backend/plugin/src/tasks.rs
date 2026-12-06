@@ -1,12 +1,14 @@
 //! The type of a background task and the check of a list of them. The template defines what a task
 //! is; the application declares its own tasks, in Rust, in its application folder's backend, so
-//! that they don't depend on the window. Nothing runs them yet: the runner and the page that shows
-//! them come with Story BGT.
+//! that they don't depend on the window. The runner of [`crate::task_runner`] runs them one at a time.
 //!
-//! Exports [`BackgroundTask`], [`TaskError`] and [`validate`].
+//! Exports [`BackgroundTask`], [`Report`], [`TaskError`] and [`validate`].
 
 use std::error::Error;
 use std::fmt;
+
+/// What a running task calls to report a step in words for the user, such as "Step 1 of 3…".
+pub type Report<'a> = dyn Fn(&str) + Send + Sync + 'a;
 
 /// A background task the application declares.
 #[derive(Debug, Clone, Copy)]
@@ -18,7 +20,7 @@ pub struct BackgroundTask {
     /// What the tasks page shows to describe it.
     pub description: &'static str,
     /// What it runs, once. It returns a message for the user when it fails.
-    pub run: fn() -> Result<(), String>,
+    pub run: fn(&Report) -> Result<(), String>,
 }
 
 /// A list of tasks the template can't accept.
@@ -87,7 +89,7 @@ fn valid_key(key: &str) -> bool {
 /// ```
 /// use tauri_plugin_template::tasks::{validate, BackgroundTask};
 ///
-/// fn run() -> Result<(), String> { Ok(()) }
+/// fn run(_report: &tauri_plugin_template::tasks::Report) -> Result<(), String> { Ok(()) }
 /// let task = |key| BackgroundTask { key, label: "Task", description: "A task.", run };
 ///
 /// assert!(validate(&[task("one"), task("two")]).is_ok());
@@ -115,7 +117,7 @@ mod tests {
     /// Does nothing, successfully: what the tests' tasks run.
     ///
     /// Takes no argument and returns `Ok`. Example: `run()`.
-    fn run() -> Result<(), String> {
+    fn run(_: &super::Report) -> Result<(), String> {
         Ok(())
     }
 

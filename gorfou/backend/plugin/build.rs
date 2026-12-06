@@ -32,6 +32,12 @@ const COMMANDS: &[&str] = &[
     "data_folder_delete_previous",
     "data_folder_open",
     "app_restart",
+    "tasks_state",
+    "task_run",
+    "task_schedule_put",
+    "task_schedule_remove",
+    "tasks_retention_set",
+    "tasks_purge",
 ];
 
 /// Generates the plugin's permission files.

@@ -12,17 +12,22 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useAppEntries } from './appEntries'
 import { breadcrumbOf } from './breadcrumb'
 import { useListSession } from './list/presets'
+import { useTasksStore } from './tasksStore'
 
 const { pages } = useAppEntries()
 const route = useRoute()
 const router = useRouter()
 const session = useListSession()
+const tasks = useTasksStore()
 
 /** The items of the current route's breadcrumb. */
 const crumbs = computed(() =>
   breadcrumbOf(route.path, pages, (path) => {
     const title = router.resolve(path).meta.title
     if (typeof title === 'string') return title
+    // A task's page is named after the task.
+    const task = /^\/settings\/background-tasks\/([^/]+)$/.exec(path)?.[1]
+    if (task) return tasks?.snapshot.value?.tasks.find((t) => t.key === task)?.label
     // A preset's page is named after the preset.
     const preset = /^\/list\/presets\/([^/]+)$/.exec(path)?.[1]
     return preset ? session?.presets.value.find((p) => p.id === preset)?.name : undefined

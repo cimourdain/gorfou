@@ -17,9 +17,9 @@ import { useAppEntries } from '../appEntries'
 const { settingsSections } = useAppEntries()
 const route = useRoute()
 
-/** The title of the section shown, the page's heading. */
+/** The title of the section shown, the page's heading (a subpage names its section in `meta.heading`). */
 const heading = computed(() => {
-  const title = route.meta.title
+  const title = route.meta.heading ?? route.meta.title
   return typeof title === 'string' ? title : 'Settings'
 })
 console.debug(`[template] Showing the settings with ${settingsSections.length} section(s)`)
@@ -36,6 +36,7 @@ console.debug(`[template] Showing the settings with ${settingsSections.length} s
               :to="`/settings/${section.id}`"
               :data-section="section.id"
               active-class="settings-nav-active"
+              :class="{ 'settings-nav-active': route.path.startsWith(`/settings/${section.id}/`) }"
               aria-current-value="page"
             >
               {{ section.title }}
