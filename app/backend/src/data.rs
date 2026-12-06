@@ -21,7 +21,7 @@ const MOCKS: &str = include_str!("../../data/mocks.json");
 /// The pictures of `app/data/images/`, embedded by the build script: `(name, bytes)`.
 const IMAGES: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/embedded_images.rs"));
 
-/// Replaces, in the mocks' `images` attributes, each picture's file name with a `data:` address.
+/// Replaces, in the mocks' image attributes (`thumbnails`), each picture's file name with a `data:` address.
 ///
 /// # Arguments
 ///
@@ -115,12 +115,12 @@ mod tests {
         resolve_images(&structure, &mut mocks, IMAGES).unwrap();
         let with: Vec<_> = mocks
             .iter()
-            .filter(|e| e.values.contains_key("images"))
+            .filter(|e| e.values.contains_key("thumbnails"))
             .collect();
         assert_eq!(with.len(), 9);
-        let first = with[0].values["images"][0].as_str().unwrap();
+        let first = with[0].values["thumbnails"][0].as_str().unwrap();
         assert!(first.starts_with("data:image/png;base64,"));
-        assert!(mocks.iter().any(|e| !e.values.contains_key("images")));
+        assert!(mocks.iter().any(|e| !e.values.contains_key("thumbnails")));
     }
 
     #[test]

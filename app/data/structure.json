@@ -22,8 +22,8 @@
       "type": "date"
     },
     {
-      "key": "images",
-      "label": "Images",
+      "key": "thumbnails",
+      "label": "Thumbnails",
       "type": "images"
     }
   ]

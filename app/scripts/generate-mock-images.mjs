@@ -1,9 +1,9 @@
 /**
  * Regenerates the sample pictures of the example elements in app/data/mocks.json: draws each one
  * with the repository's icon generator (gorfou/tools/icon-generator) as a small PNG file of
- * app/data/images/, and names it in the element's `images` (`images/<file>.png`, relative to
+ * app/data/images/, and names it in the element's `thumbnails` (`images/<file>.png`, relative to
  * app/data/). The backend embeds those files in the build and turns them into data addresses when it
- * seeds the database (app/backend/src/data.rs). Elements absent from PICTURES get no `images`.
+ * seeds the database (app/backend/src/data.rs). Elements absent from PICTURES get no `thumbnails`.
  *
  * Run it with `node app/scripts/generate-mock-images.mjs` after `make icon-fonts`. Exports nothing.
  */
@@ -34,10 +34,10 @@ mkdirSync(IMAGES, { recursive: true })
 {
   const mocks = JSON.parse(readFileSync(MOCKS, 'utf8'))
   for (const element of mocks) {
-    delete element.values.images
+    delete element.values.thumbnails
     const pictures = PICTURES[element.id] ?? []
     if (pictures.length === 0) continue
-    element.values.images = pictures.map(([text, color], index) => {
+    element.values.thumbnails = pictures.map(([text, color], index) => {
       const file = join(IMAGES, `${element.id}-${index + 1}.png`)
       console.info(`Drawing ${element.id} picture ${index + 1}`)
       execFileSync(

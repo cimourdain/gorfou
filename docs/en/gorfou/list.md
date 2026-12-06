@@ -239,7 +239,7 @@ export const list: ListDefinition = {
 An attribute of the type `images` (a list of image addresses, validated by the backend as a list of
 strings) holds an element's pictures; the first such attribute of the structure is used. An address
 can be a URL or a `data:` URI. The mocks of `app/data/mocks.json` name their pictures by file
-instead (`"images": ["images/element-02-1.png"]`): the PNGs are in `app/data/images/`, drawn with the
+instead (`"thumbnails": ["images/element-02-1.png"]`): the PNGs are in `app/data/images/`, drawn with the
 [icon generator](./icons.md), embedded in every build by `app/backend/build.rs`, and turned into
 `data:` URIs when `app/backend/src/data.rs` seeds the database for the first time, so they work
 offline. Regenerate them with `node app/scripts/generate-mock-images.mjs` after `make icon-fonts`

@@ -7,7 +7,7 @@
       "size": 0.4,
       "archived": false,
       "created": "2026-01-01",
-      "images": [
+      "thumbnails": [
         "images/element-01-1.png"
       ]
     }
@@ -20,7 +20,7 @@
       "size": 2.1,
       "archived": false,
       "created": "2026-02-03",
-      "images": [
+      "thumbnails": [
         "images/element-02-1.png",
         "images/element-02-2.png",
         "images/element-02-3.png"
@@ -45,7 +45,7 @@
       "size": 5.5,
       "archived": true,
       "created": "2026-04-07",
-      "images": [
+      "thumbnails": [
         "images/element-04-1.png",
         "images/element-04-2.png"
       ]
@@ -59,7 +59,7 @@
       "size": 7.2,
       "archived": false,
       "created": "2026-05-09",
-      "images": [
+      "thumbnails": [
         "images/element-05-1.png"
       ]
     }
@@ -72,7 +72,7 @@
       "size": 8.9,
       "archived": false,
       "created": "2026-06-11",
-      "images": [
+      "thumbnails": [
         "images/element-06-1.png",
         "images/element-06-2.png",
         "images/element-06-3.png",
@@ -98,7 +98,7 @@
       "size": 12.3,
       "archived": true,
       "created": "2026-08-15",
-      "images": [
+      "thumbnails": [
         "images/element-08-1.png"
       ]
     }
@@ -111,7 +111,7 @@
       "size": 14,
       "archived": false,
       "created": "2026-09-17",
-      "images": [
+      "thumbnails": [
         "images/element-09-1.png",
         "images/element-09-2.png",
         "images/element-09-3.png"
@@ -136,7 +136,7 @@
       "size": 17.4,
       "archived": false,
       "created": "2026-11-21",
-      "images": [
+      "thumbnails": [
         "images/element-11-1.png",
         "images/element-11-2.png"
       ]
@@ -150,7 +150,7 @@
       "size": 19.1,
       "archived": true,
       "created": "2026-12-23",
-      "images": [
+      "thumbnails": [
         "images/element-12-1.png"
       ]
     }
