@@ -237,30 +237,12 @@ note in `template/UPGRADE_NOTES.md`.
 Repository: the application's changes to the pages stay in `app/frontend/src/`; Vue Router joins
 the root `package.json` (and the `peerDependencies` of `template/frontend/package.json`).
 
-##### NAV-02 - Action - Build the sidebar
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — a navigation component read by several later
-  Stories (LPR, SPM).
-- **Pre-requisites:** none (NAV-01 is done: `gorfou/frontend/src/router.ts`).
-- **Context:** there is no persistent navigation chrome yet.
-- **Functional description:** a sidebar, always visible, lists Home, List, Settings and About; a
-  "Presets" group under List is reserved (empty for now; Story LPR/SPM populate it); the window's
-  title bar shows the current flavor's name (Story MEI).
-- **Functional requirements:**
-  - The active route is highlighted in the sidebar.
-  - The entries come from the template's page list, so an added, hidden or replaced page needs no
-    change to the sidebar. What depends on a hidden page, such as the List's presets group, is
-    hidden with it.
-  - The sidebar exposes a typed slot/prop the List presets (Story LPR) and their sidebar ordering/
-    visibility (Story SPM) plug into, without NAV needing to know about presets' internals.
-
 ##### NAV-03 - Action - Add the application layout and theming shell
 
 - **Type:** Feature.
 - **Agent:** capable model / medium effort — the CSS variable scaffold every later page/theme
   Story builds on.
-- **Pre-requisites:** NAV-02.
+- **Pre-requisites:** none (NAV-02 is done: `AppSidebar.vue` and `TemplateShell.vue`).
 - **Context:** there is no shared layout (sidebar + page content) nor a place to plug theme
   tokens into yet.
 - **Functional description:** every page renders inside the same shell (sidebar + content area),

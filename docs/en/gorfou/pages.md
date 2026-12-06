@@ -125,6 +125,22 @@ on a page even when `home` is hidden. The router keeps its addresses in the wind
 `@template/frontend` exports; in a component, link to a page with
 `<RouterLink :to="pagePath('list')">`.
 
+## The sidebar
+
+The sidebar is always visible, beside the page. It links to every page of the resolved list, in
+order, and marks the current one: it follows `add`, `hide` and `replace` (a replaced `title` is the
+link's text) with no change. The template reserves a **Presets** group under List, where the List's
+presets (Story LPR) will appear; it shows nothing while it has no item, and is hidden with its page.
+A component gives a group its items with `useSidebar()`:
+
+```ts
+import { useSidebar } from '@template/frontend'
+
+useSidebar().setItems('presets', [{ id: 'recent', label: 'Recent', to: '/list' }])
+```
+
+`setItems` replaces the group's items and fails on an unknown group.
+
 ### Add a settings section
 
 The template has no settings page yet (Story SET), so adding a section changes nothing on screen by

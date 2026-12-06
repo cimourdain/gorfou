@@ -65,7 +65,7 @@ describe('createTemplateApp', () => {
     expect(templatePages[0]?.component).toBe(HomePage)
     const root = await mountOnPage(createTemplateApp({}, createMemoryHistory()))
     expect(root.querySelector('main')?.childElementCount).toBe(0)
-    expect(root.textContent).toBe('')
+    expect(root.querySelector('.shell-content')?.textContent).toBe('')
   })
 
   it("shows a repository's page that replaces the home page", async () => {

@@ -12,6 +12,7 @@ import type { Router, RouterHistory } from 'vue-router'
 import { APP_ENTRIES, type AppEntries } from './appEntries'
 import { resolveEntries, type AppCustomization } from './entries'
 import { createAppRouter } from './router'
+import { createSidebar, SIDEBAR } from './sidebar'
 import { templatePages, templateSettingsSections } from './templateEntries'
 import TemplateShell from './TemplateShell.vue'
 
@@ -49,6 +50,7 @@ export function createTemplateApp(
   const router = createAppRouter(entries.pages, history)
   const app = createApp(TemplateShell)
   app.provide(APP_ENTRIES, entries)
+  app.provide(SIDEBAR, createSidebar())
   app.use(router)
   return { app, router, ...entries }
 }
