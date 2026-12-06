@@ -713,11 +713,11 @@ onMounted(async () => {
           @change="toggleSelected(element.id)"
         />
         <ImageCarousel
-          v-if="imagesOf(element, pictures).length > 0"
+          v-if="pictures"
           :images="imagesOf(element, pictures)"
           :label="element.title"
         />
-        <strong>{{ element.title }}</strong>
+        <strong class="list-card-title" :title="element.title">{{ element.title }}</strong>
         <template v-for="attribute in shownAttributes" :key="attribute.key">
           <span v-if="tagText(element, attribute) === undefined">
             {{ attribute.label }}: {{ labelOf(element.values[attribute.key]) }}
@@ -769,11 +769,7 @@ onMounted(async () => {
             />
           </td>
           <td v-if="pictures" class="list-thumb-cell">
-            <ImageCarousel
-              v-if="imagesOf(element, pictures).length > 0"
-              :images="imagesOf(element, pictures)"
-              :label="element.title"
-            />
+            <ImageCarousel :images="imagesOf(element, pictures)" :label="element.title" compact />
           </td>
           <td>{{ element.title }}</td>
           <td v-for="attribute in shownAttributes" :key="attribute.key">
@@ -992,16 +988,40 @@ onMounted(async () => {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, 160px);
+  gap: 12px;
 }
 .list-card {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.75rem;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
+  font-size: 12px;
+}
+.list-card {
+  position: relative;
+}
+.list-card > input[type='checkbox'] {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+}
+.list-card:hover {
+  border-color: var(--color-accent);
+}
+.list-card-title {
+  overflow: hidden;
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.list-item-action {
+  padding: 2px 8px;
+  font-size: 12px;
 }
 .list-item-actions {
   display: flex;
@@ -1010,7 +1030,7 @@ onMounted(async () => {
   margin-top: auto;
 }
 .list-thumb-cell {
-  width: 120px;
+  width: 48px;
 }
 .sr-only {
   position: absolute;

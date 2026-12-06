@@ -22,6 +22,7 @@ The search is part of the screen's address, so copying it restores the same sear
 
 ## Pictures and buttons
 
+Each element is a card with a portrait cover; the title's initials stand in when it has no picture.
 Some elements have one picture, some several, some none. With several, the arrows on the left and the
 right of the picture show the previous and the next one, and a counter such as `2/3` says which one
 is shown. Each element has two buttons, **Details** and **Archive** (placeholders: they only log,

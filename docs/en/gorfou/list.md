@@ -238,9 +238,12 @@ export const list: ListDefinition = {
 An attribute of the type `images` (a list of image addresses, validated by the backend as a list of
 strings) holds an element's pictures; the first such attribute of the structure is used. An address
 can be a file of the application's assets, a URL or a `data:` URI (the mocks of `app/data/mocks.json`
-use small generated SVGs, so they work offline). The cards show the pictures on top: one picture
-alone, several with a left and a right button to see the previous and the next one (wrapping
-around) and a counter such as `2/3`; no picture, nothing. The table shows them in a first column. An
+use small generated SVGs, so they work offline). The cards follow the inspiration applications: fixed-width cards (160 px) with a portrait
+(2:3) cover on top, then the title on one line, the attributes, the tags and the buttons. One
+picture shows alone; several show a left and a right button to see the previous and the next one
+(wrapping around) and a counter such as `2/3`. An element without picture, or whose picture can't
+be loaded, shows the initials of its title instead. The table shows a small cover (48 px wide, with
+smaller buttons and no counter) in a first column. An
 `images` attribute is never shown as text, nor offered in the View, Sort or Filter panels.
 
 The definition's `itemActions` are `ElementAction`s (see [Selection and actions](#selection-and-actions))

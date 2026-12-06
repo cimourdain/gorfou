@@ -537,6 +537,7 @@ describe('ListPage', () => {
       expect(cards[0].find('img').attributes('src')).toBe('a.png')
       expect(cards[0].find('[aria-label="Next image"]').exists()).toBe(false)
       expect(cards[2].find('img').exists()).toBe(false)
+      expect(cards[2].find('.carousel-initials').text()).toBe('U') // the placeholder
 
       const emma = cards[1]
       expect(emma.find('img').attributes('src')).toBe('b.png')
@@ -548,6 +549,15 @@ describe('ListPage', () => {
       expect(emma.find('img').attributes('src')).toBe('d.png') // wraps around
       expect(emma.text()).toContain('3/3')
       expect(wrapper.text()).not.toContain('Covers:')
+    })
+
+    it('replaces a picture that cannot be loaded with the title initials', async () => {
+      vi.mocked(listElements).mockResolvedValue([rows[0]])
+      const wrapper = await mountPage(gallery)
+      await flushPromises()
+      await wrapper.find('.list-card img').trigger('error')
+      expect(wrapper.find('.list-card img').exists()).toBe(false)
+      expect(wrapper.find('.carousel-initials').text()).toBe('D')
     })
 
     it('shows the first picture in the table and keeps images out of the View menu', async () => {
