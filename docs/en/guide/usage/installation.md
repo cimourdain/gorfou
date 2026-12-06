@@ -251,6 +251,31 @@ Once a release includes it:
 3. Open the downloaded file. When Android asks, allow your browser or file manager to install
    apps.
 
+## Troubleshooting: the log
+
+%APP_NAME% writes a log of what it does. A release logs from the `info` level; to see more, set the
+`LOG_LEVEL` environment variable to `error`, `warn`, `info`, `debug` or `verbose` (the most
+detailed) before starting it. An unknown value is ignored, with a warning in the log. Start the
+application from a terminal with:
+
+- **Linux** (the AppImage, from its folder): `LOG_LEVEL=debug ./%APP_NAME%_<version>_amd64.AppImage`,
+  or `LOG_LEVEL=debug %PACKAGE_NAME%` after the installation script above.
+- **macOS**: `LOG_LEVEL=debug /Applications/%APP_NAME%.app/Contents/MacOS/%PACKAGE_NAME%`.
+- **Windows** (PowerShell): `$env:LOG_LEVEL="debug"`, then start the application from the same
+  window: `& "$env:LOCALAPPDATA\%APP_NAME%\%PACKAGE_NAME%.exe"`.
+
+Started from the Start menu, the Dock or a launcher, the application shows no console output (on
+Windows, it never does). Read its log file instead:
+
+| System  | Folder of the log file              |
+| ------- | ----------------------------------- |
+| Linux   | `~/.local/share/%IDENTIFIER%/logs/` |
+| macOS   | `~/Library/Logs/%IDENTIFIER%/`      |
+| Windows | `%LOCALAPPDATA%\%IDENTIFIER%\logs\` |
+
+The file is named after the application, such as `%APP_NAME%.log`; the previous one is kept when it
+grows too large.
+
 ## Updating
 
 %APP_NAME% does not update itself yet. To update, quit it, then run your system's script again (on

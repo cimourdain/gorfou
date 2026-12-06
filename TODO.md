@@ -251,20 +251,13 @@ used, is a direct dependency registered in `template/backend/host/` (`Cargo.toml
 
 ##### LLM-03 - Action - Document the log levels
 
+- **Remaining:** check the commands on the real packages: the Linux AppImage, macOS and Windows
+  (PowerShell), and the log folders of macOS and Windows. Only the Linux dev run was checked.
 - **Type:** Feature.
 - **Agent:** small/fast model / low effort — documentation following LLM-01 and LLM-02.
-- **Pre-requisites:** none (LLM-01 and LLM-02 are done; `docs/en/gorfou/logging.md` already documents the levels and `LOG_LEVEL`).
-- **Context:** nobody knows the default levels or how to change them.
-- **Functional description:** contributors and users find the defaults and how to set another
-  level.
-- **Functional requirements:**
-  - `docs/en/contributing/local-usage.md` gives the default level of each flavor and shows how to
-    run in dev at `info`: `LOG_LEVEL=info make run-dev`.
-  - The Installation guide page shows how to start a release build at `debug`, with the command for
-    Linux (`LOG_LEVEL=debug ./<app>.AppImage`), macOS and Windows (PowerShell:
-    `$env:LOG_LEVEL="debug"` then start the application), each checked against the real package.
-  - It says where the entries can be read (a release started without a terminal, on Windows in
-    particular, shows no console output).
+- **Pre-requisites:** none.
+- **Acceptance criteria:** the commands of the Installation page's log section start each real
+  package at the `debug` level, and the log files are where it says.
 
 #### Story NAV - Application Shell and Navigation
 

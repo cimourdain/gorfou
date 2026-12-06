@@ -69,6 +69,19 @@ update-desktop-database ~/.local/share/applications
 Then run `make run-dev`. If the icon doesn't show, log out and in again so the desktop reloads its
 entries. The entry belongs to your machine, not to the repository: nothing is committed.
 
+### Log levels
+
+The backend and the frontend share one logger (see [Logging](../gorfou/logging.md)). Its default
+level depends on the flavor: `verbose` for `make run-dev` (dev), `debug` for a local build and
+`info` for a release. The `LOG_LEVEL` environment variable replaces it, whatever the flavor; to run
+in dev at `info`:
+
+```bash
+LOG_LEVEL=info make run-dev
+```
+
+The accepted values are `error`, `warn`, `info`, `debug` and `verbose`, in any case.
+
 ## Building the app
 
 - To check that the app packages without creating installers, use `make build-system-unpacked`. It
@@ -127,7 +140,7 @@ the tool's arguments, fonts, logs and limitations are in [Application icons](../
 
 ## Documentation placeholders
 
-In any page under `docs/en/`, the site replaces the app name, package name and repository placeholders (listed in
-`gorfou/vitepress/identityPlaceholders.ts`)
+In any page under `docs/en/`, the site replaces the app name, package name, identifier and repository placeholders (`%APP_NAME%`,
+`%PACKAGE_NAME%`, `%IDENTIFIER%` and `%REPOSITORY%`, listed in `gorfou/vitepress/identityPlaceholders.ts`)
 with the values of `app.identity.json` when it is built, code blocks included. Use them instead of
 typing those values. `make tests` also runs the tests of the documentation helpers.
