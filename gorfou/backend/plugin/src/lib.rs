@@ -50,6 +50,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R, Option<logging::Config>> {
     Builder::<R, Option<logging::Config>>::new(PLUGIN_NAME)
         .invoke_handler(tauri::generate_handler![
             commands::is_portable,
+            commands::updates_can_install,
             commands::list_elements,
             commands::storage_load,
             commands::storage_save,

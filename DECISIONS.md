@@ -418,6 +418,18 @@ user request, it is added to the section of its topic (and removed from the ques
   (network, a remote changed meanwhile) is retried after 1, 5 then 15 minutes; a failed run is
   announced by a notification once per distinct message. The application declares the automatic
   sync by listing the template's `sync::service::run_task` in its tasks.
+- **Updates and the About page** (2026-12-06, ABT-02): one rule, the `updates_can_install` command,
+  decides what the About page offers. The application can replace itself on a desktop build that is
+  neither the Windows portable version nor a development build, where the platform allows it: always
+  on Windows (the installer elevates), for a Linux AppImage in a writable folder, for a macOS `.app` in
+  a writable folder. There the check reads `tauri-plugin-updater`'s signed manifest and the action is
+  **Update and restart**; elsewhere (Android included) the check reads the GitHub Releases and the
+  action is **See the release**. The changelog always comes from the GitHub Releases of
+  `repository` of the identity: published releases (no draft, no pre-release) newer than the running
+  version by semantic version comparison, newest first. The check runs at start and every six hours,
+  silently when it fails; only the manual button reports a failure. The About page names no
+  application: it takes a typed `AboutInfo`, filled from `app.identity.json`, and the name and
+  version of Tauri's `getName()` and `getVersion()`.
 
 ## 5. Themes
 

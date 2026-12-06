@@ -352,6 +352,8 @@ Tauri's IPC on its mock runtime, with the real configuration and capabilities: t
 `IPC_EXAMPLES`, checking that the main window gets the reply and that a window no capability names
 is refused.
 
+`updates_can_install` tells whether the application can replace itself (see [The About page](../gorfou/about.md)).
+
 The sync's commands (`sync_state`, `sync_settings_set`, `sync_secrets_set`, `sync_test`,
 `sync_trust_host`, `sync_now`, `sync_restore`, `sync_discard`, `sync_google_sign_in` and
 `sync_google_sign_out`) answer the Settings → Sync page; none returns a secret. The backend tells the

@@ -1,10 +1,11 @@
 ## Default Permission
 
-Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones the background task ones, the log ones and the sync ones.
+Allows every command of the template: is_portable, updates_can_install, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones the background task ones, the log ones and the sync ones.
 
 #### This default permission set includes the following:
 
 - `allow-is-portable`
+- `allow-updates-can-install`
 - `allow-list-elements`
 - `allow-storage-load`
 - `allow-storage-save`
@@ -1198,6 +1199,32 @@ Enables the text_seal command without any pre-configured scope.
 <td>
 
 Denies the text_seal command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-updates-can-install`
+
+</td>
+<td>
+
+Enables the updates_can_install command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-updates-can-install`
+
+</td>
+<td>
+
+Denies the updates_can_install command without any pre-configured scope.
 
 </td>
 </tr>

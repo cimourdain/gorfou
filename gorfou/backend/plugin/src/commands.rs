@@ -84,9 +84,154 @@ pub fn is_portable() -> bool {
     }
 }
 
+/// What decides whether the running application can replace itself.
+#[derive(Debug, Clone, Default)]
+pub struct InstallEnvironment {
+    /// A phone or a tablet: it has no self-update.
+    pub mobile: bool,
+    /// A development build, such as one run from the source.
+    pub debug_build: bool,
+    /// The Windows portable archive, updated by hand.
+    pub portable: bool,
+    /// The operating system, as `std::env::consts::OS` names it.
+    pub os: String,
+    /// The AppImage file the application runs from (Linux), when it runs from one.
+    pub appimage: Option<std::path::PathBuf>,
+    /// The executable's path.
+    pub executable: Option<std::path::PathBuf>,
+}
+
+/// Tells whether a folder can be written, by creating and removing a file in it.
+///
+/// # Examples
+///
+/// ```
+/// use tauri_plugin_template::commands::folder_is_writable;
+/// assert!(folder_is_writable(&std::env::temp_dir()));
+/// assert!(!folder_is_writable(std::path::Path::new("/path/that/does/not/exist")));
+/// ```
+pub fn folder_is_writable(dir: &Path) -> bool {
+    let probe = dir.join(format!(".write-test-{}", std::process::id()));
+    let writable = std::fs::File::create(&probe).is_ok();
+    let _ = std::fs::remove_file(&probe);
+    writable
+}
+
+/// Decides whether the application can download an update and replace itself: not on a phone, not
+/// from a development build, not from the portable archive, and where the platform lets it:
+/// Windows installs through its installer, a Linux AppImage needs its own folder writable, a macOS
+/// `.app` needs the folder holding it writable.
+///
+/// # Examples
+///
+/// ```
+/// use tauri_plugin_template::commands::{can_self_install, InstallEnvironment};
+/// let environment = InstallEnvironment { os: "windows".into(), ..Default::default() };
+/// assert!(can_self_install(&environment));
+/// assert!(!can_self_install(&InstallEnvironment { portable: true, ..environment }));
+/// ```
+pub fn can_self_install(environment: &InstallEnvironment) -> bool {
+    if environment.mobile || environment.debug_build || environment.portable {
+        return false;
+    }
+    match environment.os.as_str() {
+        "windows" => true,
+        "linux" => environment
+            .appimage
+            .as_deref()
+            .and_then(Path::parent)
+            .is_some_and(folder_is_writable),
+        "macos" => environment
+            .executable
+            .as_deref()
+            .and_then(|exe| {
+                exe.ancestors()
+                    .find(|p| p.extension().is_some_and(|e| e == "app"))
+            })
+            .and_then(Path::parent)
+            .is_some_and(folder_is_writable),
+        _ => false,
+    }
+}
+
+/// Tells whether the application can update itself (`plugin:template|updates_can_install`): the
+/// About page then offers "Update and restart", otherwise "See the release".
+///
+/// # Returns
+///
+/// `true` when it can. It cannot fail.
+#[tauri::command]
+pub fn updates_can_install() -> bool {
+    let environment = InstallEnvironment {
+        mobile: cfg!(mobile),
+        debug_build: cfg!(debug_assertions),
+        portable: is_portable(),
+        os: std::env::consts::OS.to_string(),
+        appimage: std::env::var_os("APPIMAGE").map(std::path::PathBuf::from),
+        executable: std::env::current_exe().ok(),
+    };
+    let can = can_self_install(&environment);
+    log::debug!("Can the application update itself: {can}");
+    can
+}
+
 #[cfg(test)]
 mod tests {
-    //! Tests of the portable marker, on temporary folders.
+    //! Tests of the portable marker, on temporary folders, and of the self-update decision.
+
+    use super::{can_self_install, InstallEnvironment};
+
+    #[test]
+    fn self_update_depends_on_the_platform_and_the_form() {
+        let base = InstallEnvironment {
+            os: "windows".into(),
+            ..Default::default()
+        };
+        assert!(can_self_install(&base));
+        for blocked in [
+            InstallEnvironment {
+                mobile: true,
+                ..base.clone()
+            },
+            InstallEnvironment {
+                debug_build: true,
+                ..base.clone()
+            },
+            InstallEnvironment {
+                portable: true,
+                ..base.clone()
+            },
+            InstallEnvironment {
+                os: "android".into(),
+                ..Default::default()
+            },
+        ] {
+            assert!(!can_self_install(&blocked));
+        }
+        let dir = std::env::temp_dir().join(format!("gorfou-appimage-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let linux = InstallEnvironment {
+            os: "linux".into(),
+            appimage: Some(dir.join("app.AppImage")),
+            ..Default::default()
+        };
+        assert!(can_self_install(&linux));
+        assert!(!can_self_install(&InstallEnvironment {
+            appimage: None,
+            ..linux.clone()
+        }));
+        let mac = InstallEnvironment {
+            os: "macos".into(),
+            executable: Some(dir.join("My.app/Contents/MacOS/my")),
+            ..Default::default()
+        };
+        assert!(can_self_install(&mac));
+        assert!(!can_self_install(&InstallEnvironment {
+            executable: Some("/nonexistent/My.app/Contents/MacOS/my".into()),
+            ..mac
+        }));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     use super::{is_portable_in, PORTABLE_MARKER};
     use std::fs;

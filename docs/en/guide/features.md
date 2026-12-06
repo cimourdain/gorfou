@@ -12,6 +12,8 @@
   [Import/Export](./usage/features/import-export.md) (an export can be protected by a password of its own).
 - [Sync](./usage/features/sync.md): keeps your presets, themes and data in step between computers, through a
   file on your server (SFTP or FTP) or on Google Drive, merged item by item and optionally protected by a password.
+- [About](./usage/features/about.md): the application's version, license and links, the check for a newer
+  release and what changed since yours, and the update.
 - [Notifications](./usage/features/notifications.md): a button that sends a test notification, to check
   that the application can notify you.
 - [Background Tasks](./usage/features/background-tasks.md): tasks that run one at a time, started by you or
@@ -20,9 +22,3 @@
   range, and cleared.
 - [Windows portable version](./usage/installation.md#portable-version): a `.zip` to unpack and run,
   with no installation, next to the Windows installers.
-
-## Planned
-
-None of these can be used yet:
-
-- [About](./usage/features/about.md)

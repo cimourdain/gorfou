@@ -7,6 +7,7 @@
 /// The plugin's commands: each needs a permission to be called from the frontend.
 const COMMANDS: &[&str] = &[
     "is_portable",
+    "updates_can_install",
     "list_elements",
     "storage_load",
     "storage_save",

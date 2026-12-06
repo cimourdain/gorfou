@@ -23,6 +23,7 @@
  */
 import type { AppCustomization } from '@template/frontend'
 import { list } from './list'
+import AboutPage from './pages/AboutPage.vue'
 import StarterPage from './pages/StarterPage.vue'
 import { themeExtension } from './themeExtension'
 import { themes } from './themes'
@@ -34,7 +35,7 @@ export const customization: AppCustomization = {
   themeExtension,
   menu: { top: ['home', 'list'], bottom: ['settings', 'about'] },
   pages: {
-    replace: { home: { component: StarterPage } }
+    replace: { home: { component: StarterPage }, about: { component: AboutPage } }
   },
   settingsSections: {}
 }

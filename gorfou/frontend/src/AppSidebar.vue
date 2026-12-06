@@ -6,6 +6,8 @@
  * `resolveMenu` of `entries.ts`): by default every page in order, Settings and About fixed at the
  * bottom. A group is hidden with its page. A group without an item shows nothing yet.
  *
+ * While a newer release is known, an "Update" tag follows "About" (a dot when the sidebar is collapsed).
+ *
  * It is collapsed by default, showing only the icons. It expands while the mouse is over it, or
  * while it holds the keyboard's focus, and collapses when both leave. It pushes the page aside
  * rather than covering it.
@@ -20,9 +22,11 @@ import type { PageDefinition } from './entries'
 import { DefaultIcon } from './icons'
 import { pagePath } from './router'
 import { useSidebar } from './sidebar'
+import { useUpdateStore } from './updateStore'
 
 const { menu } = useAppEntries()
 const sidebar = useSidebar()
+const updates = useUpdateStore()
 const collapsed = ref(true)
 
 /**
@@ -97,6 +101,14 @@ console.debug(`[template] Showing the sidebar with ${menu.top.length + menu.bott
           >
             <component :is="page.icon ?? DefaultIcon" />
             <span class="sidebar-label">{{ page.title }}</span>
+            <span
+              v-if="page.id === 'about' && updates?.latest.value"
+              class="sidebar-update"
+              data-test="update-tag"
+              :title="`Version ${updates.latest.value.version} is available`"
+            >
+              <span class="sidebar-update-text">Update</span>
+            </span>
           </RouterLink>
           <section
             v-for="{ group, items } in groups"
@@ -141,6 +153,7 @@ console.debug(`[template] Showing the sidebar with ${menu.top.length + menu.bott
   margin-top: auto;
 }
 .sidebar a {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -186,5 +199,25 @@ console.debug(`[template] Showing the sidebar with ${menu.top.length + menu.bott
   margin: 0.5rem 0.75rem 0.2rem;
   font-size: 0.8rem;
   text-transform: uppercase;
+}
+.sidebar-update {
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: var(--color-background);
+  font-size: 11px;
+  font-weight: 700;
+}
+.collapsed .sidebar-update {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+}
+.collapsed .sidebar-update-text {
+  display: none;
 }
 </style>

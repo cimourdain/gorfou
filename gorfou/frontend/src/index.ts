@@ -112,3 +112,6 @@ export { createThemeStore, useThemeStore, type CustomTheme, type ThemeStore } fr
 export { svgIcon } from './icons'
 export { createAppRouter, pagePath, pageRoutes } from './router'
 export { templatePages, templateSettingsSections } from './templateEntries'
+export { aboutFromIdentity, emojiIcon, type AboutIdentity, type AboutInfo } from './about'
+export { default as AboutPage } from './pages/AboutPage.vue'
+export { createUpdateStore, useUpdateStore, type UpdateStore } from './updateStore'

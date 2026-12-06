@@ -90,7 +90,7 @@ describe('Settings → Themes', () => {
     expect(tiles[0].querySelector('.theme-preview')?.getAttribute('style')).toContain(
       '--color-accent'
     )
-    expect(tiles[0].querySelectorAll('[data-preview]')).toHaveLength(4)
+    expect(tiles[0].querySelectorAll('[data-preview]')).toHaveLength(5)
   })
 
   it('applies a theme when its tile is clicked, and remembers it', async () => {

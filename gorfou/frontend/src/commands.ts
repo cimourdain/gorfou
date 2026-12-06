@@ -831,3 +831,16 @@ export async function syncGoogleSignOut(): Promise<void> {
   console.debug('[template] Calling the sync_google_sign_out command')
   return invoke<void>('plugin:template|sync_google_sign_out')
 }
+
+/**
+ * Tells whether the application can download an update and replace itself.
+ *
+ * @returns `true` on a desktop build that can (an installed one, an AppImage or a `.app` in a
+ *   writable folder); `false` for Android, the portable Windows version and a development build.
+ * @example
+ * if (await updatesCanInstall()) console.info('Updates can be installed here')
+ */
+export async function updatesCanInstall(): Promise<boolean> {
+  console.debug('[template] Calling the updates_can_install command')
+  return invoke<boolean>('plugin:template|updates_can_install')
+}

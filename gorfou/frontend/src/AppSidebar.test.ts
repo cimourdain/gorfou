@@ -43,6 +43,19 @@ async function mountAt(customization: AppCustomization = {}, path = '/') {
 const links = (root: HTMLElement) =>
   [...root.querySelectorAll('nav a[data-page]')].map((link) => link.textContent?.trim())
 
+describe('the update tag', () => {
+  it('follows About while a newer release is known, and only then', async () => {
+    const { root, updates } = await mountAt()
+    expect(root.querySelector('[data-test="update-tag"]')).toBeNull()
+    updates.latest.value = { version: '2.0.0', notes: '', url: '', date: '' }
+    await flushPromises()
+    const tag = root.querySelector('[data-test="update-tag"]')
+    expect(tag?.textContent?.trim()).toBe('Update')
+    expect(tag?.closest('a')?.getAttribute('data-page')).toBe('about')
+    expect(root.querySelectorAll('[data-test="update-tag"]')).toHaveLength(1)
+  })
+})
+
 describe('the sidebar', () => {
   it('links to Home, List, Settings and About, in order, beside the page', async () => {
     const { root } = await mountAt()

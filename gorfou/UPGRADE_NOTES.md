@@ -14,6 +14,15 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### The About page and the updates
+
+The template's `about` entry is now a working page, filled from `app.identity.json`: the `description`,
+`author`, `license` and `repository` fields of the identity must be set. To give it your icon and
+content, copy `app/frontend/src/pages/AboutPage.vue` and replace the entry in `customization.ts`
+(`pages: { replace: { about: { component: AboutPage } } }`). The update check reads the GitHub Releases
+of `repository` and, where the application can replace itself, the signed manifest of the updater
+plugin (see "Desktop auto-update signing" in the workflows page).
+
 ### Sync
 
 Settings → Sync comes with `gorfou/`. To offer it, in your plugin (`app/backend`):

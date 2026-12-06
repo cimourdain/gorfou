@@ -12,7 +12,7 @@
  */
 import type { PageDefinition, SettingsSectionDefinition } from './entries'
 import { AboutIcon, HomeIcon, ListIcon, SettingsIcon } from './icons'
-import AboutPage from './pages/AboutPage.vue'
+import AboutDefault from './pages/AboutDefault.vue'
 import HomePage from './pages/HomePage.vue'
 import ListPage from './pages/ListPage.vue'
 import SettingsSync from './pages/SettingsSync.vue'
@@ -30,7 +30,7 @@ export const templatePages: readonly PageDefinition[] = Object.freeze([
   { id: 'home', title: 'Home', component: HomePage, icon: HomeIcon },
   { id: 'list', title: 'List', component: ListPage, icon: ListIcon },
   { id: 'settings', title: 'Settings', component: SettingsPage, icon: SettingsIcon },
-  { id: 'about', title: 'About', component: AboutPage, icon: AboutIcon }
+  { id: 'about', title: 'About', component: AboutDefault, icon: AboutIcon }
 ])
 
 /** The template's settings sections, in the order the Settings navigation shows them. */

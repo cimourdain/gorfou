@@ -47,6 +47,7 @@ export default ({ mode }: { mode: string }) =>
                 { text: 'Saving data', link: 'storage' },
                 { text: 'Encryption and data folder', link: 'encryption' },
                 { text: 'Sync', link: 'sync' },
+                { text: 'About page', link: 'about' },
                 { text: 'Logging', link: 'logging' },
                 { text: 'Tauri and window title', link: 'tauri' },
                 { text: 'Icons', link: 'icons' },

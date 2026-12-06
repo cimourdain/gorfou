@@ -7,6 +7,7 @@ import { flushPromises } from '@vue/test-utils'
 import { createMemoryHistory } from 'vue-router'
 import { createTemplateApp } from '@template/frontend'
 import { customization } from './customization'
+import AboutPage from './pages/AboutPage.vue'
 import StarterPage from './pages/StarterPage.vue'
 
 describe('customization', () => {
@@ -24,6 +25,11 @@ describe('customization', () => {
     const [first] = createTemplateApp(customization).pages
     expect(first?.id).toBe('home')
     expect(first?.component).toBe(StarterPage)
+  })
+
+  it("replaces the template's about page with the application's", () => {
+    const about = createTemplateApp(customization).pages.find((page) => page.id === 'about')
+    expect(about?.component).toBe(AboutPage)
   })
 
   it('is shown when the application is mounted', async () => {
