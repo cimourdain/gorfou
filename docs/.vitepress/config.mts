@@ -42,6 +42,7 @@ export default ({ mode }: { mode: string }) =>
                 { text: 'Updating', link: 'updating' },
                 { text: 'Pages and settings', link: 'pages' },
                 { text: 'Backend commands', link: 'backend' },
+                { text: 'Logging', link: 'logging' },
                 { text: 'Tauri and window title', link: 'tauri' },
                 { text: 'Icons', link: 'icons' },
                 { text: 'Configuration', link: 'configuration' },

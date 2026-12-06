@@ -8,12 +8,17 @@
 //! A command added here goes in the `commands` module, in `build.rs`, in `permissions/default.toml`
 //! and in the `invoke_handler` of [`init`]; the frontend calls it as `plugin:template|<command>`.
 //!
-//! Exports [`init`], [`PLUGIN_NAME`] and the [`commands`] module.
+//! The logger of [`logging`], at the level of the build flavor, is registered by the application's
+//! start, not by this plugin's setup. The plugin accepts the `plugins > template` configuration the
+//! logger reads.
+//!
+//! Exports [`init`], [`PLUGIN_NAME`] and the [`commands`] and [`logging`] modules.
 
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::Runtime;
 
 pub mod commands;
+pub mod logging;
 
 /// The plugin's name: the prefix of its permissions (`template:default`) and of its commands'
 /// names on the frontend (`plugin:template|<command>`).
@@ -32,9 +37,9 @@ pub const PLUGIN_NAME: &str = "template";
 ///     builder.plugin(tauri_plugin_template::init())
 /// }
 /// ```
-pub fn init<R: Runtime>() -> TauriPlugin<R> {
+pub fn init<R: Runtime>() -> TauriPlugin<R, Option<logging::Config>> {
     log::debug!("Building the {PLUGIN_NAME} plugin");
-    Builder::new(PLUGIN_NAME)
+    Builder::<R, Option<logging::Config>>::new(PLUGIN_NAME)
         .invoke_handler(tauri::generate_handler![commands::is_portable])
         .setup(|_app, _api| {
             log::info!("The {PLUGIN_NAME} plugin is ready");

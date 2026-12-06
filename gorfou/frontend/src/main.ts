@@ -7,5 +7,8 @@
  */
 import { customization } from '@application/frontend'
 import { startApp } from './index'
+import { forwardConsole } from './logger'
 
+// The console's calls join the logger's, before anything else logs.
+forwardConsole()
 startApp(customization)

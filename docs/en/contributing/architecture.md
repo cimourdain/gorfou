@@ -441,8 +441,9 @@ coding agents alike. Parts of the initial scaffold don't meet them yet.
   at least one example: `///` in Rust, TSDoc with `@param`, `@returns` and `@example` in TypeScript.
 - **Logs.** Every step the code performs is logged at a fitting level (`error`, `warn`, `info` for
   what the user did or the app achieved, `debug` and `verbose` for the detail). Never log a
-  password, a secret or the content of the user's data. The application's logger is **planned**
-  (Story LLM).
+  password, a secret or the content of the user's data. The logger is `tauri-plugin-log`, built by
+  `tauri_plugin_template::logging` and registered first by `gorfou/backend/host/src/lib.rs`; the
+  frontend's is `createLogger` of `gorfou/frontend/src/logger.ts`. See [Logging](../gorfou/logging.md).
 - **Identity.** Read the app's names and identifier from `app.identity.json` or what is generated
   from it. Never type them a second time.
 - **Colors.** Components read colors from theme variables only. The variables are **planned** (see

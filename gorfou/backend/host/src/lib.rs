@@ -2,12 +2,13 @@
 //!
 //! It only starts the application: it registers the plugins, the template's (`gorfou/backend/plugin/`)
 //! and the application folder's (its commands) included, then creates the window and runs. Neither
-//! the template's commands nor the application's are listed here: their plugins register them. Its
-//! steps are not logged yet: the logger comes with Story LLM.
+//! the template's commands nor the application's are listed here: their plugins register them. It also
+//! registers the logger, at the level of the build flavor (`tauri_plugin_template::logging`).
 //!
 //! Exports [`run`].
 
 use tauri::Runtime;
+use tauri_plugin_template::logging;
 
 /// Registers the plugins on a builder.
 ///
@@ -25,7 +26,7 @@ use tauri::Runtime;
 /// # Examples
 ///
 /// ```text
-/// register(tauri::Builder::default()).run(tauri::generate_context!())
+/// register(tauri::Builder::default()).run(context)
 /// ```
 fn register<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
@@ -74,8 +75,13 @@ fn window_title(emoji: &str, product_name: &str) -> String {
 /// ```
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    register(tauri::Builder::default())
-        .setup(|app| {
+    let context = tauri::generate_context!();
+    // The logger comes first, so that every later step is logged at the flavor's level.
+    let logging = logging::settings_from(&context.config().plugins.0);
+    register(tauri::Builder::default().plugin(logging::plugin(&logging)))
+        .setup(move |app| {
+            logging::log_startup(&logging);
+            log::debug!("Setting the application up");
             #[cfg(desktop)]
             app.handle()
                 .plugin(tauri_plugin_updater::Builder::new().build())?;
@@ -91,7 +97,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running tauri application");
 }
 

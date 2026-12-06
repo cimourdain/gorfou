@@ -14,6 +14,12 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### The template has a logger
+
+Add the frontend side of the logger to your root `package.json`, in `dependencies`:
+`"@tauri-apps/plugin-log": "^2"`, then run `pnpm install`. Without it the frontend doesn't build.
+The backend's `tauri-plugin-log` is in the template's own `Cargo.toml` files.
+
 ### Gorfou needs Node 26
 
 Set `"engines": { "node": ">=26.0.0" }` in your `package.json`: the Makefile and the CI read the

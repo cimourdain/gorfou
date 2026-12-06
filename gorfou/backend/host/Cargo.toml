@@ -33,12 +33,16 @@ serde_json = "1"
 [dependencies]
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
+# The logger, built by the template's plugin (src/logging.rs). It is a direct dependency here so
+# that its permissions (`log:default`, in capabilities/) are found.
+tauri-plugin-log = "2"
 # The template's commands and permissions, granted by "template:default".
 tauri-plugin-template = { path = "../plugin" }
 # The application's own commands and permissions, granted by "application:default". Its path is the
 # repository's: the root Cargo.toml's [workspace.dependencies], which sync-identity writes from
 # app.identity.json.
 tauri-plugin-application = { workspace = true }
+log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

@@ -249,29 +249,11 @@ the code of `app/` and `template/backend/host/` also logs through; a third-party
 used, is a direct dependency registered in `template/backend/host/` (`Cargo.toml`, `src/lib.rs`,
 `capabilities/`). Repository: that plugin's JavaScript package in the root `package.json`.
 
-##### LLM-01 - Action - Add the logger and its default level per flavor
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — one logging setup shared by backend and frontend.
-- **Pre-requisites:** none.
-- **Context:** the application has no logger, and nothing tells the running app its flavor's
-  log level.
-- **Functional description:** a dev run logs everything, a local build logs from `debug` up and a
-  release from `info` up.
-- **Functional requirements:**
-  - Backend and frontend entries go through the same logger, with a timestamp, a level, a source
-    and a message.
-  - The default level is `verbose` in dev, `debug` in a local build and `info` in a release.
-  - An entry below the active level is not written.
-  - The active level and where it comes from (default or override) are logged at startup.
-- **Technical details:** evaluate `tauri-plugin-log` first. Take the flavor from the same source as
-  the flavor config overlays, not from the display name typed a second time.
-
 ##### LLM-02 - Action - Allow overriding the log level at startup
 
 - **Type:** Feature.
 - **Agent:** capable model / medium effort — a small parser with its edge cases and tests.
-- **Pre-requisites:** LLM-01.
+- **Pre-requisites:** none (LLM-01 is done: `gorfou/backend/plugin/src/logging.rs` and `gorfou/frontend/src/logger.ts`).
 - **Context:** only the flavor's default level can be used.
 - **Functional description:** setting `LOG_LEVEL` before starting the application changes its
   level, whatever the flavor.
