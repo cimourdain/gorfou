@@ -212,6 +212,27 @@ delete (preset pages only).
 
 ![A preset's page, titled with its name](./images/list-presets-page.png)
 
+## Attributes shown as tags
+
+The definition's `tags` turns an attribute into a tag, a small rounded label in the accent color, in
+the cards and in the table. For each attribute key it gives a function from the stored value
+(possibly missing) to the tag's text, or `null` for no tag; the other attributes keep showing
+`Label: value`. This application shows the size as `12.3Mb` and the archived flag as an `archived`
+tag only when it is yes:
+
+```ts
+export const list: ListDefinition = {
+  structure,
+  searchedFields: ['title'],
+  tags: {
+    size: (value) => (typeof value === 'number' ? `${value}Mb` : null),
+    archived: (value) => (value === true ? 'archived' : null)
+  }
+}
+```
+
+![The List page's cards, where the size is a tag](./images/list-view-grid.png)
+
 ## Sort
 
 The Sort menu offers the definition's `sortCriteria` (`title` and/or attribute keys; all of them

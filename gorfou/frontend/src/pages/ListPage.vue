@@ -55,6 +55,20 @@ const elements = ref<ListElement[]>([])
 const loading = ref(true)
 const failure = ref('')
 
+/**
+ * Gives the text of an attribute's tag for an element.
+ *
+ * @param element - the element.
+ * @param attribute - the attribute.
+ * @returns the tag's text, `null` for no tag, or `undefined` when the attribute is not a tag.
+ * @example
+ * tagText(element, sizeAttribute) // '12Mb'
+ */
+function tagText(element: ListElement, attribute: ListAttribute): string | null | undefined {
+  const tag = definition?.tags?.[attribute.key]
+  return tag ? tag(element.values[attribute.key]) : undefined
+}
+
 /** The attributes the View menu shows, in the structure's order. */
 const shownAttributes = computed<ListAttribute[]>(
   () => view?.attributes.filter((a) => state.visible.includes(a.key)) ?? []
@@ -681,9 +695,14 @@ onMounted(async () => {
           @change="toggleSelected(element.id)"
         />
         <strong>{{ element.title }}</strong>
-        <span v-for="attribute in shownAttributes" :key="attribute.key">
-          {{ attribute.label }}: {{ labelOf(element.values[attribute.key]) }}
-        </span>
+        <template v-for="attribute in shownAttributes" :key="attribute.key">
+          <span v-if="tagText(element, attribute) === undefined">
+            {{ attribute.label }}: {{ labelOf(element.values[attribute.key]) }}
+          </span>
+          <span v-else-if="tagText(element, attribute) !== null" class="list-tag">
+            {{ tagText(element, attribute) }}
+          </span>
+        </template>
       </li>
     </ul>
     <table v-else class="list-table" aria-label="Elements">
@@ -714,7 +733,12 @@ onMounted(async () => {
           </td>
           <td>{{ element.title }}</td>
           <td v-for="attribute in shownAttributes" :key="attribute.key">
-            {{ labelOf(element.values[attribute.key]) }}
+            <template v-if="tagText(element, attribute) === undefined">
+              {{ labelOf(element.values[attribute.key]) }}
+            </template>
+            <span v-else-if="tagText(element, attribute) !== null" class="list-tag">
+              {{ tagText(element, attribute) }}
+            </span>
           </td>
         </tr>
       </tbody>
@@ -920,6 +944,16 @@ onMounted(async () => {
   padding: 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 8px;
+}
+.list-tag {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-accent);
+  font-size: 12px;
+  white-space: nowrap;
 }
 .list-table {
   width: 100%;

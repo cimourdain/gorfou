@@ -117,6 +117,13 @@ export interface ListDefinition {
   viewAttributes?: readonly string[]
   /** The actions on a selection; without any, the page offers no selection. */
   actions?: readonly ElementAction[]
+  /**
+   * The attributes shown as a tag, by key: the function gives the tag's text from the attribute's
+   * value (possibly missing), or `null` for no tag at all. The other attributes show their value.
+   */
+  tags?: Readonly<
+    Record<string, (value: ListElement['values'][string] | undefined) => string | null>
+  >
   /** The attribute keys that get a filter group in the Filter popover; none when missing. */
   filters?: readonly string[]
   /** The fields the Sort menu offers: `title` and/or attribute keys; all of them when missing. */

@@ -466,4 +466,39 @@ describe('ListPage', () => {
       expect(wrapper.find('[role="alert"]').text()).toContain('the data folder is not available')
     })
   })
+
+  it('shows the attributes the definition makes tags as tags, and none for a null tag', async () => {
+    vi.mocked(listElements).mockResolvedValue([
+      element('1', 'Dune', { author: 'Herbert', read: true, pages: 600 }),
+      element('2', 'Emma', { author: 'Austen', read: false, pages: 400 })
+    ])
+    const definition: ListDefinition = {
+      structure: {
+        titleLabel: 'Book',
+        attributes: [
+          { key: 'author', label: 'Author', type: 'text' },
+          { key: 'read', label: 'Read', type: 'boolean' },
+          { key: 'pages', label: 'Pages', type: 'number' }
+        ]
+      },
+      searchedFields: ['title'],
+      tags: {
+        read: (value) => (value === true ? 'read' : null),
+        pages: (value) => `${value}p`
+      }
+    }
+    const wrapper = await mountPage(definition)
+    await flushPromises()
+    const cards = wrapper.findAll('.list-card')
+    expect(cards[0].findAll('.list-tag').map((t) => t.text())).toEqual(['read', '600p'])
+    expect(cards[1].findAll('.list-tag').map((t) => t.text())).toEqual(['400p'])
+    expect(cards[0].text()).toContain('Author: Herbert')
+    expect(cards[0].text()).not.toContain('Read:')
+
+    await open(wrapper, 'View')
+    await wrapper.findAll('[aria-label="Layout"] button')[1].trigger('click')
+    const rows = wrapper.findAll('.list-row')
+    expect(rows[0].findAll('.list-tag').map((t) => t.text())).toEqual(['read', '600p'])
+    expect(rows[1].findAll('.list-tag').map((t) => t.text())).toEqual(['400p'])
+  })
 })

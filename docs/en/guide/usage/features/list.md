@@ -20,6 +20,11 @@ under the field and shows no element.
 
 The search is part of the screen's address, so copying it restores the same search.
 
+## Tags
+
+The size of an element shows as a small tag such as `12.3Mb`, and the archived flag shows as an
+`archived` tag only for the elements that are archived.
+
 ## View
 
 In the **View** panel, **Mode** switches the same elements between **Grid** (cards) and **List** (a

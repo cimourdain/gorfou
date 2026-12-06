@@ -19,11 +19,16 @@ const logSelection: ElementAction = {
 
 /**
  * The List page's definition: search in the name and the owner, filter by owner, size, archived
- * and creation date, and one placeholder action.
+ * and creation date, and one placeholder action, and size and
+ * archived shown as tags.
  */
 export const list: ListDefinition = {
   structure: structure as ListStructure,
   searchedFields: ['title', 'owner'],
+  tags: {
+    size: (value) => (typeof value === 'number' ? `${value}Mb` : null),
+    archived: (value) => (value === true ? 'archived' : null)
+  },
   filters: ['owner', 'size', 'archived', 'created'],
   actions: [logSelection]
 }
