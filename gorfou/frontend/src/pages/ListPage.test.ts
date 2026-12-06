@@ -537,7 +537,8 @@ describe('ListPage', () => {
       expect(cards[0].find('img').attributes('src')).toBe('a.png')
       expect(cards[0].find('[aria-label="Next image"]').exists()).toBe(false)
       expect(cards[2].find('img').exists()).toBe(false)
-      expect(cards[2].find('.carousel-initials').text()).toBe('U') // the placeholder
+      expect(cards[2].find('.carousel').exists()).toBe(false) // nothing rendered
+      expect(cards[2].find('.carousel-initials').exists()).toBe(false)
 
       const emma = cards[1]
       expect(emma.find('img').attributes('src')).toBe('b.png')
@@ -568,6 +569,9 @@ describe('ListPage', () => {
         'a.png',
         'b.png'
       ])
+      expect(wrapper.find('tbody .carousel').exists()).toBe(false) // static: no carousel
+      expect(wrapper.find('tbody [aria-label="Next image"]').exists()).toBe(false)
+      expect(wrapper.findAll('tbody tr')[2].find('img').exists()).toBe(false)
       await open(wrapper, 'View')
       expect(wrapper.findAll('.field-option').map((f) => f.text())).toEqual(['Author'])
     })

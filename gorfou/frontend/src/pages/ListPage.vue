@@ -112,6 +112,18 @@ const shown = computed(() =>
 const actions = definition?.actions ?? []
 const itemActions = definition?.itemActions ?? []
 const pictures = definition ? imageKey(definition) : null
+
+/**
+ * Tells whether an element has at least one picture, and so a cover.
+ *
+ * @param element - the element to check.
+ * @returns true when the definition has an images attribute and the element holds an address.
+ * @example
+ * hasPictures(element) // true for an element with images: ['a.png']
+ */
+function hasPictures(element: ListElement): boolean {
+  return pictures !== null && imagesOf(element, pictures).length > 0
+}
 const selected = ref<Set<string>>(new Set())
 const chosenAction = ref(actions[0]?.key ?? '')
 const running = ref(false)
@@ -708,12 +720,13 @@ onMounted(async () => {
         <input
           v-if="actions.length > 0"
           type="checkbox"
+          :class="{ 'list-card-check--bare': !hasPictures(element) }"
           :aria-label="`Select ${element.title}`"
           :checked="selected.has(element.id)"
           @change="toggleSelected(element.id)"
         />
         <ImageCarousel
-          v-if="pictures"
+          v-if="hasPictures(element)"
           :images="imagesOf(element, pictures)"
           :label="element.title"
         />
@@ -769,7 +782,12 @@ onMounted(async () => {
             />
           </td>
           <td v-if="pictures" class="list-thumb-cell">
-            <ImageCarousel :images="imagesOf(element, pictures)" :label="element.title" compact />
+            <img
+              v-if="imagesOf(element, pictures).length > 0"
+              class="list-thumb"
+              :src="imagesOf(element, pictures)[0]"
+              :alt="element.title"
+            />
           </td>
           <td>{{ element.title }}</td>
           <td v-for="attribute in shownAttributes" :key="attribute.key">
@@ -1010,6 +1028,10 @@ onMounted(async () => {
   left: 14px;
   z-index: 1;
 }
+.list-card > input[type='checkbox'].list-card-check--bare {
+  position: static;
+  align-self: flex-start;
+}
 .list-card:hover {
   border-color: var(--color-accent);
 }
@@ -1031,6 +1053,13 @@ onMounted(async () => {
 }
 .list-thumb-cell {
   width: 48px;
+}
+.list-thumb {
+  display: block;
+  width: 40px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 4px;
 }
 .sr-only {
   position: absolute;

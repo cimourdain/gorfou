@@ -3,8 +3,8 @@
  * The cover of an element, as in the inspiration applications' cards: a portrait picture (2:3) that
  * fills its container, with the title's initials in its place when the element has no picture or the
  * picture can't be loaded. With several pictures, a left and a right button show the previous and the
- * next one (wrapping around) and a counter such as `2/3` says which. `compact` is the table's
- * thumbnail: smaller buttons and no counter.
+ * next one (wrapping around) and a counter such as `2/3` says which. The table
+ * shows a static image instead of this component.
  *
  * Part of the template's frontend package, which a template update replaces. Exports the
  * component as the default.
@@ -19,8 +19,6 @@ const props = defineProps<{
   images: readonly string[]
   /** What the pictures show: the alternative text, and the placeholder's initials. */
   label: string
-  /** The table's thumbnail. */
-  compact?: boolean
 }>()
 
 const index = ref(0)
@@ -53,7 +51,7 @@ function move(step: -1 | 1): void {
 </script>
 
 <template>
-  <div class="carousel" :class="{ 'carousel--compact': compact }">
+  <div class="carousel">
     <img
       v-if="!broken"
       class="carousel-image"
@@ -80,7 +78,7 @@ function move(step: -1 | 1): void {
       >
         ›
       </button>
-      <span v-if="!compact" class="carousel-counter">{{ index + 1 }}/{{ count }}</span>
+      <span class="carousel-counter">{{ index + 1 }}/{{ count }}</span>
     </template>
   </div>
 </template>
@@ -107,9 +105,6 @@ function move(step: -1 | 1): void {
   font-weight: 600;
   opacity: 0.6;
 }
-.carousel--compact .carousel-initials {
-  font-size: 14px;
-}
 .carousel-button {
   position: absolute;
   top: 50%;
@@ -128,11 +123,6 @@ function move(step: -1 | 1): void {
   line-height: 1;
   cursor: pointer;
   opacity: 0.85;
-}
-.carousel--compact .carousel-button {
-  width: 16px;
-  height: 16px;
-  font-size: 12px;
 }
 .carousel-button:hover {
   border-color: var(--color-accent);
