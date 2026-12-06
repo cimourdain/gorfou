@@ -4,7 +4,7 @@
  * repository created from the template.
  *
  * Exports `startApp`, `createTemplateApp` and `useAppEntries` (the application), the entry types,
- * `AppEntryError` and `resolveEntries` (the lists), `templatePages` and
+ * `AppEntryError`, `resolveEntries` and `resolveMenu` (the lists and the menu), `templatePages` and
  * `templateSettingsSections` (the template's lists), `isPortable` (a command), `createLogger` (the logger), and
  * `createAppRouter`, `pageRoutes` and `pagePath` (the routes), and `useSidebar` (the sidebar's
  * groups). The build flavors are in the
@@ -15,6 +15,9 @@ export { useAppEntries, type AppEntries } from './appEntries'
 export {
   AppEntryError,
   resolveEntries,
+  resolveMenu,
+  type MenuDefinition,
+  type ResolvedMenu,
   type AppCustomization,
   type AppEntry,
   type EntryCustomization,

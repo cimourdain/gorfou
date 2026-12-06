@@ -154,6 +154,33 @@ useSidebar().setItems('presets', [{ id: 'recent', label: 'Recent', to: '/list' }
 
 `setItems` replaces the group's items and fails on an unknown group.
 
+## The menu
+
+The sidebar's entries, their order and their grouping are the application's: they are declared as
+`menu` in `app/frontend/src/customization.ts`, by page identifier, the template's or your own.
+`top` lists the pages of the main group, in order; `bottom`, optional, those fixed at the bottom of
+the sidebar:
+
+```ts
+// app/frontend/src/customization.ts
+import type { AppCustomization } from '@template/frontend'
+import ReportsPage from './pages/ReportsPage.vue'
+
+/** Adds the reports page, and puts it between Home and List in the menu. */
+export const customization: AppCustomization = {
+  pages: {
+    add: [{ id: 'reports', title: 'Reports', component: ReportsPage }]
+  },
+  menu: { top: ['home', 'reports', 'list'], bottom: ['settings', 'about'] }
+}
+```
+
+A page the menu doesn't name has its route, and its breadcrumb, but no entry. Without a `menu`, the
+sidebar lists every page in order, Settings and About at the bottom. An identifier the application
+doesn't have, such as a page you hid, or one named twice, stops the application with an
+`AppEntryError` that lists the identifiers it has. Changing the menu never needs a change to
+`gorfou/`.
+
 ## The breadcrumb
 
 Every page shows a breadcrumb above its content: the pages that lead to it, from Home. Each item

@@ -243,20 +243,6 @@ and runs them, and provides no home page content and no background task of its o
 Rust code); their types and what reads them are the template's, in `template/frontend/src/` (and
 `template/backend/plugin/` where Rust reads them).
 
-##### AC-01 - Action - Define the menu structure
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — a typed declaration read by the sidebar.
-- **Pre-requisites:** none (NAV-03 is done: the shell and the theme tokens).
-- **Context:** the sidebar's entries come from the template's page list.
-- **Functional description:** the application decides which entries its menu has, in which order
-  and grouping.
-- **Functional requirements:**
-  - The menu (entries, order and groups) is declared in the application folder; here it is Home,
-    List, Settings and About.
-  - It names template and application pages by their identifiers; an unknown one fails clearly.
-  - Changing it needs no change to `template/`.
-
 ##### AC-02 - Action - Define the home page content
 
 - **Type:** Feature.

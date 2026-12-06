@@ -197,19 +197,19 @@ editing the other's files. Each side has one extension point, used by the applic
 `@application/frontend`. Their TypeScript sources are used as they are: Vite and Vitest compile
 them with the repository's.
 
-| Module                   | Holds                                                                                                         |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `src/entries.ts`         | The page and settings section types, the customization types and `resolveEntries`                             |
-| `src/templateEntries.ts` | The template's own lists, `templatePages` and `templateSettingsSections`                                      |
-| `src/app.ts`             | `createTemplateApp` (creates the Vue application and its router) and `startApp` (also mounts it)              |
-| `src/appEntries.ts`      | `useAppEntries()`, which gives a component the resolved lists                                                 |
-| `src/router.ts`          | The routes, one per page of the list (`pagePath`, `pageRoutes`, `createAppRouter`)                            |
-| `src/AppSidebar.vue`     | The sidebar, collapsible: an icon and a link to each page, Settings and About at the bottom                   |
-| `src/icons.ts`           | The sidebar's icons (`svgIcon` and the template's)                                                            |
-| `src/sidebar.ts`         | The sidebar's groups and their items (`createSidebar`, `useSidebar`)                                          |
-| `src/TemplateShell.vue`  | The root component: the sidebar beside the page of the current route                                          |
-| `src/pages/`             | The template's pages `home`, `list`, `settings` and `about`, empty: the application or their Story fills them |
-| `src/appFlavor.ts`       | The build flavors, its own entry (`@template/frontend/appFlavor`), free of the DOM                            |
+| Module                   | Holds                                                                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `src/entries.ts`         | The page and settings section types, the customization types (menu included), `resolveEntries` and `resolveMenu` |
+| `src/templateEntries.ts` | The template's own lists, `templatePages` and `templateSettingsSections`                                         |
+| `src/app.ts`             | `createTemplateApp` (creates the Vue application and its router) and `startApp` (also mounts it)                 |
+| `src/appEntries.ts`      | `useAppEntries()`, which gives a component the resolved lists                                                    |
+| `src/router.ts`          | The routes, one per page of the list (`pagePath`, `pageRoutes`, `createAppRouter`)                               |
+| `src/AppSidebar.vue`     | The sidebar, collapsible: an icon and a link to each page, Settings and About at the bottom                      |
+| `src/icons.ts`           | The sidebar's icons (`svgIcon` and the template's)                                                               |
+| `src/sidebar.ts`         | The sidebar's groups and their items (`createSidebar`, `useSidebar`)                                             |
+| `src/TemplateShell.vue`  | The root component: the sidebar beside the page of the current route                                             |
+| `src/pages/`             | The template's pages `home`, `list`, `settings` and `about`, empty: the application or their Story fills them    |
+| `src/appFlavor.ts`       | The build flavors, its own entry (`@template/frontend/appFlavor`), free of the DOM                               |
 
 The application is built from two lists, its **pages** and its **settings sections**.
 `gorfou/frontend/src/main.ts` calls `startApp(customization)`, where

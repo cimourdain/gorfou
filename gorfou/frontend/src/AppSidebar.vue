@@ -2,8 +2,9 @@
 /**
  * The sidebar, always visible: a link with an icon to each page of the resolved list, in order, the
  * current one marked, with the groups of items the sidebar holds under their page (the List's
- * presets). Settings and About are fixed at the bottom. An added, hidden or replaced page needs no
- * change here, and a group is hidden with its page. A group without an item shows nothing yet.
+ * presets). The pages, their order and their grouping come from the application's menu (see
+ * `resolveMenu` of `entries.ts`): by default every page in order, Settings and About fixed at the
+ * bottom. A group is hidden with its page. A group without an item shows nothing yet.
  *
  * It is collapsed by default, showing only the icons. It expands while the mouse is over it, or
  * while it holds the keyboard's focus, and collapses when both leave. It pushes the page aside
@@ -15,14 +16,12 @@
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAppEntries } from './appEntries'
+import type { PageDefinition } from './entries'
 import { DefaultIcon } from './icons'
 import { pagePath } from './router'
 import { useSidebar } from './sidebar'
 
-/** The pages fixed at the bottom of the sidebar, in order. */
-const BOTTOM_PAGES = ['settings', 'about']
-
-const { pages } = useAppEntries()
+const { menu } = useAppEntries()
 const sidebar = useSidebar()
 const collapsed = ref(true)
 
@@ -53,20 +52,26 @@ function onFocusOut(event: FocusEvent): void {
   if (!nav.contains(event.relatedTarget as Node | null)) setExpanded(false)
 }
 
-/** The pages, each with the groups listed under it that have items. */
-const entries = computed(() =>
-  pages.map((page) => ({
+/**
+ * Lists the pages of a menu group, each with the groups of items listed under it that have items.
+ *
+ * @param group - the pages of the menu group.
+ * @returns the entries to show.
+ * @example
+ * entriesOf(menu.top)
+ */
+function entriesOf(group: readonly PageDefinition[]) {
+  return group.map((page) => ({
     page,
-    bottom: BOTTOM_PAGES.includes(page.id),
     groups: sidebar.groups
-      .filter((group) => group.pageId === page.id)
-      .map((group) => ({ group, items: sidebar.items.value[group.id] ?? [] }))
+      .filter((item) => item.pageId === page.id)
+      .map((item) => ({ group: item, items: sidebar.items.value[item.id] ?? [] }))
       .filter(({ items }) => items.length > 0)
   }))
-)
-const top = computed(() => entries.value.filter((entry) => !entry.bottom))
-const bottom = computed(() => entries.value.filter((entry) => entry.bottom))
-console.debug(`[template] Showing the sidebar with ${pages.length} page(s)`)
+}
+const top = computed(() => entriesOf(menu.top))
+const bottom = computed(() => entriesOf(menu.bottom))
+console.debug(`[template] Showing the sidebar with ${menu.top.length + menu.bottom.length} page(s)`)
 </script>
 
 <template>

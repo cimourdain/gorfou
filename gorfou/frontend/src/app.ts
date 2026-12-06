@@ -10,7 +10,7 @@
 import { createApp, type App } from 'vue'
 import type { Router, RouterHistory } from 'vue-router'
 import { APP_ENTRIES, type AppEntries } from './appEntries'
-import { resolveEntries, type AppCustomization } from './entries'
+import { resolveEntries, resolveMenu, type AppCustomization } from './entries'
 import { createAppRouter } from './router'
 import { createSidebar, SIDEBAR } from './sidebar'
 import { templatePages, templateSettingsSections } from './templateEntries'
@@ -41,11 +41,13 @@ export function createTemplateApp(
   history?: RouterHistory
 ): StartedApp {
   console.debug('[template] Creating the application')
+  const pages = Object.freeze(resolveEntries('page', templatePages, customization.pages))
   const entries: AppEntries = Object.freeze({
-    pages: Object.freeze(resolveEntries('page', templatePages, customization.pages)),
+    pages,
     settingsSections: Object.freeze(
       resolveEntries('settings section', templateSettingsSections, customization.settingsSections)
-    )
+    ),
+    menu: Object.freeze(resolveMenu(pages, customization.menu))
   })
   const router = createAppRouter(entries.pages, history)
   const app = createApp(TemplateShell)

@@ -3,7 +3,7 @@
  * pages, and for the shell that shows it, where every item but the current page is a link. Exports
  * nothing.
  */
- 
+
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { flushPromises } from '@vue/test-utils'
