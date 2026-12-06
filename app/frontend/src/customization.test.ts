@@ -14,6 +14,12 @@ describe('customization', () => {
     expect(() => createTemplateApp(customization)).not.toThrow()
   })
 
+  it('declares the menu of Home, List, Settings and About', () => {
+    const { menu } = createTemplateApp(customization)
+    expect(menu.top.map((page) => page.id)).toEqual(['home', 'list'])
+    expect(menu.bottom.map((page) => page.id)).toEqual(['settings', 'about'])
+  })
+
   it('shows the starter screen as the home page, the first one', () => {
     const [first] = createTemplateApp(customization).pages
     expect(first?.id).toBe('home')
@@ -27,6 +33,9 @@ describe('customization', () => {
     await router.isReady()
     await flushPromises()
     expect(root.querySelector('h1')?.textContent).toBe('Welcome to Tauri + Vue')
+    // Inside the shell, beside the sidebar and under the breadcrumb.
+    expect(root.querySelector('.shell-content h1')).not.toBeNull()
+    expect(root.querySelector('nav[aria-label="Main"]')).not.toBeNull()
     app.unmount()
   })
 })

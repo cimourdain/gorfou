@@ -243,20 +243,6 @@ and runs them, and provides no home page content and no background task of its o
 Rust code); their types and what reads them are the template's, in `template/frontend/src/` (and
 `template/backend/plugin/` where Rust reads them).
 
-##### AC-02 - Action - Define the home page content
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — moves the starter screen into the shell.
-- **Pre-requisites:** none (NAV-03 is done: the shell and the theme tokens).
-- **Context:** the starter screen stands alone, outside the application's shell.
-- **Functional description:** the Home page shows, inside the shell, the application's content: here
-  the Vite, Vue and Tauri logos and the greeting form.
-- **Functional requirements:**
-  - The Home route renders the content declared in the application folder; the template has none, and
-    shows an empty page without it.
-  - Its colors come from the theme tokens.
-  - The Home guide page and its screenshot show it.
-
 ##### AC-03 - Action - Declare the background tasks
 
 - **Type:** Feature.
