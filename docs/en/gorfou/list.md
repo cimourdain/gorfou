@@ -117,15 +117,16 @@ page.
 
 ## The page's header
 
-The header follows the layout of the inspiration applications: the title (`List`, or the preset's
-name) on the left; on the right the search field, then icon buttons: **Filter**, **Reset** (List page
+The page follows the layout of the inspiration applications: the title (`List`, or the preset's
+name), then a toolbar of three columns. Left: the search field. Middle: when the application declares
+actions, Select all, the count, the action menu and Run. Right, aligned right: the icon buttons **Filter**, **Reset** (List page
 only), **Sort**, **View**, then **Save preset** (List page) or **Update preset** and **Delete
 preset** (preset pages). Filter, Sort, View, Save preset and Delete preset open a panel under their
 button (`PopoverMenu`, which closes on an outside click or Escape and turns its icon to the accent
 color while what it sets is in effect). The Filter panel is made of collapsible `FilterGroup`s with
 tri-state `TriStateCheckbox`es; these components and the toolbar icons (`listIcons.ts`) are in
-`gorfou/frontend/src/list/` and read the theme's colors only. The selection bar, when the application
-declares actions, comes under the header.
+`gorfou/frontend/src/list/` and read the theme's colors only. The report of the last action
+shows under the toolbar.
 
 ## View modes and shown attributes
 

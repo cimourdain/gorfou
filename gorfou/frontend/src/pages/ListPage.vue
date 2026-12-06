@@ -428,7 +428,10 @@ onMounted(async () => {
   <main v-if="definition" class="list-page">
     <header class="list-header">
       <h2 class="list-preset-name">{{ preset ? preset.name : 'List' }}</h2>
-      <div class="list-controls">
+    </header>
+
+    <div class="list-toolbar">
+      <div class="list-toolbar-left">
         <input
           v-model="state.search"
           type="search"
@@ -436,6 +439,24 @@ onMounted(async () => {
           placeholder="Search…"
           aria-label="Search"
         />
+        <div v-if="actions.length > 0" class="list-actions">
+          <button type="button" class="list-select-all" @click="toggleAll">
+            {{ selectedElements.length > 0 ? 'Unselect all' : 'Select all' }}
+          </button>
+          <template v-if="selectedElements.length > 0">
+            <span class="list-selected-count">{{ selectedElements.length }} selected</span>
+            <select v-model="chosenAction" aria-label="Action">
+              <option v-for="action in actions" :key="action.key" :value="action.key">
+                {{ action.label }}
+              </option>
+            </select>
+            <button type="button" class="list-run" :disabled="running" @click="runAction">
+              Run
+            </button>
+          </template>
+        </div>
+      </div>
+      <div class="list-toolbar-right">
         <PopoverMenu
           v-if="filterGroups.length > 0"
           class="list-filter-menu"
@@ -620,27 +641,13 @@ onMounted(async () => {
           </form>
         </PopoverMenu>
       </div>
-    </header>
+    </div>
 
     <p v-if="presetError" class="list-error" role="alert">{{ presetError }}</p>
     <p v-if="!search.valid" class="list-error" role="alert">
       Invalid regular expression: {{ search.error }}
     </p>
 
-    <div v-if="actions.length > 0" class="list-actions">
-      <button type="button" class="list-select-all" @click="toggleAll">
-        {{ selectedElements.length > 0 ? 'Unselect all' : 'Select all' }}
-      </button>
-      <template v-if="selectedElements.length > 0">
-        <span class="list-selected-count">{{ selectedElements.length }} selected</span>
-        <select v-model="chosenAction" aria-label="Action">
-          <option v-for="action in actions" :key="action.key" :value="action.key">
-            {{ action.label }}
-          </option>
-        </select>
-        <button type="button" class="list-run" :disabled="running" @click="runAction">Run</button>
-      </template>
-    </div>
     <div v-if="report" class="list-report" role="status">
       <p v-if="report.error">{{ report.label }} failed: {{ report.error }}</p>
       <p v-else-if="report.skipped.length + report.failed.length === 0">
@@ -733,13 +740,28 @@ onMounted(async () => {
 .list-header h2 {
   margin: 0;
 }
-.list-controls {
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.list-toolbar-left,
+.list-toolbar-right {
   display: flex;
   align-items: center;
   gap: 8px;
 }
+.list-toolbar-left {
+  flex: 1;
+  min-width: 0;
+}
+.list-toolbar-right {
+  justify-content: flex-end;
+}
 .list-title-search {
-  width: 220px;
+  flex: 0 1 220px;
+  min-width: 120px;
   padding: 7px 10px;
   border-radius: 8px;
   border: 1px solid var(--color-border);
@@ -849,7 +871,14 @@ onMounted(async () => {
   display: flex;
   gap: 6px;
 }
-.list-actions,
+.list-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
 .list-report {
   display: flex;
   flex-wrap: wrap;

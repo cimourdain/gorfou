@@ -5,8 +5,9 @@ sorting, filtering, selecting elements to run actions on, and presets.
 
 ## Search
 
-The header of the screen holds its controls, from left to right: the **Search** field, then the
-icon buttons **Filter** (a funnel), **Reset** (a broom), **Sort** (two arrows), **View** (an eye) and
+Under the title, one row holds the controls in three columns: on the left the **Search** field, then
+(when the screen offers actions) the selection controls described below, and on the right the icon
+buttons **Filter** (a funnel), **Reset** (a broom), **Sort** (two arrows), **View** (an eye) and
 **Save preset** (a floppy disk). Each of Filter, Sort, View and Save preset opens a small panel under
 its button, which closes when you click elsewhere or press Escape.
 
