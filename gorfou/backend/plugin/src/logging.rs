@@ -6,7 +6,9 @@
 //! source of the flavor: `dev`, `local` or `release`. Without it, as under `cargo test`, the flavor
 //! is `release`. The levels, from the least to the most detailed, are `error`, `warn`, `info`,
 //! `debug` and `verbose` (`trace` in the `log` crate); the default is `verbose` in `dev`, `debug` in
-//! `local` and `info` in `release`.
+//! `local` and `info` in `release`. The `LOG_LEVEL` environment variable, read at startup, replaces
+//! the default (see [`parse_level`]); the frontend's entries follow, since they go through this
+//! logger.
 //!
 //! Exports [`Config`], [`Flavor`], [`LevelSource`], [`ActiveLevel`] and [`Settings`], and
 //! [`settings_from`], [`plugin`] and [`log_startup`], which the application's start (the host) calls.
@@ -114,6 +116,42 @@ impl Flavor {
 pub enum LevelSource {
     /// The default of the build flavor.
     FlavorDefault,
+    /// The `LOG_LEVEL` environment variable.
+    Override,
+}
+
+/// The level names `LOG_LEVEL` accepts, from the least to the most detailed.
+pub const LEVEL_NAMES: [&str; 5] = ["error", "warn", "info", "debug", "verbose"];
+
+/// Reads a level's name.
+///
+/// # Arguments
+///
+/// * `name` - one of [`LEVEL_NAMES`], in any case.
+///
+/// # Returns
+///
+/// The level, `verbose` being `Trace`; `None` for an unknown or empty name.
+///
+/// # Examples
+///
+/// ```
+/// use log::LevelFilter;
+/// use tauri_plugin_template::logging::parse_level;
+///
+/// assert_eq!(parse_level("Verbose"), Some(LevelFilter::Trace));
+/// assert_eq!(parse_level("loud"), None);
+/// assert_eq!(parse_level(""), None);
+/// ```
+pub fn parse_level(name: &str) -> Option<LevelFilter> {
+    match name.to_ascii_lowercase().as_str() {
+        "error" => Some(LevelFilter::Error),
+        "warn" => Some(LevelFilter::Warn),
+        "info" => Some(LevelFilter::Info),
+        "debug" => Some(LevelFilter::Debug),
+        "verbose" => Some(LevelFilter::Trace),
+        _ => None,
+    }
 }
 
 /// The level the logger runs at, and where it comes from.
@@ -185,6 +223,9 @@ pub struct Settings {
     pub flavor: Flavor,
     /// The active level and its source.
     pub active: ActiveLevel,
+    /// Whether a `LOG_LEVEL` was given that is not a level: the flavor's default is kept, and
+    /// [`log_startup`] warns.
+    pub invalid_override: bool,
 }
 
 /// Reads the logger's settings from the `plugins` of the Tauri configuration.
@@ -192,11 +233,13 @@ pub struct Settings {
 /// # Arguments
 ///
 /// * `plugins` - the configuration's `plugins` entries, by plugin name.
+/// * `level_override` - the value of the `LOG_LEVEL` environment variable, `None` when it is unset.
 ///
 /// # Returns
 ///
 /// The settings of the flavor named by `template.flavor`: `release` when there is none, or when
-/// the entry can't be read (a warning is printed, since no logger exists yet).
+/// the entry can't be read (a warning is printed, since no logger exists yet). The level is the
+/// override's when it is a level, else the flavor's default.
 ///
 /// # Examples
 ///
@@ -207,10 +250,14 @@ pub struct Settings {
 ///
 /// let mut plugins = HashMap::new();
 /// plugins.insert("template".to_owned(), serde_json::json!({ "flavor": "dev" }));
-/// assert_eq!(settings_from(&plugins).active.level, LevelFilter::Trace);
-/// assert_eq!(settings_from(&HashMap::new()).active.level, LevelFilter::Info);
+/// assert_eq!(settings_from(&plugins, None).active.level, LevelFilter::Trace);
+/// assert_eq!(settings_from(&HashMap::new(), None).active.level, LevelFilter::Info);
+/// assert_eq!(settings_from(&plugins, Some("WARN")).active.level, LevelFilter::Warn);
 /// ```
-pub fn settings_from(plugins: &HashMap<String, serde_json::Value>) -> Settings {
+pub fn settings_from(
+    plugins: &HashMap<String, serde_json::Value>,
+    level_override: Option<&str>,
+) -> Settings {
     let config = match plugins.get("template") {
         None => Config::default(),
         Some(value) => serde_json::from_value(value.clone()).unwrap_or_else(|error| {
@@ -219,9 +266,23 @@ pub fn settings_from(plugins: &HashMap<String, serde_json::Value>) -> Settings {
         }),
     };
     let flavor = flavor_of(&config);
+    let mut active = active_level(flavor);
+    let mut invalid_override = false;
+    if let Some(name) = level_override {
+        match parse_level(name) {
+            Some(level) => {
+                active = ActiveLevel {
+                    level,
+                    source: LevelSource::Override,
+                }
+            }
+            None => invalid_override = true,
+        }
+    }
     Settings {
         flavor,
-        active: active_level(flavor),
+        active,
+        invalid_override,
     }
 }
 
@@ -274,8 +335,16 @@ pub fn log_startup(settings: &Settings) {
         LevelSource::FlavorDefault => {
             format!("the default of the {} flavor", settings.flavor.name())
         }
+        LevelSource::Override => "set by LOG_LEVEL".to_owned(),
     };
     log::info!("Logging at the {} level, {source}", settings.active.level);
+    if settings.invalid_override {
+        log::warn!(
+            "LOG_LEVEL is not a log level: keeping the default of the {} flavor. Accepted values: {}",
+            settings.flavor.name(),
+            LEVEL_NAMES.join(", ")
+        );
+    }
 }
 
 #[cfg(test)]
@@ -329,7 +398,7 @@ mod tests {
         let from = |value: serde_json::Value| {
             let mut plugins = HashMap::new();
             plugins.insert("template".to_owned(), value);
-            settings_from(&plugins)
+            settings_from(&plugins, None)
         };
         assert_eq!(
             from(serde_json::json!({ "flavor": "local" })).flavor,
@@ -340,7 +409,38 @@ mod tests {
             Flavor::Release
         );
         assert_eq!(from(serde_json::json!(null)).flavor, Flavor::Release);
-        assert_eq!(settings_from(&HashMap::new()).flavor, Flavor::Release);
+        assert_eq!(settings_from(&HashMap::new(), None).flavor, Flavor::Release);
+    }
+
+    /// `LOG_LEVEL` replaces the flavor's default, whatever the case; an unknown or empty value keeps
+    /// the default and is reported; an unset one changes nothing.
+    ///
+    /// Takes no argument, returns nothing and panics when an assertion fails. Example:
+    /// `cargo test log_level_overrides_the_default`.
+    #[test]
+    fn log_level_overrides_the_default() {
+        let plugins = HashMap::new();
+        for (name, level) in [
+            ("error", LevelFilter::Error),
+            ("WARN", LevelFilter::Warn),
+            ("Info", LevelFilter::Info),
+            ("debug", LevelFilter::Debug),
+            ("verbose", LevelFilter::Trace),
+        ] {
+            let settings = settings_from(&plugins, Some(name));
+            assert_eq!(settings.active.level, level);
+            assert_eq!(settings.active.source, LevelSource::Override);
+            assert!(!settings.invalid_override);
+        }
+        for name in ["", "loud", "trace", " info"] {
+            let settings = settings_from(&plugins, Some(name));
+            assert_eq!(settings.active.level, LevelFilter::Info);
+            assert_eq!(settings.active.source, LevelSource::FlavorDefault);
+            assert!(settings.invalid_override);
+        }
+        let unset = settings_from(&plugins, None);
+        assert!(!unset.invalid_override);
+        assert_eq!(unset.active.source, LevelSource::FlavorDefault);
     }
 
     /// The configuration reads from the JSON Tauri gives it, a missing field included.

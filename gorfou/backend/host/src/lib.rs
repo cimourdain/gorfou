@@ -77,7 +77,10 @@ fn window_title(emoji: &str, product_name: &str) -> String {
 pub fn run() {
     let context = tauri::generate_context!();
     // The logger comes first, so that every later step is logged at the flavor's level.
-    let logging = logging::settings_from(&context.config().plugins.0);
+    let logging = logging::settings_from(
+        &context.config().plugins.0,
+        std::env::var("LOG_LEVEL").ok().as_deref(),
+    );
     register(tauri::Builder::default().plugin(logging::plugin(&logging)))
         .setup(move |app| {
             logging::log_startup(&logging);

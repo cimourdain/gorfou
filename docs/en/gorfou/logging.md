@@ -25,6 +25,19 @@ from:
 [2026-12-06][12:25:03][tauri_plugin_template::logging][INFO] Logging at the TRACE level, the default of the dev flavor
 ```
 
+## Changing the level at startup
+
+Set the `LOG_LEVEL` environment variable before starting the application, whatever its flavor:
+
+```sh
+LOG_LEVEL=info make run-dev
+# Logging at the INFO level, set by LOG_LEVEL
+```
+
+The five level names are accepted, in any case. An unknown or empty value keeps the flavor's default
+and logs a warning naming the accepted values. It applies to the backend's and the frontend's
+entries. It can't be set on Android or iOS.
+
 ## Logging from the backend
 
 Use the `log` crate in the application's plugin (`app/backend/`, which has it as a dependency):

@@ -249,27 +249,11 @@ the code of `app/` and `template/backend/host/` also logs through; a third-party
 used, is a direct dependency registered in `template/backend/host/` (`Cargo.toml`, `src/lib.rs`,
 `capabilities/`). Repository: that plugin's JavaScript package in the root `package.json`.
 
-##### LLM-02 - Action - Allow overriding the log level at startup
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — a small parser with its edge cases and tests.
-- **Pre-requisites:** none (LLM-01 is done: `gorfou/backend/plugin/src/logging.rs` and `gorfou/frontend/src/logger.ts`).
-- **Context:** only the flavor's default level can be used.
-- **Functional description:** setting `LOG_LEVEL` before starting the application changes its
-  level, whatever the flavor.
-- **Functional requirements:**
-  - The five level names are accepted, case-insensitively.
-  - An unknown or empty value keeps the flavor's default and logs a warning naming the accepted
-    values.
-  - The override applies to backend and frontend entries.
-- **Out of scope:** changing the level from the interface, and an override on Android or iOS, where
-  an environment variable can't be set by the user.
-
 ##### LLM-03 - Action - Document the log levels
 
 - **Type:** Feature.
 - **Agent:** small/fast model / low effort — documentation following LLM-01 and LLM-02.
-- **Pre-requisites:** LLM-02.
+- **Pre-requisites:** none (LLM-01 and LLM-02 are done; `docs/en/gorfou/logging.md` already documents the levels and `LOG_LEVEL`).
 - **Context:** nobody knows the default levels or how to change them.
 - **Functional description:** contributors and users find the defaults and how to set another
   level.
