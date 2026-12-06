@@ -84,6 +84,7 @@ export {
   type Preset
 } from './list/presets'
 export { directionLabels, sortElements } from './list/sort'
+export { searchModesOf, DEFAULT_SEARCH_MODE, type SearchMode } from './list/definition'
 export { compileSearch, searchElements, type Search } from './list/search'
 export { createLogger, type Logger } from './logger'
 export {

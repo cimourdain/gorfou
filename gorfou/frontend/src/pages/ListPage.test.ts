@@ -8,6 +8,7 @@ import { collectionGet, collectionPut, collectionRemove, listElements } from '..
 import { defaultsOf, type ListState } from '../list/listState'
 import { createListSession, LIST_SESSION } from '../list/presets'
 import { createSidebar } from '../sidebar'
+import { SearchIcon } from '../list/listIcons'
 import {
   LIST_DEFINITION,
   type ElementAction,
@@ -500,6 +501,50 @@ describe('ListPage', () => {
     const rows = wrapper.findAll('.list-row')
     expect(rows[0].findAll('.list-tag').map((t) => t.text())).toEqual(['read', '600p'])
     expect(rows[1].findAll('.list-tag').map((t) => t.text())).toEqual(['400p'])
+  })
+
+  describe('search modes', () => {
+    const rows = [
+      element('1', 'Dune', { author: 'Herbert' }),
+      element('2', 'Emma', { author: 'Austen' }),
+      element('3', 'Herbert at home', { author: 'Nobody' })
+    ]
+    const withModes: ListDefinition = {
+      ...books,
+      searchedFields: ['title'],
+      searchModes: [{ key: 'author', label: 'Author', icon: SearchIcon, fields: ['author'] }]
+    }
+    const titles = (w: ReturnType<typeof mount>) =>
+      w.findAll('.list-card-title').map((t) => t.text())
+
+    it('shows no mode button when the application adds no mode', async () => {
+      vi.mocked(listElements).mockResolvedValue(rows)
+      const wrapper = await mountPage({ ...books, searchedFields: ['title'] })
+      await flushPromises()
+      expect(wrapper.find('.list-search-mode').exists()).toBe(false)
+    })
+
+    it('searches the title by default, and the other fields once the mode is switched', async () => {
+      vi.mocked(listElements).mockResolvedValue(rows)
+      const wrapper = await mountPage(withModes)
+      await flushPromises()
+      await wrapper.find('input[type="search"]').setValue('herbert')
+      expect(titles(wrapper)).toEqual(['Herbert at home'])
+      await wrapper.find('.list-search-mode').trigger('click')
+      await flushPromises()
+      expect(wrapper.find('.list-search-mode').attributes('aria-label')).toBe('Search mode: Author')
+      expect(titles(wrapper)).toEqual(['Dune'])
+      await wrapper.find('.list-search-mode').trigger('click') // wraps around
+      await flushPromises()
+      expect(titles(wrapper)).toEqual(['Herbert at home'])
+    })
+
+    it('starts in the mode of the address', async () => {
+      vi.mocked(listElements).mockResolvedValue(rows)
+      const wrapper = await mountPage(withModes, '?mode=author&q=austen')
+      await flushPromises()
+      expect(titles(wrapper)).toEqual(['Emma'])
+    })
   })
 
   describe('pictures and item actions', () => {

@@ -5,10 +5,15 @@
  *
  * Part of the template's frontend package, which a template update replaces.
  *
- * Exports `FilterIcon`, `SortIcon`, `ViewIcon`, `SaveIcon`, `BroomIcon` and `TrashIcon`.
+ * Exports `SearchIcon`, `FilterIcon`, `SortIcon`, `ViewIcon`, `SaveIcon`, `BroomIcon` and `TrashIcon`.
  */
 import { svgIcon } from '../icons'
 
+/** A magnifying glass. */
+export const SearchIcon = svgIcon('search', [
+  'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z',
+  'M21 21l-4.3-4.3'
+])
 /** A funnel. */
 export const FilterIcon = svgIcon('filter', ['M3 4h18l-7 8.5V19l-4 2v-8.5z'])
 /** Two arrows, up and down. */

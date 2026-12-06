@@ -36,18 +36,45 @@ Four things, all in the application folder (`app/`):
 import type { ListDefinition, ListStructure } from '@template/frontend'
 import structure from '../../data/structure.json'
 
-/** Search in the name and the owner. */
+/** Search in the name. */
 export const list: ListDefinition = {
   structure: structure as ListStructure,
-  searchedFields: ['title', 'owner']
+  searchedFields: ['title']
 }
 ```
 
-`searchedFields` holds `title` and/or attribute keys. Add `list` to the customization
+`searchedFields` holds `title` and/or attribute keys: it is the default search mode, a regular
+expression tested against those fields (`['title']` is the usual choice). Add `list` to the customization
 (`export const customization: AppCustomization = { list, … }`) and the List page shows the
 elements: one row per element, its title then each attribute labelled from the structure.
 
 ![The List page: three elements matching the search "^b|notes", each with its owner, size, archived flag and creation date](./images/list-search.png)
+
+## Search modes
+
+The default mode searches `searchedFields`. An application adds modes with `searchModes`: each one
+has a `key` (kept in the address as `mode`), a `label`, an `icon` (a component, such as the ones
+`svgIcon` makes) and the `fields` it searches. With at least one added mode, a button before the
+search field shows the icon of the active mode and switches to the next one (wrapping around); with
+none, the button is not shown. The default mode is `default`, its icon a magnifying glass and its
+label the structure's `titleLabel`.
+
+```ts
+// app/frontend/src/list.ts
+import { svgIcon, type ListDefinition, type ListStructure } from '@template/frontend'
+import structure from '../../data/structure.json'
+
+/** A person: a head above shoulders. */
+const PersonIcon = svgIcon('person', ['M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4 21a8 8 0 0 1 16 0'])
+
+export const list: ListDefinition = {
+  structure: structure as ListStructure,
+  searchedFields: ['title'],
+  searchModes: [{ key: 'owner', label: 'Owner', icon: PersonIcon, fields: ['owner'] }]
+}
+```
+
+![The List page searching by owner: the person button is active and "^ada" keeps Ada Example's elements](./images/list-search-owner.png)
 
 ## Storage components
 

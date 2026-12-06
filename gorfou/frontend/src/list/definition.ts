@@ -6,11 +6,12 @@
  *
  * Part of the template's frontend package, which a template update replaces.
  *
- * Exports the `AttributeType`, `ListAttribute`, `ListStructure`, `ListElement` and
+ * Exports `SearchMode`, `searchModesOf`, `DEFAULT_SEARCH_MODE`, the `AttributeType`, `ListAttribute`, `ListStructure`, `ListElement` and
  * `ListDefinition`, `ElementAction`, `ActionResult`, `ActionProblem`, `FilterState`, `FilterValue`, `SortEntry`, `SortDirection` and `ViewMode` types, `sortSettings`, `VIEW_MODES`, `viewSettings`, `LIST_DEFINITION`, `useListDefinition`,
  * `TITLE_FIELD`, `labelOf`, `imageKey` and `imagesOf`.
  */
-import { inject, type InjectionKey } from 'vue'
+import { inject, type Component, type InjectionKey } from 'vue'
+import { SearchIcon } from './listIcons'
 
 /** The type of an attribute's values. */
 export type AttributeType = 'text' | 'number' | 'boolean' | 'date' | 'images'
@@ -106,12 +107,32 @@ export interface ElementAction {
   run(elements: readonly ListElement[]): Promise<ActionResult>
 }
 
+/** A way to search: which fields the text is tested against, and the button that picks it. */
+export interface SearchMode {
+  /** Its stable identifier, kept in the address; unique among the modes. */
+  key: string
+  /** Its name, for the button's tooltip and the search box's placeholder. */
+  label: string
+  /** The icon of the button, a component such as the ones `svgIcon` makes. */
+  icon: Component
+  /** The fields the search looks in: `title` and/or attribute keys. */
+  fields: readonly string[]
+}
+
+/** The key of the template's own search mode, which tests `searchedFields`. */
+export const DEFAULT_SEARCH_MODE = 'default'
+
 /** What the application provides for the List page. */
 export interface ListDefinition {
   /** The structure of its data. */
   structure: ListStructure
-  /** The fields the search looks in: `title` and/or attribute keys. */
+  /** The fields the default search looks in: `title` and/or attribute keys (`['title']` is usual). */
   searchedFields: readonly string[]
+  /**
+   * Search modes besides the default one (the regular expression on `searchedFields`). The button that
+   * switches the mode is shown only when there is at least one.
+   */
+  searchModes?: readonly SearchMode[]
   /** The view modes offered; both when missing. */
   viewModes?: readonly ViewMode[]
   /** The view mode at first; the first offered when missing. */
@@ -169,6 +190,26 @@ export function viewSettings(definition: ListDefinition): {
     attributes,
     visible: attributes.map((a) => a.key).filter((k) => first.includes(k))
   }
+}
+
+/**
+ * Lists the search modes a definition offers: the default one first, then the application's.
+ *
+ * @param definition - the application's definition.
+ * @returns the modes; only the default one when the application adds none.
+ * @example
+ * searchModesOf(definition).map((m) => m.key) // ['default', 'owner']
+ */
+export function searchModesOf(definition: ListDefinition): SearchMode[] {
+  return [
+    {
+      key: DEFAULT_SEARCH_MODE,
+      label: definition.structure.titleLabel,
+      icon: SearchIcon,
+      fields: definition.searchedFields
+    },
+    ...(definition.searchModes ?? [])
+  ]
 }
 
 /** The name the element's title has among the searched fields. */

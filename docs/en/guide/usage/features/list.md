@@ -12,11 +12,17 @@ buttons **Filter** (a funnel), **Sort** (two arrows), **View** (an eye), **Reset
 its button, which closes when you click elsewhere or press Escape.
 
 Type in the **Search** field to narrow the list as you type. The text is a regular expression,
-matched without regard to case against the name and the owner: `^b|notes` keeps the elements whose
-name starts with a "b", or whose name or owner contains "notes". An invalid expression is flagged
-under the field and shows no element.
+matched without regard to case against the name: `^b|notes` keeps the elements whose name starts
+with a "b" or contains "notes". An invalid expression is flagged under the field and shows no
+element.
 
-![The List screen with the search "^b|notes": three elements remain](../../images/list-search.png)
+The button before the field (a magnifying glass, or a person) switches the **search mode**: by name
+(the default) or by owner. The tooltip and the field's placeholder say which one is active, and
+the mode is kept in the address like the text.
+
+![The List screen with the search "^b|notes": the elements whose name matches](../../images/list-search.png)
+
+![The List screen searching by owner with the person button: "^ada" keeps Ada Example's elements](../../images/list-search-owner.png)
 
 The search is part of the screen's address, so copying it restores the same search.
 

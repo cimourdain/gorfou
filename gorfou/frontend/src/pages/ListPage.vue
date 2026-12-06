@@ -20,6 +20,7 @@ import { BroomIcon, FilterIcon, SaveIcon, SortIcon, TrashIcon, ViewIcon } from '
 import { listElements } from '../commands'
 import {
   labelOf,
+  searchModesOf,
   useListDefinition,
   sortSettings,
   viewSettings,
@@ -75,8 +76,7 @@ function tagText(element: ListElement, attribute: ListAttribute): string | null 
 
 /** The attributes the View menu shows, in the structure's order. */
 const shownAttributes = computed<ListAttribute[]>(
-  () =>
-    view?.attributes.filter((a) => a.type !== 'images' && state.visible.includes(a.key)) ?? []
+  () => view?.attributes.filter((a) => a.type !== 'images' && state.visible.includes(a.key)) ?? []
 )
 
 /**
@@ -94,7 +94,26 @@ function toggleAttribute(key: string): void {
   state.visible = (view?.attributes ?? []).map((a) => a.key).filter((k) => wanted.includes(k))
 }
 
-const search = computed(() => compileSearch(state.search, definition?.searchedFields ?? []))
+/** The search modes: the default one, then the application's. */
+const searchModes = definition ? searchModesOf(definition) : []
+/** The mode in use: the state's, or the default one when it is missing or unknown. */
+const searchMode = computed(
+  () => searchModes.find((m) => m.key === state.mode) ?? searchModes[0] ?? null
+)
+const search = computed(() => compileSearch(state.search, searchMode.value?.fields ?? []))
+
+/**
+ * Switches to the next search mode, wrapping around, and keeps the search text.
+ *
+ * @example
+ * nextSearchMode() // default -> owner -> default
+ */
+function nextSearchMode(): void {
+  const index = searchModes.findIndex((m) => m.key === searchMode.value?.key)
+  const next = searchModes[(index + 1) % searchModes.length]
+  console.info(`[template] Searching in "${next.label}"`)
+  state.mode = next.key
+}
 const sorting = definition ? sortSettings(definition) : null
 const shown = computed(() =>
   definition
@@ -479,13 +498,29 @@ onMounted(async () => {
 
     <div class="list-toolbar">
       <div class="list-toolbar-left">
-        <input
-          v-model="state.search"
-          type="search"
-          class="list-title-search"
-          placeholder="Search…"
-          aria-label="Search"
-        />
+        <div class="list-search-box">
+          <button
+            v-if="searchModes.length > 1 && searchMode"
+            type="button"
+            class="icon-button list-search-mode"
+            :title="`Searching by ${searchMode.label.toLowerCase()}: click to change`"
+            :aria-label="`Search mode: ${searchMode.label}`"
+            @click="nextSearchMode"
+          >
+            <component :is="searchMode.icon" />
+          </button>
+          <input
+            v-model="state.search"
+            type="search"
+            class="list-title-search"
+            :placeholder="
+              searchMode && searchModes.length > 1
+                ? `Search by ${searchMode.label.toLowerCase()}…`
+                : 'Search…'
+            "
+            aria-label="Search"
+          />
+        </div>
         <div v-if="actions.length > 0" class="list-actions">
           <button type="button" class="list-select-all" @click="toggleAll">
             {{ selectedElements.length > 0 ? 'Unselect all' : 'Select all' }}
@@ -860,9 +895,15 @@ onMounted(async () => {
 .list-toolbar-right {
   justify-content: flex-end;
 }
+.list-search-box {
+  display: flex;
+  flex: 0 1 262px;
+  gap: 6px;
+  min-width: 0;
+}
 .list-title-search {
-  flex: 0 1 220px;
-  min-width: 120px;
+  flex: 1 1 auto;
+  min-width: 100px;
   padding: 7px 10px;
   border-radius: 8px;
   border: 1px solid var(--color-border);

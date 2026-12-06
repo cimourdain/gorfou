@@ -17,6 +17,7 @@ import {
   viewSettings,
   type FilterState,
   type FilterValue,
+  DEFAULT_SEARCH_MODE,
   type ListDefinition,
   type SortEntry,
   type ViewMode
@@ -26,6 +27,8 @@ import {
 export interface ListState {
   /** The search text, a regular expression. */
   search: string
+  /** The key of the search mode; the default mode when missing or unknown. */
+  mode?: string
   /** The layout. */
   view: ViewMode
   /** The keys of the shown attributes. */
@@ -59,6 +62,7 @@ export function defaultsOf(definition: ListDefinition | null): ListDefaults {
   const { mode, visible } = viewSettings(definition)
   return {
     search: '',
+    mode: DEFAULT_SEARCH_MODE,
     view: mode,
     visible: [...visible],
     filters: {},
@@ -160,6 +164,7 @@ export function stateFromQuery(
   const filters = first(query.filters)
   return {
     search: first(query.q) ?? defaults.search,
+    mode: first(query.mode) ?? defaults.mode,
     view: VIEW_MODES.includes(view as ViewMode) ? (view as ViewMode) : defaults.view,
     visible:
       attributes === undefined
@@ -182,6 +187,7 @@ export function stateFromQuery(
 export function stateToQuery(state: ListState, defaults: ListDefaults): Record<string, string> {
   const query: Record<string, string> = {}
   if (state.search !== defaults.search) query.q = state.search
+  if (state.mode !== defaults.mode && state.mode) query.mode = state.mode
   if (state.view !== defaults.view) query.view = state.view
   if (state.visible.join(',') !== defaults.visible.join(',')) query.attrs = state.visible.join(',')
   const active = Object.fromEntries(Object.entries(state.filters).filter(([, g]) => isSet(g)))
