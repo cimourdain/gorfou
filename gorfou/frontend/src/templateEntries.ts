@@ -4,7 +4,7 @@
  *
  * Its pages are `home`, `list`, `settings` and `about`; the application gives `home` its content.
  * Its settings sections are `general`, `presets`, `themes`, `import-export`, `sync`,
- * `notifications`, `background-tasks` and `logs`, empty until their own Story fills them in.
+ * `notifications`, `background-tasks` and `logs`; the ones whose Story is not done are empty.
  *
  * Part of the template's frontend package, which a template update replaces.
  *
@@ -16,6 +16,7 @@ import AboutPage from './pages/AboutPage.vue'
 import HomePage from './pages/HomePage.vue'
 import ListPage from './pages/ListPage.vue'
 import SettingsEmptySection from './pages/SettingsEmptySection.vue'
+import SettingsGeneral from './pages/SettingsGeneral.vue'
 import SettingsImportExport from './pages/SettingsImportExport.vue'
 import SettingsThemes from './pages/SettingsThemes.vue'
 import SettingsPresets from './pages/SettingsPresets.vue'
@@ -31,7 +32,7 @@ export const templatePages: readonly PageDefinition[] = Object.freeze([
 
 /** The template's settings sections, in the order the Settings navigation shows them. */
 export const templateSettingsSections: readonly SettingsSectionDefinition[] = Object.freeze([
-  { id: 'general', title: 'General', component: SettingsEmptySection },
+  { id: 'general', title: 'General', component: SettingsGeneral },
   { id: 'presets', title: 'Presets', component: SettingsPresets },
   { id: 'themes', title: 'Themes', component: SettingsThemes },
   { id: 'import-export', title: 'Import/Export', component: SettingsImportExport },

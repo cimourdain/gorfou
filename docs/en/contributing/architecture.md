@@ -383,6 +383,8 @@ filled with the mock elements of `app/data/mocks.json` when empty (their picture
 structure of `app/data/structure.json` is reported, never overwritten. The `GORFOU_DATA_DIR`
 environment variable replaces the data directory (the host's tests use it).
 
+`security.json` (the password's marker, when a password is set), `location.json` and `move.json` (where the data lives, see [Encryption and the data folder](../gorfou/encryption.md)) are persisted too, unencrypted.
+
 The following is **planned**:
 
 - Settings, presets and custom themes are plain JSON files in the app's data directory, not a
@@ -392,19 +394,21 @@ The following is **planned**:
   | ----------------------------------------- | -------------------------------------- | ----- |
   | Active theme                              | `theme.json` or a general settings key | THM   |
   | Custom themes                             | `custom-themes.json`                   | THM   |
-  | Password marker (never the password)      | for example `security.json`            | CPP   |
   | Background task schedules and run history | not named yet                          | BGT   |
   | Logs                                      | not named yet                          | LOG   |
   | Sync settings and state of the last sync  | not named yet                          | SYN   |
 
 - Items that will be synchronized (Story SYN) have a stable identifier, a modification date and a
   record of their deletion; the List's elements already have them.
-- A single Rust module, `AppStorage` (done for the template's own items), will be the only way to
-  read and write the persisted data (Story CPP finishes it). Once a user sets an optional password,
-  it will encrypt that data at rest. There will
-  be no password recovery. The password marker file stays unencrypted. Exported files are plain
-  JSON, unless the user protects one with a password of its own (Story IEX).
-- The user will be able to move the data directory to another folder (Story CPP).
+- A single Rust module, `AppStorage`, plus `EncryptedStorage` over the database, are the only way to
+  read and write the persisted data (a test fails on a write elsewhere). Once a user sets the
+  optional password, they encrypt that data at rest (AES-256-GCM, with a data key sealed by an
+  Argon2id key derived from the password). There is no password recovery. `security.json`, the
+  marker holding the salt and the sealed data key (never the password), stays unencrypted. Exported
+  files are plain JSON unless the user protects one with a password of its own. See
+  [Encryption and the data folder](../gorfou/encryption.md).
+- The user can move the data directory to another folder: `location.json` and `move.json` in the
+  default folder say where the data lives and what move is pending.
 
 ## Code patterns
 

@@ -347,6 +347,22 @@ user request, it is added to the section of its topic (and removed from the ques
   encrypted data permanently unrecoverable, which the Settings UI warns about before the password
   is set, not only after. Exported files (Story IEX) are not encrypted by this password: an export is plain, portable JSON
   unless the user chooses to protect it with a password of its own, asked again on import.
+- **Encryption scheme** (2026-12-06, CPP-00/03): a random data key (AES-256-GCM) encrypts the content
+  and the password only seals that key (Argon2id, parameters stored in the marker `security.json`,
+  the sealed key being its own verification). Changing the password rewrites the marker alone, so
+  it can't be interrupted into data loss. `AppStorage` seals each item as a whole; `EncryptedStorage`
+  seals each database element's title and values under `$enc`, so JSON, SQLite, PostgreSQL and an
+  application's own implementation all work and the database can't query contents.
+- **What stays readable** (2026-12-06, CPP-00): file and folder names, sizes and dates, the elements'
+  identifiers and modification dates, the records of deleted elements, the marker file and the logs.
+  Hiding names is not a goal; identifiers and dates are what a merge and the database's keys need.
+  The marker is written first when a password is set, and deleted last when it is removed, so an
+  interruption leaves everything readable.
+- **Relocation** (2026-12-06, CPP-01): a pointer file in the default folder (`location.json`) and a
+  pending-move file (`move.json`); the move is performed at the next start, before anything is
+  opened. Only local files move. A folder holding data is used as it is.
+- **Exports' own password** (2026-12-06, IEX-05): a protected export carries its own salt and cost, so
+  the file and the password are enough anywhere; the application's password plays no part.
 - **Sync merge** (2026-12-05): sync is automatic and merges both sides item by item, so every
   synchronized item has a stable identifier, a modification date and a record of its deletion.
 - **Sync** (2026-12-05): a Settings page synchronizes the application's configuration and data with a

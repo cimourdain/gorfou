@@ -4,9 +4,14 @@
 "$schema" = "schemas/schema.json"
 
 [default]
-description = "Allows every command of the template: is_portable, list_elements, the storage commands and the import and export ones."
+description = "Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones and the data folder ones."
 permissions = ["allow-is-portable", "allow-list-elements",
   "allow-storage-load", "allow-storage-save", "allow-storage-delete",
   "allow-collection-get", "allow-collection-put", "allow-collection-remove",
   "allow-collection-replace", "allow-elements-export", "allow-elements-import",
-  "allow-file-write-text", "allow-file-read-text"]
+  "allow-file-write-text", "allow-file-read-text",
+  "allow-security-status", "allow-security-set-password", "allow-security-change-password",
+  "allow-security-remove-password", "allow-security-unlock", "allow-text-seal",
+  "allow-text-is-sealed", "allow-text-open", "allow-data-folder",
+  "allow-data-folder-request-move", "allow-data-folder-delete-previous",
+  "allow-data-folder-open", "allow-app-restart"]

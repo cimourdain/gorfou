@@ -7,15 +7,24 @@
  * Part of the template's frontend package, which a template update replaces. Exports the
  * component as the default.
  */
+import { onMounted } from 'vue'
 import AppBreadcrumb from './AppBreadcrumb.vue'
 import AppSidebar from './AppSidebar.vue'
+import UnlockPrompt from './pages/UnlockPrompt.vue'
+import { useSecurityStore } from './securityStore'
 import './theme.css'
+
+const security = useSecurityStore()
+// Nothing renders until the backend said whether a password is set, nor while it is not entered.
+onMounted(() => void security?.refresh())
 
 console.debug('[template] Showing the shell')
 </script>
 
 <template>
-  <div class="shell">
+  <div v-if="security && !security.unlocked.value && security.enabled.value === null" />
+  <UnlockPrompt v-else-if="security && !security.unlocked.value" />
+  <div v-else class="shell">
     <AppSidebar />
     <div class="shell-content">
       <AppBreadcrumb />

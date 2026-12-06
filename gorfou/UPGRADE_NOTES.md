@@ -14,6 +14,20 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### Password protection and the data folder's relocation
+
+In your plugin's setup (`app/backend/src/lib.rs`), resolve the data folder with
+`tauri_plugin_template::relocation::resolve(&default_dir)`, manage a
+`relocation::DataFolder { default, state: Mutex::new(resolved) }`, build the storage with
+`AppStorage::new(data_dir).with_external("<your database file, without .json>")` and give
+`storage.security()` to your database: `data::open(&data_dir, security)` wraps your `Storage` in
+`storage::encrypted::EncryptedStorage::new(Box::new(storage), security)`. `Database::open` now
+finishes opening at its first use when the data is locked. `StorageError` and `AppStorageError` gain
+a `Locked` variant (match them non-exhaustively). The root `Cargo.toml` gains a
+`[profile.dev.package.argon2] opt-level = 3` (and `blake2`) so that the key derivation stays fast in
+debug builds. The Settings' General section and the unlock prompt come with `gorfou/`; the
+`template:default` permission grants the new commands. Details: the Encryption page.
+
 ### Import and export need the dialog plugin
 
 The Settings' Import/Export uses Tauri's dialog plugin: add `"@tauri-apps/plugin-dialog": "^2"` to the

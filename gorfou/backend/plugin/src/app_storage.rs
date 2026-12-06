@@ -20,9 +20,12 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
+use crate::security::{Security, SecurityError};
 
 /// What can go wrong in [`AppStorage`].
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -36,6 +39,9 @@ pub enum AppStorageError {
     /// The folder or file can't be read or written.
     #[error("the data folder is not available: {0}")]
     Unavailable(String),
+    /// The data is encrypted and the password was not entered yet.
+    #[error("the data is locked: enter the password")]
+    Locked,
 }
 
 /// One item of a collection.
@@ -73,6 +79,10 @@ pub struct Collection {
 #[derive(Debug, Clone)]
 pub struct AppStorage {
     dir: PathBuf,
+    security: Arc<Security>,
+    /// The names of files in the folder that another storage component owns (the database's), which
+    /// re-encryption leaves alone.
+    external: Vec<String>,
 }
 
 /// The current time in milliseconds since the Unix epoch.
@@ -116,7 +126,120 @@ impl AppStorage {
     /// let _storage = AppStorage::new(std::env::temp_dir().join("gorfou-doc-app-storage"));
     /// ```
     pub fn new(dir: PathBuf) -> Self {
-        Self { dir }
+        let security = Arc::new(Security::new(&dir));
+        Self::with_security(dir, security)
+    }
+
+    /// Creates the storage of a folder with the protection it shares with the other storage
+    /// components (the database's), so that one password locks them all.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use std::sync::Arc;
+    /// use tauri_plugin_template::app_storage::AppStorage;
+    /// use tauri_plugin_template::security::Security;
+    /// let dir = std::env::temp_dir().join("gorfou-doc-shared-security");
+    /// let security = Arc::new(Security::new(&dir));
+    /// let _storage = AppStorage::with_security(dir, security);
+    /// ```
+    pub fn with_security(dir: PathBuf, security: Arc<Security>) -> Self {
+        Self {
+            dir,
+            security,
+            external: Vec::new(),
+        }
+    }
+
+    /// Names a file (without `.json`) that another storage component owns: re-encryption leaves it
+    /// alone.
+    pub fn with_external(mut self, name: &str) -> Self {
+        self.external.push(name.to_string());
+        self
+    }
+
+    /// The protection this storage shares.
+    pub fn security(&self) -> Arc<Security> {
+        Arc::clone(&self.security)
+    }
+
+    /// The data folder.
+    pub fn dir(&self) -> &Path {
+        &self.dir
+    }
+
+    /// Rewrites every item of the folder as the protection now asks: sealed while a password is
+    /// set, in clear while it is being removed. An item already so is left as it is, so that it
+    /// can be run again after an interruption. Files that aren't items (the marker, the backups of
+    /// damaged items, the external ones) are left alone.
+    ///
+    /// # Errors
+    ///
+    /// [`AppStorageError::Locked`], [`AppStorageError::Unavailable`], [`AppStorageError::Damaged`]
+    /// for an item that can't be read (nothing after it is rewritten).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use tauri_plugin_template::app_storage::AppStorage;
+    /// let dir = std::env::temp_dir().join("gorfou-doc-rewrite-all");
+    /// # let _ = std::fs::remove_dir_all(&dir);
+    /// let storage = AppStorage::new(dir.clone());
+    /// storage.rewrite_all().unwrap();
+    /// # let _ = std::fs::remove_dir_all(&dir);
+    /// ```
+    pub fn rewrite_all(&self) -> Result<(), AppStorageError> {
+        log::debug!("Rewriting the saved items");
+        let entries = match fs::read_dir(&self.dir) {
+            Ok(entries) => entries,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            Err(e) => return Err(AppStorageError::Unavailable(e.to_string())),
+        };
+        for entry in entries.flatten() {
+            let file = entry.file_name().to_string_lossy().into_owned();
+            let Some(name) = file.strip_suffix(".json") else {
+                continue;
+            };
+            let skipped = name == crate::security::MARKER_FILE.trim_end_matches(".json")
+                || self.external.iter().any(|n| n == name)
+                || self.path(name).is_err();
+            if skipped {
+                continue;
+            }
+            let text = fs::read_to_string(entry.path())
+                .map_err(|e| AppStorageError::Unavailable(e.to_string()))?;
+            if crate::security::is_sealed(&text) == self.security.seals_writes() {
+                continue;
+            }
+            let plain = self.decode(name, text)?;
+            write_atomic(&entry.path(), &self.encode(&plain)?)?;
+        }
+        Ok(())
+    }
+
+    /// Opens an item's text when it is sealed.
+    fn decode(&self, name: &str, text: String) -> Result<String, AppStorageError> {
+        if !crate::security::is_sealed(&text) {
+            return Ok(text);
+        }
+        self.security.open(&text).map_err(|e| match e {
+            SecurityError::Locked => AppStorageError::Locked,
+            _ => {
+                log::error!("A saved item can't be decrypted");
+                AppStorageError::Damaged(name.to_string())
+            }
+        })
+    }
+
+    /// Seals an item's text when a password is set.
+    fn encode(&self, text: &str) -> Result<String, AppStorageError> {
+        if !self.security.seals_writes() {
+            return Ok(text.to_string());
+        }
+        self.security.seal(text).map_err(|e| match e {
+            SecurityError::Locked => AppStorageError::Locked,
+            other => AppStorageError::Unavailable(other.to_string()),
+        })
     }
 
     /// Gives the file of an item, after checking its name.
@@ -140,7 +263,7 @@ impl AppStorage {
     /// Reads the text of an item: the one place where encryption will be removed.
     fn read_item(&self, name: &str) -> Result<Option<String>, AppStorageError> {
         match fs::read_to_string(self.path(name)?) {
-            Ok(text) => Ok(Some(text)),
+            Ok(text) => self.decode(name, text).map(Some),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
             Err(e) => Err(AppStorageError::Unavailable(e.to_string())),
         }
@@ -156,7 +279,7 @@ impl AppStorage {
                 write_atomic(&self.dir.join(format!("{name}.damaged.json")), &former)?;
             }
         }
-        write_atomic(&path, text)
+        write_atomic(&path, &self.encode(text)?)
     }
 
     /// Loads an item.
@@ -487,5 +610,139 @@ mod tests {
             .deletions
             .is_empty());
         let _ = fs::remove_dir_all(dir);
+    }
+
+    /// A light cost for the tests.
+    fn light() -> crate::security::Cost {
+        crate::security::Cost {
+            memory: 8,
+            iterations: 1,
+            parallelism: 1,
+        }
+    }
+
+    /// Setting a password seals what exists, a later save is sealed, an unlocked read gives it back
+    /// and removing the password makes the files plain again.
+    #[test]
+    fn items_are_sealed_with_a_password_and_plain_without() {
+        let (_, dir) = storage("sealed");
+        let security = Arc::new(Security::with_cost(&dir, light()));
+        let storage = AppStorage::with_security(dir.clone(), Arc::clone(&security));
+        storage
+            .save("presets", &json!({ "name": "Recent" }))
+            .unwrap();
+        security.enable("a long password").unwrap();
+        storage.rewrite_all().unwrap();
+        let text = fs::read_to_string(dir.join("presets.json")).unwrap();
+        assert!(crate::security::is_sealed(&text) && !text.contains("Recent"));
+        storage.save("themes", &json!({ "name": "Dusk" })).unwrap();
+        assert!(!fs::read_to_string(dir.join("themes.json"))
+            .unwrap()
+            .contains("Dusk"));
+        assert_eq!(
+            storage.load("themes").unwrap(),
+            Some(json!({ "name": "Dusk" }))
+        );
+        assert!(fs::read_to_string(dir.join(crate::security::MARKER_FILE))
+            .unwrap()
+            .contains("argon2id"));
+
+        // A new run is locked: reads fail, and nothing is overwritten.
+        let reopened =
+            AppStorage::with_security(dir.clone(), Arc::new(Security::with_cost(&dir, light())));
+        assert_eq!(reopened.load("presets"), Err(AppStorageError::Locked));
+        assert_eq!(
+            reopened.save("presets", &json!({})),
+            Err(AppStorageError::Locked)
+        );
+        assert!(!fs::read_to_string(dir.join("presets.json"))
+            .unwrap()
+            .contains("{}"));
+        reopened.security().unlock("a long password").unwrap();
+        assert_eq!(
+            reopened.load("presets").unwrap(),
+            Some(json!({ "name": "Recent" }))
+        );
+
+        security.begin_disable("a long password").unwrap();
+        storage.rewrite_all().unwrap();
+        security.finish_disable().unwrap();
+        assert!(fs::read_to_string(dir.join("presets.json"))
+            .unwrap()
+            .contains("Recent"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// An altered sealed item is reported damaged and kept as it is.
+    #[test]
+    fn an_altered_sealed_item_is_refused_and_kept() {
+        let (_, dir) = storage("altered");
+        let security = Arc::new(Security::with_cost(&dir, light()));
+        security.enable("a long password").unwrap();
+        let storage = AppStorage::with_security(dir.clone(), security);
+        storage.save("presets", &json!({ "a": 1 })).unwrap();
+        let path = dir.join("presets.json");
+        let altered = format!("{}AAAA", fs::read_to_string(&path).unwrap());
+        fs::write(&path, &altered).unwrap();
+        assert_eq!(
+            storage.load("presets"),
+            Err(AppStorageError::Damaged("presets".to_string()))
+        );
+        assert_eq!(fs::read_to_string(&path).unwrap(), altered);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// Nothing but the storage components writes persisted content: a file written elsewhere in
+    /// the backend's code would skip the encryption. The listed files are the components, and the
+    /// commands that write a file the user chose.
+    #[test]
+    fn only_the_storage_components_write_files() {
+        let allowed = [
+            "app_storage.rs",
+            "json.rs",
+            "commands.rs",
+            "security.rs",
+            "tests.rs",
+        ];
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let mut offenders = Vec::new();
+        for folder in [
+            "gorfou/backend/plugin/src",
+            "gorfou/backend/host/src",
+            "app/backend/src",
+        ] {
+            scan(&root.join(folder), &allowed, &mut offenders);
+        }
+        assert!(
+            offenders.is_empty(),
+            "writes outside the storage components: {offenders:?}"
+        );
+    }
+
+    /// Collects the Rust files under a folder that write files and are not allowed to.
+    fn scan(dir: &Path, allowed: &[&str], offenders: &mut Vec<String>) {
+        let Ok(entries) = fs::read_dir(dir) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                scan(&path, allowed, offenders);
+                continue;
+            }
+            let name = path.file_name().unwrap().to_string_lossy().into_owned();
+            if !name.ends_with(".rs") || allowed.contains(&name.as_str()) {
+                continue;
+            }
+            let text = fs::read_to_string(&path).unwrap();
+            // The tests of a file may build their fixtures.
+            let code = text.split("#[cfg(test)]").next().unwrap_or("");
+            if ["fs::write(", "File::create(", "fs::rename(", "OpenOptions"]
+                .iter()
+                .any(|call| code.contains(call))
+            {
+                offenders.push(path.display().to_string());
+            }
+        }
     }
 }

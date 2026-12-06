@@ -91,6 +91,6 @@ theme which no longer exists leaves the default theme. In code, `useThemeStore()
 
 ## Previews
 
-`ThemePreview.vue` draws three small mock pages, Home, List and Settings, with made-up data in the
+`ThemePreview.vue` draws four small mock pages, Home, List, Settings and the unlock prompt, with made-up data in the
 colors of a theme; the gallery and the editor use it. A page added to the template adds its own mock
 there.

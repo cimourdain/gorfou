@@ -4,7 +4,7 @@
 each previewed on small mock pages (Home, List and Settings, with made-up data): click a tile and the
 theme applies at once, and it is remembered the next time you start the application.
 
-![Settings, Themes: the gallery of themes, each shown on three mock pages, Catppuccin Frappé in use](../../images/themes-gallery.png)
+![Settings, Themes: the gallery of themes, each shown on four mock pages, Catppuccin Frappé in use](../../images/themes-gallery.png)
 
 The application comes with twelve themes, in this order: Catppuccin Frappé (the default, used when
 no choice was saved), Catppuccin Latte, Catppuccin Macchiato, Catppuccin Mocha, Nord Snow Storm,

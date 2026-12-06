@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * A theme's preview: three small mock pages (Home, List and Settings) drawn with made-up data in
+ * A theme's preview: four small mock pages (Home, List, Settings and the unlock prompt) drawn with made-up data in
  * the colors of a theme, not the application's live state. It sets the theme's tokens on its own
  * root element, so everything inside reads them: the gallery shows one per theme and the editor
  * follows its draft with one. A new page of the application adds its own mock here.
@@ -50,6 +50,13 @@ const style = computed(() => ({ ...props.tokens, colorScheme: props.scheme }))
         <span class="preview-nav preview-nav--selected">General</span>
         <span class="preview-nav">Themes</span>
         <span class="preview-link">A link</span>
+      </section>
+      <section class="preview-page" data-preview="unlock">
+        <strong class="preview-title">Unlock</strong>
+        <span class="preview-card">
+          <span class="preview-muted">Password</span>
+          <span class="preview-search">••••••</span>
+        </span>
       </section>
     </div>
   </div>

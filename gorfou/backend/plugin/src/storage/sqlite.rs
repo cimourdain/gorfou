@@ -146,6 +146,20 @@ mod tests {
     use super::*;
     use crate::storage::tests::contract;
 
+    /// The password protection hides titles and values in the SQLite file and restores them.
+    #[test]
+    fn sqlite_storage_is_protected_by_the_password() {
+        let dir = std::env::temp_dir().join(format!("gorfou-sqlite-enc-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("e.sqlite");
+        crate::storage::encrypted::protection_holds(
+            || Box::new(SqliteStorage::open(&path).expect("opens")),
+            &dir,
+        );
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
     /// The contract holds over SQLite, and a hostile title or id is only data.
     #[test]
     fn sqlite_storage_honours_the_contract() {

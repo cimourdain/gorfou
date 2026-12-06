@@ -386,3 +386,276 @@ mod file_tests {
         assert!(file_read_text(path_text).is_err());
     }
 }
+
+/// Gets the protection the application's storage shares.
+///
+/// # Errors
+///
+/// A message when the application set up no storage.
+fn security_of<R: Runtime>(
+    app: &AppHandle<R>,
+) -> Result<std::sync::Arc<crate::security::Security>, String> {
+    Ok(app_storage(app)?.security())
+}
+
+/// The shortest password accepted.
+const MIN_PASSWORD: usize = 8;
+
+/// Checks a new password's length.
+///
+/// # Errors
+///
+/// A message for the user when it has fewer than 8 characters.
+///
+/// # Examples
+///
+/// ```
+/// use tauri_plugin_template::commands::check_new_password;
+/// assert!(check_new_password("short").is_err());
+/// assert!(check_new_password("long enough").is_ok());
+/// ```
+pub fn check_new_password(password: &str) -> Result<(), String> {
+    if password.chars().count() < MIN_PASSWORD {
+        return Err(format!(
+            "the password needs at least {MIN_PASSWORD} characters"
+        ));
+    }
+    Ok(())
+}
+
+/// Rewrites every persisted item and the database as the protection now asks.
+///
+/// # Errors
+///
+/// A message when an item or the database can't be rewritten.
+fn rewrite_everything<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
+    app_storage(app)?.rewrite_all().map_err(message)?;
+    if let Some(state) = app.try_state::<DatabaseState>() {
+        let mut database = state
+            .lock()
+            .map_err(|_| "the database is locked by a failure".to_string())?;
+        database.rewrite().map_err(|e| {
+            log::error!("The database could not be rewritten: {e}");
+            e.to_string()
+        })?;
+    }
+    Ok(())
+}
+
+/// Says whether a password is set and the data unlocked (`plugin:template|security_status`).
+///
+/// # Errors
+///
+/// A message when the application set up no storage.
+#[tauri::command]
+pub fn security_status<R: Runtime>(app: AppHandle<R>) -> Result<crate::security::Status, String> {
+    Ok(security_of(&app)?.status())
+}
+
+/// Sets the password and encrypts everything persisted (`plugin:template|security_set_password`).
+/// The password is never logged.
+///
+/// # Errors
+///
+/// A message when the password is too short or already set, or when the data can't be rewritten:
+/// the data stays readable (the marker is written first), and setting the password again is refused,
+/// so unlocking completes it.
+#[tauri::command]
+pub async fn security_set_password<R: Runtime>(
+    app: AppHandle<R>,
+    password: String,
+) -> Result<(), String> {
+    log::info!("The user asked to set a password");
+    check_new_password(&password)?;
+    security_of(&app)?
+        .enable(&password)
+        .map_err(|e| e.to_string())?;
+    rewrite_everything(&app)
+}
+
+/// Changes the password (`plugin:template|security_change_password`): only the sealed key is
+/// rewritten, so the data is untouched.
+///
+/// # Errors
+///
+/// A message when the current password is wrong or the new one too short; nothing changes.
+#[tauri::command]
+pub async fn security_change_password<R: Runtime>(
+    app: AppHandle<R>,
+    current: String,
+    new: String,
+) -> Result<(), String> {
+    log::info!("The user asked to change the password");
+    check_new_password(&new)?;
+    security_of(&app)?
+        .change(&current, &new)
+        .map_err(|e| e.to_string())
+}
+
+/// Removes the password and decrypts everything (`plugin:template|security_remove_password`).
+///
+/// # Errors
+///
+/// A message when the password is wrong (nothing changes) or the data can't be rewritten (the
+/// password stays set, and the data stays readable).
+#[tauri::command]
+pub async fn security_remove_password<R: Runtime>(
+    app: AppHandle<R>,
+    current: String,
+) -> Result<(), String> {
+    log::info!("The user asked to remove the password");
+    let security = security_of(&app)?;
+    security
+        .begin_disable(&current)
+        .map_err(|e| e.to_string())?;
+    if let Err(error) = rewrite_everything(&app) {
+        security.abort_disable();
+        return Err(error);
+    }
+    security.finish_disable().map_err(|e| e.to_string())
+}
+
+/// Unlocks the data with the password (`plugin:template|security_unlock`).
+///
+/// # Errors
+///
+/// "wrong password" when it is not the right one; the user can try again.
+#[tauri::command]
+pub async fn security_unlock<R: Runtime>(
+    app: AppHandle<R>,
+    password: String,
+) -> Result<(), String> {
+    log::info!("The user tried to unlock the data");
+    security_of(&app)?
+        .unlock(&password)
+        .map_err(|e| e.to_string())?;
+    // Completes an interrupted encryption: items still in clear are sealed.
+    if let Err(error) = rewrite_everything(&app) {
+        log::warn!("The data could not be fully re-encrypted: {error}");
+    }
+    Ok(())
+}
+
+/// Seals a text with a password of its own, for an export (`plugin:template|text_seal`).
+///
+/// # Errors
+///
+/// A message when the password is empty.
+#[tauri::command]
+pub async fn text_seal(text: String, password: String) -> Result<String, String> {
+    log::info!("Protecting a file with a password");
+    crate::security::seal_with_password(&text, &password, crate::security::Cost::default())
+        .map_err(|e| e.to_string())
+}
+
+/// Says whether a text was sealed by [`text_seal`] (`plugin:template|text_is_sealed`).
+#[tauri::command]
+pub fn text_is_sealed(text: String) -> bool {
+    crate::security::is_password_sealed(&text)
+}
+
+/// Opens a text [`text_seal`] made (`plugin:template|text_open`).
+///
+/// # Errors
+///
+/// "wrong password", or a message saying the file is damaged or altered.
+#[tauri::command]
+pub async fn text_open(text: String, password: String) -> Result<String, String> {
+    log::info!("Opening a protected file");
+    crate::security::open_with_password(&text, &password).map_err(|e| e.to_string())
+}
+
+/// What the General settings show about the data folder.
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DataFolderInfo {
+    /// The folder in use.
+    pub path: String,
+    /// The former folder, kept after a move until the user deletes it.
+    pub previous: Option<String>,
+    /// Why the last requested move failed, shown once.
+    pub error: Option<String>,
+}
+
+/// Gets the data folder the application's plugin manages.
+///
+/// # Errors
+///
+/// A message when the application managed none.
+fn data_folder_state<R: Runtime>(
+    app: &AppHandle<R>,
+) -> Result<tauri::State<'_, crate::relocation::DataFolder>, String> {
+    app.try_state::<crate::relocation::DataFolder>()
+        .ok_or_else(|| "the application set up no data folder".to_string())
+}
+
+/// Gives the data folder in use (`plugin:template|data_folder`); a failed move's reason is given
+/// once.
+///
+/// # Errors
+///
+/// A message when the application set up no data folder.
+#[tauri::command]
+pub fn data_folder<R: Runtime>(app: AppHandle<R>) -> Result<DataFolderInfo, String> {
+    let folder = data_folder_state(&app)?;
+    let mut state = folder
+        .state
+        .lock()
+        .map_err(|_| "the data folder is locked by a failure".to_string())?;
+    Ok(DataFolderInfo {
+        path: state.dir.display().to_string(),
+        previous: state.previous.as_ref().map(|p| p.display().to_string()),
+        error: state.error.take(),
+    })
+}
+
+/// Records the wish to move the data to a folder (`plugin:template|data_folder_request_move`);
+/// [`app_restart`] then performs it.
+///
+/// # Errors
+///
+/// A message when the folder is not usable or the wish can't be saved.
+#[tauri::command]
+pub fn data_folder_request_move<R: Runtime>(app: AppHandle<R>, path: String) -> Result<(), String> {
+    let folder = data_folder_state(&app)?;
+    crate::relocation::request_move(&folder.default, std::path::Path::new(&path))
+}
+
+/// Deletes the former folder after a move (`plugin:template|data_folder_delete_previous`).
+///
+/// # Errors
+///
+/// A message when there is none or it can't be deleted.
+#[tauri::command]
+pub fn data_folder_delete_previous<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    let folder = data_folder_state(&app)?;
+    let mut state = folder
+        .state
+        .lock()
+        .map_err(|_| "the data folder is locked by a failure".to_string())?;
+    crate::relocation::delete_previous(&folder.default, &mut state)
+}
+
+/// Opens the data folder in the file manager (`plugin:template|data_folder_open`).
+///
+/// # Errors
+///
+/// A message when it can't be opened.
+#[tauri::command]
+pub fn data_folder_open<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
+    let folder = data_folder_state(&app)?;
+    let dir = folder
+        .state
+        .lock()
+        .map_err(|_| "the data folder is locked by a failure".to_string())?
+        .dir
+        .clone();
+    crate::relocation::open_folder(&dir)
+}
+
+/// Restarts the application (`plugin:template|app_restart`), for a move to take place.
+#[tauri::command]
+pub fn app_restart<R: Runtime>(app: AppHandle<R>) {
+    log::info!("Restarting the application");
+    app.restart();
+}

@@ -67,15 +67,22 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             // Fails the start, naming the key, when the declared tasks can't be accepted.
             tauri_plugin_template::tasks::validate(tasks::TASKS)?;
             // The database the template's commands read; a failure stops the start, naming it.
-            let data_dir = match std::env::var_os(DATA_DIR_VARIABLE) {
+            let default_dir = match std::env::var_os(DATA_DIR_VARIABLE) {
                 Some(dir) => std::path::PathBuf::from(dir),
                 None => app.path().app_data_dir()?,
             };
-            let database = data::open(&data_dir)?;
+            // A move requested before the restart is performed here, before anything is opened.
+            let resolved = tauri_plugin_template::relocation::resolve(&default_dir);
+            let data_dir = resolved.dir.clone();
+            app.manage(tauri_plugin_template::relocation::DataFolder {
+                default: default_dir,
+                state: Mutex::new(resolved),
+            });
+            let storage = tauri_plugin_template::app_storage::AppStorage::new(data_dir.clone())
+                .with_external(data::DATABASE_FILE);
+            let database = data::open(&data_dir, storage.security())?;
             app.manage(Mutex::new(database));
-            app.manage(tauri_plugin_template::app_storage::AppStorage::new(
-                data_dir,
-            ));
+            app.manage(storage);
             log::info!("The {PLUGIN_NAME} plugin is ready");
             Ok(())
         })

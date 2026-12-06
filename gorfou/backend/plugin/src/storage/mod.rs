@@ -15,6 +15,7 @@ use std::sync::Mutex;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+pub mod encrypted;
 pub mod json;
 #[cfg(feature = "postgres")]
 pub mod postgres;
@@ -104,6 +105,9 @@ pub enum StorageError {
     /// The stored data, or an element, doesn't match the structure; nothing was changed.
     #[error("the data does not match the structure: {0}")]
     Mismatch(String),
+    /// The data is encrypted and the password was not entered yet; nothing was changed.
+    #[error("the data is locked: enter the password")]
+    Locked,
 }
 
 /// The interface any database implements: it stores a [`Snapshot`] and knows nothing of the
@@ -130,6 +134,8 @@ pub trait Storage: Send {
 pub struct Database {
     structure: Structure,
     storage: Box<dyn Storage>,
+    /// The mocks still to seed when opening waited for the password; `None` once opened.
+    pending: Option<Vec<Element>>,
 }
 
 /// The database in the application's state, which the commands read.
@@ -223,32 +229,70 @@ impl Database {
         mocks: Vec<Element>,
     ) -> Result<Self, StorageError> {
         log::debug!("Opening the database");
-        let mut database = Self { structure, storage };
-        let snapshot = database.storage.read()?;
+        let mut database = Self {
+            structure,
+            storage,
+            pending: Some(mocks),
+        };
+        match database.ensure_open() {
+            // Encrypted and not unlocked yet: the first use after the unlock opens it.
+            Ok(()) | Err(StorageError::Locked) => Ok(database),
+            Err(e) => Err(e),
+        }
+    }
+
+    /// Finishes opening: reads, checks every element and seeds an empty database. It does nothing
+    /// once done, and fails with [`StorageError::Locked`] while the password is not entered.
+    fn ensure_open(&mut self) -> Result<(), StorageError> {
+        let Some(mocks) = self.pending.take() else {
+            return Ok(());
+        };
+        let result = self.seed(&mocks);
+        if result.is_err() {
+            self.pending = Some(mocks);
+        }
+        result
+    }
+
+    /// Reads, checks and seeds: the work of opening.
+    fn seed(&mut self, mocks: &[Element]) -> Result<(), StorageError> {
+        let snapshot = self.storage.read()?;
         for element in &snapshot.elements {
-            validate_element(&database.structure, element)?;
+            validate_element(&self.structure, element)?;
         }
         if snapshot.elements.is_empty() && snapshot.deletions.is_empty() {
-            for mock in &mocks {
-                validate_element(&database.structure, mock)?;
+            for mock in mocks {
+                validate_element(&self.structure, mock)?;
             }
             log::info!("Seeding the empty database with {} element(s)", mocks.len());
             let stamp = now_millis();
             let elements = mocks
-                .into_iter()
+                .iter()
+                .cloned()
                 .map(|e| Element {
                     modified: stamp,
                     ..e
                 })
                 .collect();
-            database.storage.write(&Snapshot {
+            self.storage.write(&Snapshot {
                 elements,
                 deletions: vec![],
             })?;
         } else {
             log::debug!("The database holds {} element(s)", snapshot.elements.len());
         }
-        Ok(database)
+        Ok(())
+    }
+
+    /// Rewrites everything as the protection now asks (sealed or in clear), reading it first.
+    ///
+    /// # Errors
+    ///
+    /// [`StorageError::Locked`] or those of the storage; nothing changes on failure.
+    pub fn rewrite(&mut self) -> Result<(), StorageError> {
+        self.ensure_open()?;
+        let snapshot = self.storage.read()?;
+        self.storage.write(&snapshot)
     }
 
     /// Lists every element.
@@ -261,6 +305,7 @@ impl Database {
     ///
     /// See [`Database::open`].
     pub fn list(&mut self) -> Result<Vec<Element>, StorageError> {
+        self.ensure_open()?;
         log::debug!("Listing the elements");
         Ok(self.storage.read()?.elements)
     }
@@ -285,6 +330,7 @@ impl Database {
     /// # let _ = std::fs::remove_file(&path);
     /// ```
     pub fn save(&mut self, element: Element) -> Result<(), StorageError> {
+        self.ensure_open()?;
         validate_element(&self.structure, &element)?;
         log::debug!("Saving an element");
         let mut snapshot = self.storage.read()?;
@@ -310,6 +356,7 @@ impl Database {
     ///
     /// See the tests of this module.
     pub fn delete(&mut self, id: &str) -> Result<(), StorageError> {
+        self.ensure_open()?;
         log::debug!("Deleting an element");
         let mut snapshot = self.storage.read()?;
         let before = snapshot.elements.len();
@@ -335,6 +382,7 @@ impl Database {
     ///
     /// See the tests of this module.
     pub fn snapshot(&mut self) -> Result<Snapshot, StorageError> {
+        self.ensure_open()?;
         log::debug!("Reading the whole database");
         self.storage.read()
     }
@@ -356,6 +404,7 @@ impl Database {
     ///
     /// See the tests of this module.
     pub fn replace_all(&mut self, snapshot: Snapshot, dry_run: bool) -> Result<(), StorageError> {
+        self.ensure_open()?;
         let mut seen = std::collections::BTreeSet::new();
         for element in &snapshot.elements {
             validate_element(&self.structure, element)?;
@@ -387,6 +436,7 @@ impl Database {
     ///
     /// See the tests of this module.
     pub fn deletions(&mut self) -> Result<Vec<Deletion>, StorageError> {
+        self.ensure_open()?;
         Ok(self.storage.read()?.deletions)
     }
 }

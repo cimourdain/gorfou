@@ -1,6 +1,6 @@
 ## Default Permission
 
-Allows every command of the template: is_portable, list_elements, the storage commands and the import and export ones.
+Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones and the data folder ones.
 
 #### This default permission set includes the following:
 
@@ -17,6 +17,19 @@ Allows every command of the template: is_portable, list_elements, the storage co
 - `allow-elements-import`
 - `allow-file-write-text`
 - `allow-file-read-text`
+- `allow-security-status`
+- `allow-security-set-password`
+- `allow-security-change-password`
+- `allow-security-remove-password`
+- `allow-security-unlock`
+- `allow-text-seal`
+- `allow-text-is-sealed`
+- `allow-text-open`
+- `allow-data-folder`
+- `allow-data-folder-request-move`
+- `allow-data-folder-delete-previous`
+- `allow-data-folder-open`
+- `allow-app-restart`
 
 ## Permission Table
 
@@ -26,6 +39,32 @@ Allows every command of the template: is_portable, list_elements, the storage co
 <th>Description</th>
 </tr>
 
+
+<tr>
+<td>
+
+`template:allow-app-restart`
+
+</td>
+<td>
+
+Enables the app_restart command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-app-restart`
+
+</td>
+<td>
+
+Denies the app_restart command without any pre-configured scope.
+
+</td>
+</tr>
 
 <tr>
 <td>
@@ -127,6 +166,110 @@ Enables the collection_replace command without any pre-configured scope.
 <td>
 
 Denies the collection_replace command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-data-folder`
+
+</td>
+<td>
+
+Enables the data_folder command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-data-folder`
+
+</td>
+<td>
+
+Denies the data_folder command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-data-folder-delete-previous`
+
+</td>
+<td>
+
+Enables the data_folder_delete_previous command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-data-folder-delete-previous`
+
+</td>
+<td>
+
+Denies the data_folder_delete_previous command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-data-folder-open`
+
+</td>
+<td>
+
+Enables the data_folder_open command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-data-folder-open`
+
+</td>
+<td>
+
+Denies the data_folder_open command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-data-folder-request-move`
+
+</td>
+<td>
+
+Enables the data_folder_request_move command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-data-folder-request-move`
+
+</td>
+<td>
+
+Denies the data_folder_request_move command without any pre-configured scope.
 
 </td>
 </tr>
@@ -290,6 +433,136 @@ Denies the list_elements command without any pre-configured scope.
 <tr>
 <td>
 
+`template:allow-security-change-password`
+
+</td>
+<td>
+
+Enables the security_change_password command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-security-change-password`
+
+</td>
+<td>
+
+Denies the security_change_password command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-security-remove-password`
+
+</td>
+<td>
+
+Enables the security_remove_password command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-security-remove-password`
+
+</td>
+<td>
+
+Denies the security_remove_password command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-security-set-password`
+
+</td>
+<td>
+
+Enables the security_set_password command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-security-set-password`
+
+</td>
+<td>
+
+Denies the security_set_password command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-security-status`
+
+</td>
+<td>
+
+Enables the security_status command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-security-status`
+
+</td>
+<td>
+
+Denies the security_status command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-security-unlock`
+
+</td>
+<td>
+
+Enables the security_unlock command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-security-unlock`
+
+</td>
+<td>
+
+Denies the security_unlock command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `template:allow-storage-delete`
 
 </td>
@@ -361,6 +634,84 @@ Enables the storage_save command without any pre-configured scope.
 <td>
 
 Denies the storage_save command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-text-is-sealed`
+
+</td>
+<td>
+
+Enables the text_is_sealed command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-text-is-sealed`
+
+</td>
+<td>
+
+Denies the text_is_sealed command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-text-open`
+
+</td>
+<td>
+
+Enables the text_open command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-text-open`
+
+</td>
+<td>
+
+Denies the text_open command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-text-seal`
+
+</td>
+<td>
+
+Enables the text_seal command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-text-seal`
+
+</td>
+<td>
+
+Denies the text_seal command without any pre-configured scope.
 
 </td>
 </tr>

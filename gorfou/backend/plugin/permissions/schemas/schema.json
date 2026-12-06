@@ -295,6 +295,18 @@
       "type": "string",
       "oneOf": [
         {
+          "description": "Enables the app_restart command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-app-restart",
+          "markdownDescription": "Enables the app_restart command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the app_restart command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-app-restart",
+          "markdownDescription": "Denies the app_restart command without any pre-configured scope."
+        },
+        {
           "description": "Enables the collection_get command without any pre-configured scope.",
           "type": "string",
           "const": "allow-collection-get",
@@ -341,6 +353,54 @@
           "type": "string",
           "const": "deny-collection-replace",
           "markdownDescription": "Denies the collection_replace command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the data_folder command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-data-folder",
+          "markdownDescription": "Enables the data_folder command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the data_folder command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-data-folder",
+          "markdownDescription": "Denies the data_folder command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the data_folder_delete_previous command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-data-folder-delete-previous",
+          "markdownDescription": "Enables the data_folder_delete_previous command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the data_folder_delete_previous command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-data-folder-delete-previous",
+          "markdownDescription": "Denies the data_folder_delete_previous command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the data_folder_open command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-data-folder-open",
+          "markdownDescription": "Enables the data_folder_open command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the data_folder_open command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-data-folder-open",
+          "markdownDescription": "Denies the data_folder_open command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the data_folder_request_move command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-data-folder-request-move",
+          "markdownDescription": "Enables the data_folder_request_move command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the data_folder_request_move command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-data-folder-request-move",
+          "markdownDescription": "Denies the data_folder_request_move command without any pre-configured scope."
         },
         {
           "description": "Enables the elements_export command without any pre-configured scope.",
@@ -415,6 +475,66 @@
           "markdownDescription": "Denies the list_elements command without any pre-configured scope."
         },
         {
+          "description": "Enables the security_change_password command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-security-change-password",
+          "markdownDescription": "Enables the security_change_password command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the security_change_password command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-security-change-password",
+          "markdownDescription": "Denies the security_change_password command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the security_remove_password command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-security-remove-password",
+          "markdownDescription": "Enables the security_remove_password command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the security_remove_password command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-security-remove-password",
+          "markdownDescription": "Denies the security_remove_password command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the security_set_password command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-security-set-password",
+          "markdownDescription": "Enables the security_set_password command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the security_set_password command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-security-set-password",
+          "markdownDescription": "Denies the security_set_password command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the security_status command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-security-status",
+          "markdownDescription": "Enables the security_status command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the security_status command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-security-status",
+          "markdownDescription": "Denies the security_status command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the security_unlock command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-security-unlock",
+          "markdownDescription": "Enables the security_unlock command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the security_unlock command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-security-unlock",
+          "markdownDescription": "Denies the security_unlock command without any pre-configured scope."
+        },
+        {
           "description": "Enables the storage_delete command without any pre-configured scope.",
           "type": "string",
           "const": "allow-storage-delete",
@@ -451,10 +571,46 @@
           "markdownDescription": "Denies the storage_save command without any pre-configured scope."
         },
         {
-          "description": "Allows every command of the template: is_portable, list_elements, the storage commands and the import and export ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`",
+          "description": "Enables the text_is_sealed command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-text-is-sealed",
+          "markdownDescription": "Enables the text_is_sealed command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the text_is_sealed command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-text-is-sealed",
+          "markdownDescription": "Denies the text_is_sealed command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the text_open command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-text-open",
+          "markdownDescription": "Enables the text_open command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the text_open command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-text-open",
+          "markdownDescription": "Denies the text_open command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the text_seal command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-text-seal",
+          "markdownDescription": "Enables the text_seal command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the text_seal command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-text-seal",
+          "markdownDescription": "Denies the text_seal command without any pre-configured scope."
+        },
+        {
+          "description": "Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones and the data folder ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`\n- `allow-security-status`\n- `allow-security-set-password`\n- `allow-security-change-password`\n- `allow-security-remove-password`\n- `allow-security-unlock`\n- `allow-text-seal`\n- `allow-text-is-sealed`\n- `allow-text-open`\n- `allow-data-folder`\n- `allow-data-folder-request-move`\n- `allow-data-folder-delete-previous`\n- `allow-data-folder-open`\n- `allow-app-restart`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows every command of the template: is_portable, list_elements, the storage commands and the import and export ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`"
+          "markdownDescription": "Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones and the data folder ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`\n- `allow-security-status`\n- `allow-security-set-password`\n- `allow-security-change-password`\n- `allow-security-remove-password`\n- `allow-security-unlock`\n- `allow-text-seal`\n- `allow-text-is-sealed`\n- `allow-text-open`\n- `allow-data-folder`\n- `allow-data-folder-request-move`\n- `allow-data-folder-delete-previous`\n- `allow-data-folder-open`\n- `allow-app-restart`"
         }
       ]
     }

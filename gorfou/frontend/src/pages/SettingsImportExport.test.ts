@@ -14,7 +14,11 @@ import {
   elementsImport,
   fileReadText,
   fileWriteText,
-  storageLoad
+  securityStatus,
+  storageLoad,
+  textIsSealed,
+  textOpen,
+  textSeal
 } from '../commands'
 import { createTemplateApp } from '../app'
 import { buildExport } from '../exchange'
@@ -29,6 +33,10 @@ vi.mock('../commands', () => ({
   elementsImport: vi.fn(),
   fileReadText: vi.fn(),
   fileWriteText: vi.fn(),
+  textIsSealed: vi.fn(),
+  textOpen: vi.fn(),
+  textSeal: vi.fn(),
+  securityStatus: vi.fn(),
   listElements: vi.fn(async () => []),
   storageLoad: vi.fn(),
   storageSave: vi.fn(),
@@ -47,6 +55,10 @@ beforeEach(() => {
   vi.mocked(fileReadText).mockReset()
   vi.mocked(fileWriteText).mockReset()
   vi.mocked(storageLoad).mockReset().mockResolvedValue(null)
+  vi.mocked(textIsSealed).mockReset().mockResolvedValue(false)
+  vi.mocked(textOpen).mockReset()
+  vi.mocked(textSeal).mockReset().mockImplementation(async (text) => `sealed:${text.length}`)
+  vi.mocked(securityStatus).mockReset().mockResolvedValue({ enabled: false, unlocked: true })
   vi.mocked(open).mockReset()
   vi.mocked(save).mockReset()
 })
@@ -162,5 +174,87 @@ describe('Settings → Import/Export', () => {
     await click(button(root, 'Import and replace'))
     expect(root.querySelector('.exchange-error')?.textContent).toContain('nothing was changed')
     expect(vi.mocked(collectionReplace).mock.calls.map((c) => c[0])).not.toContain('custom-themes')
+  })
+
+  /**
+   * Types into the field of a label.
+   *
+   * @param root - the element to search.
+   * @param label - the start of the label's text.
+   * @param value - what to type.
+   * @example
+   * await typeIn(root, 'Password', 'secret')
+   */
+  async function typeIn(root: HTMLElement, label: string, value: string): Promise<void> {
+    const input = [...root.querySelectorAll('label')]
+      .find((l) => l.textContent?.trim().startsWith(label))
+      ?.querySelector('input')
+    if (!input) throw new Error(`no field ${label}`)
+    input.value = value
+    input.dispatchEvent(new Event('input'))
+    await flushPromises()
+  }
+
+  it('protects the export with a password of its own, confirmed, never the application one', async () => {
+    vi.mocked(save).mockResolvedValue('/tmp/out.json')
+    const root = await mountPage()
+    const protect = [...root.querySelectorAll('label')].find((l) =>
+      l.textContent?.includes('Protect with a password')
+    )!.querySelector('input')!
+    expect(protect.checked).toBe(false) // off by default
+    protect.checked = true
+    protect.dispatchEvent(new Event('change'))
+    await flushPromises()
+    expect(root.textContent).toContain("can't be recovered")
+    await typeIn(root, 'Password for this file', 'file password')
+    await typeIn(root, 'Confirm', 'another one')
+    await click(button(root, 'Export settings'))
+    expect(root.querySelector('.exchange-error')?.textContent).toContain('differ')
+    expect(save).not.toHaveBeenCalled()
+    await typeIn(root, 'Confirm', 'file password')
+    await click(button(root, 'Export settings'))
+    expect(textSeal).toHaveBeenCalledWith(expect.stringContaining('formatVersion'), 'file password')
+    expect(vi.mocked(fileWriteText).mock.calls[0][1]).toMatch(/^sealed:/)
+  })
+
+  it('warns that a clear export is readable while the application data is encrypted', async () => {
+    vi.mocked(securityStatus).mockResolvedValue({ enabled: true, unlocked: true })
+    const root = await mountPage()
+    expect(root.querySelector('[data-test="clear-warning"]')?.textContent).toContain('readable')
+  })
+
+  it('asks for the password of a protected file, allows another try and then shows it', async () => {
+    const file = buildExport({ presets: { items: [], deletions: [] } })
+    vi.mocked(open).mockResolvedValue('/tmp/in.json')
+    vi.mocked(fileReadText).mockResolvedValue('protected text')
+    vi.mocked(textIsSealed).mockResolvedValue(true)
+    vi.mocked(textOpen)
+      .mockRejectedValueOnce('wrong password')
+      .mockResolvedValueOnce(JSON.stringify(file))
+    const root = await mountPage()
+    await click(button(root, 'Choose a file'))
+    expect(root.textContent).toContain('is protected by a password')
+    expect(root.textContent).not.toContain('Import and replace')
+    await typeIn(root, 'Password', 'nope')
+    await click(button(root, 'Open the file'))
+    expect(root.querySelector('.exchange-error')?.textContent).toContain('Wrong password')
+    await typeIn(root, 'Password', 'file password')
+    await click(button(root, 'Open the file'))
+    expect(textOpen).toHaveBeenLastCalledWith('protected text', 'file password')
+    expect(root.textContent).toContain('Import and replace')
+  })
+
+  it('refuses a damaged protected file whole, without asking again', async () => {
+    vi.mocked(open).mockResolvedValue('/tmp/in.json')
+    vi.mocked(fileReadText).mockResolvedValue('protected text')
+    vi.mocked(textIsSealed).mockResolvedValue(true)
+    vi.mocked(textOpen).mockRejectedValue('the encrypted data is damaged or was altered: x')
+    const root = await mountPage()
+    await click(button(root, 'Choose a file'))
+    await typeIn(root, 'Password', 'file password')
+    await click(button(root, 'Open the file'))
+    expect(root.querySelector('.exchange-error')?.textContent).toContain('refused')
+    expect(root.textContent).not.toContain('Open the file')
+    expect(root.textContent).not.toContain('Import and replace')
   })
 })

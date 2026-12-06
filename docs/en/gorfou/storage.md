@@ -38,7 +38,7 @@ const { items, deletions } = await collectionGet('bookmarks')
   rename replaces the file.
 - **A damaged item is reported and never silently replaced:** reading it fails with a message and
   leaves the file as it is; a save over it first copies it to `<name>.damaged.json`.
-- **Plain JSON for now:** Story CPP adds encryption inside `AppStorage`, without changing its callers.
+- **Encrypted when a password is set:** `AppStorage` seals what it writes and opens what it reads, without changing its callers; see [Encryption and the data folder](./encryption.md).
 - **Errors:** the commands reject with a message the page can show; the content is never logged.
 
 ## Export and import

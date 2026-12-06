@@ -6,7 +6,11 @@
  * Exports `isPortable`, `listElements`, the storage wrappers (`storageLoad`, `storageSave`,
  * `storageDelete`) and the collection wrappers (`collectionGet`, `collectionPut`,
  * `collectionRemove`, `collectionReplace`) with the `Collection` types, and the import and export
- * ones (`elementsExport`, `elementsImport`, `fileWriteText`, `fileReadText`).
+ * ones (`elementsExport`, `elementsImport`, `fileWriteText`, `fileReadText`), the password
+ * protection ones (`securityStatus`, `securitySetPassword`, `securityChangePassword`,
+ * `securityRemovePassword`, `securityUnlock`, `textSeal`, `textIsSealed`, `textOpen`) and the data
+ * folder ones (`dataFolder`, `dataFolderRequestMove`, `dataFolderDeletePrevious`,
+ * `dataFolderOpen`, `appRestart`).
  */
 import { invoke } from '@tauri-apps/api/core'
 import type { ListElement } from './list/definition'
@@ -218,4 +222,192 @@ export async function fileWriteText(path: string, contents: string): Promise<voi
 export async function fileReadText(path: string): Promise<string> {
   console.debug('[template] Calling the file_read_text command')
   return invoke<string>('plugin:template|file_read_text', { path })
+}
+
+/** Whether a password is set and whether the data is unlocked. */
+export interface SecurityStatus {
+  /** A password is set: the persisted data is encrypted. */
+  enabled: boolean
+  /** The data can be read in this run. */
+  unlocked: boolean
+}
+
+/**
+ * Asks whether a password is set and the data unlocked.
+ *
+ * @returns the status.
+ * @throws when the command fails or its permission is not granted.
+ * @example
+ * const { enabled, unlocked } = await securityStatus()
+ */
+export async function securityStatus(): Promise<SecurityStatus> {
+  console.debug('[template] Calling the security_status command')
+  return invoke<SecurityStatus>('plugin:template|security_status')
+}
+
+/**
+ * Sets the password and encrypts everything persisted. The password is never logged.
+ *
+ * @param password - the new password, at least 8 characters.
+ * @throws a message when it is too short or already set, or the data can't be rewritten.
+ * @example
+ * await securitySetPassword('a long password')
+ */
+export async function securitySetPassword(password: string): Promise<void> {
+  console.debug('[template] Calling the security_set_password command')
+  return invoke<void>('plugin:template|security_set_password', { password })
+}
+
+/**
+ * Changes the password; the data itself is not rewritten.
+ *
+ * @param current - the password now set.
+ * @param next - the new one, at least 8 characters.
+ * @throws "wrong password" when `current` is wrong; nothing changes.
+ * @example
+ * await securityChangePassword('old password', 'new password')
+ */
+export async function securityChangePassword(current: string, next: string): Promise<void> {
+  console.debug('[template] Calling the security_change_password command')
+  return invoke<void>('plugin:template|security_change_password', { current, new: next })
+}
+
+/**
+ * Removes the password and decrypts everything persisted.
+ *
+ * @param current - the password now set.
+ * @throws "wrong password" when it is wrong; nothing changes.
+ * @example
+ * await securityRemovePassword('a long password')
+ */
+export async function securityRemovePassword(current: string): Promise<void> {
+  console.debug('[template] Calling the security_remove_password command')
+  return invoke<void>('plugin:template|security_remove_password', { current })
+}
+
+/**
+ * Unlocks the data with the password, for this run.
+ *
+ * @param password - the password.
+ * @throws "wrong password" when it is wrong: the user can try again.
+ * @example
+ * await securityUnlock('a long password')
+ */
+export async function securityUnlock(password: string): Promise<void> {
+  console.debug('[template] Calling the security_unlock command')
+  return invoke<void>('plugin:template|security_unlock', { password })
+}
+
+/**
+ * Encrypts a text with a password of its own, for a file to share.
+ *
+ * @param text - the text.
+ * @param password - the password, kept nowhere.
+ * @returns the protected text, which the file alone and the password are enough to open.
+ * @throws when the password is empty.
+ * @example
+ * const protectedText = await textSeal('{"a":1}', 'a long password')
+ */
+export async function textSeal(text: string, password: string): Promise<string> {
+  console.debug('[template] Calling the text_seal command')
+  return invoke<string>('plugin:template|text_seal', { text, password })
+}
+
+/**
+ * Says whether a text was protected by `textSeal`.
+ *
+ * @param text - the text of a file.
+ * @returns `true` when it needs a password.
+ * @example
+ * if (await textIsSealed(text)) askForPassword()
+ */
+export async function textIsSealed(text: string): Promise<boolean> {
+  console.debug('[template] Calling the text_is_sealed command')
+  return invoke<boolean>('plugin:template|text_is_sealed', { text })
+}
+
+/**
+ * Opens a text `textSeal` protected.
+ *
+ * @param text - the protected text.
+ * @param password - the password.
+ * @returns the original text.
+ * @throws "wrong password", or a message saying the file is damaged or altered.
+ * @example
+ * const text = await textOpen(protectedText, 'a long password')
+ */
+export async function textOpen(text: string, password: string): Promise<string> {
+  console.debug('[template] Calling the text_open command')
+  return invoke<string>('plugin:template|text_open', { text, password })
+}
+
+/** Where the data is, as the General settings show it. */
+export interface DataFolderInfo {
+  /** The folder in use. */
+  path: string
+  /** The folder the data was moved from, kept until deleted. */
+  previous: string | null
+  /** Why the last requested move failed, given once. */
+  error: string | null
+}
+
+/**
+ * Asks where the data lives.
+ *
+ * @returns the folder in use, the former one and the reason a move failed, if any.
+ * @throws when the command fails or its permission is not granted.
+ * @example
+ * const { path } = await dataFolder()
+ */
+export async function dataFolder(): Promise<DataFolderInfo> {
+  console.debug('[template] Calling the data_folder command')
+  return invoke<DataFolderInfo>('plugin:template|data_folder')
+}
+
+/**
+ * Records the wish to move the data to a folder; `appRestart` performs it.
+ *
+ * @param path - the folder, by its full path.
+ * @throws a message when the folder is not usable.
+ * @example
+ * await dataFolderRequestMove('/home/me/gorfou-data')
+ */
+export async function dataFolderRequestMove(path: string): Promise<void> {
+  console.debug('[template] Calling the data_folder_request_move command')
+  return invoke<void>('plugin:template|data_folder_request_move', { path })
+}
+
+/**
+ * Deletes the folder the data was moved from.
+ *
+ * @throws a message when there is none or it can't be deleted.
+ * @example
+ * await dataFolderDeletePrevious()
+ */
+export async function dataFolderDeletePrevious(): Promise<void> {
+  console.debug('[template] Calling the data_folder_delete_previous command')
+  return invoke<void>('plugin:template|data_folder_delete_previous')
+}
+
+/**
+ * Opens the data folder in the file manager.
+ *
+ * @throws a message when it can't be opened.
+ * @example
+ * await dataFolderOpen()
+ */
+export async function dataFolderOpen(): Promise<void> {
+  console.debug('[template] Calling the data_folder_open command')
+  return invoke<void>('plugin:template|data_folder_open')
+}
+
+/**
+ * Restarts the application.
+ *
+ * @example
+ * await appRestart()
+ */
+export async function appRestart(): Promise<void> {
+  console.debug('[template] Calling the app_restart command')
+  return invoke<void>('plugin:template|app_restart')
 }

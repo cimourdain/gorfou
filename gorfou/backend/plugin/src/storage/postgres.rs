@@ -248,6 +248,22 @@ mod tests {
         });
     }
 
+    /// The password protection hides titles and values on the server and restores them.
+    #[test]
+    fn postgres_storage_is_protected_by_the_password() {
+        let Some((config, password)) = server() else {
+            eprintln!("SKIPPED: GORFOU_TEST_POSTGRES is not set, no PostgreSQL server to test");
+            return;
+        };
+        let dir = std::env::temp_dir().join(format!("gorfou-postgres-enc-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        crate::storage::encrypted::protection_holds(
+            || Box::new(PostgresStorage::connect(&config, &password).expect("connects")),
+            &dir,
+        );
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
     /// An unreachable server is an error, not a panic or a loss.
     #[test]
     fn unreachable_server_is_an_error() {

@@ -4,14 +4,21 @@
 //! To use SQLite or PostgreSQL instead, replace the storage given to `Database::open` in [`open`]
 //! (see the architecture page). The mocks name their pictures by file (`images/<file>`, in
 //! `app/data/images/`): the build embeds those files, and seeding turns each name into a `data:`
-//! address the frontend can show. Exports [`open`].
+//! address the frontend can show. Exports [`open`] and [`DATABASE_FILE`].
 
 use std::path::Path;
+use std::sync::Arc;
 
 use base64::Engine as _;
 use serde_json::Value;
+use tauri_plugin_template::security::Security;
+use tauri_plugin_template::storage::encrypted::EncryptedStorage;
 use tauri_plugin_template::storage::json::JsonStorage;
 use tauri_plugin_template::storage::{AttributeType, Database, Element, Structure};
+
+/// The name, without `.json`, of the file holding the elements: the database's own, which the
+/// template's re-encryption of its items leaves to the database.
+pub const DATABASE_FILE: &str = "elements";
 
 /// The structure of the elements, shared with the frontend.
 const STRUCTURE: &str = include_str!("../../data/structure.json");
@@ -78,6 +85,7 @@ fn resolve_images(
 /// # Arguments
 ///
 /// * `data_dir` - the application's data folder; the elements file is created in it.
+/// * `security` - the password protection shared with the template's storage.
 ///
 /// # Errors
 ///
@@ -89,18 +97,24 @@ fn resolve_images(
 /// ```
 /// let dir = std::env::temp_dir().join("gorfou-doc-data");
 /// # let _ = std::fs::remove_dir_all(&dir);
-/// let mut database = tauri_plugin_application::data::open(&dir).unwrap();
+/// let security = std::sync::Arc::new(tauri_plugin_template::security::Security::new(&dir));
+/// let mut database = tauri_plugin_application::data::open(&dir, security).unwrap();
 /// assert_eq!(database.list().unwrap().len(), 12);
 /// # let _ = std::fs::remove_dir_all(&dir);
 /// ```
-pub fn open(data_dir: &Path) -> Result<Database, String> {
+pub fn open(data_dir: &Path, security: Arc<Security>) -> Result<Database, String> {
     log::debug!("Opening the application's database");
     let structure: Structure =
         serde_json::from_str(STRUCTURE).map_err(|e| format!("invalid structure.json: {e}"))?;
     let mut mocks: Vec<Element> =
         serde_json::from_str(MOCKS).map_err(|e| format!("invalid mocks.json: {e}"))?;
     resolve_images(&structure, &mut mocks, IMAGES)?;
-    let storage = JsonStorage::new(data_dir.join("elements.json"));
+    let storage = EncryptedStorage::new(
+        Box::new(JsonStorage::new(
+            data_dir.join(format!("{DATABASE_FILE}.json")),
+        )),
+        security,
+    );
     Database::open(structure, Box::new(storage), mocks).map_err(|e| e.to_string())
 }
 
@@ -129,5 +143,61 @@ mod tests {
         let mut mocks: Vec<Element> = serde_json::from_str(MOCKS).unwrap();
         let error = resolve_images(&structure, &mut mocks, &[]).unwrap_err();
         assert!(error.contains("images/element-01-1.png"));
+    }
+
+    /// The mocks' own titles and one value, which are readable in a clear file.
+    fn mock_samples() -> Vec<String> {
+        let mocks: Vec<Element> = serde_json::from_str(MOCKS).unwrap();
+        mocks.into_iter().map(|e| e.title).collect()
+    }
+
+    /// The example's elements file holds the mock values without a password, none of them once one
+    /// is set, and they come back after unlocking; the file is plain again once the password is
+    /// removed. It stays the same through the same steps the commands take.
+    #[test]
+    fn the_elements_file_is_readable_without_a_password_and_unreadable_with_one() {
+        use tauri_plugin_template::app_storage::AppStorage;
+        use tauri_plugin_template::security::Cost;
+
+        let dir = std::env::temp_dir().join(format!("gorfou-e2e-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let light = Cost {
+            memory: 8,
+            iterations: 1,
+            parallelism: 1,
+        };
+        let security = Arc::new(Security::with_cost(&dir, light));
+        let storage = AppStorage::with_security(dir.clone(), Arc::clone(&security))
+            .with_external(DATABASE_FILE);
+        let mut database = open(&dir, Arc::clone(&security)).unwrap();
+        let file = dir.join(format!("{DATABASE_FILE}.json"));
+        let titles = mock_samples();
+        let clear = std::fs::read_to_string(&file).unwrap();
+        assert!(titles.iter().all(|t| clear.contains(t.as_str())));
+
+        security.enable("a long password").unwrap();
+        storage.rewrite_all().unwrap();
+        database.rewrite().unwrap();
+        let sealed = std::fs::read_to_string(&file).unwrap();
+        assert!(
+            titles.iter().all(|t| !sealed.contains(t.as_str())),
+            "no title is readable"
+        );
+        assert!(!sealed.contains("data:image"), "no picture is readable");
+
+        // A new run starts locked, and everything comes back after unlocking.
+        let reopened = Arc::new(Security::with_cost(&dir, light));
+        let mut locked = open(&dir, Arc::clone(&reopened)).unwrap();
+        assert!(locked.list().is_err());
+        reopened.unlock("a long password").unwrap();
+        assert_eq!(locked.list().unwrap().len(), titles.len());
+
+        security.begin_disable("a long password").unwrap();
+        storage.rewrite_all().unwrap();
+        database.rewrite().unwrap();
+        security.finish_disable().unwrap();
+        let again = std::fs::read_to_string(&file).unwrap();
+        assert!(titles.iter().all(|t| again.contains(t.as_str())));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -7,13 +7,17 @@
  * replace" is clicked, which replaces the chosen parts the file holds. A file that is invalid, of an
  * unknown format version or not an export of this application is refused whole with the reason.
  * After an import the presets and the themes are reloaded, so the other pages follow at once.
+ * **Protect with a password** (off by default) encrypts the exported file with a password chosen for
+ * it, confirmed and kept nowhere (not the application's); such a file asks for its password before
+ * showing what it holds, and a wrong one allows another try. Exporting in clear while the
+ * application's data is encrypted warns that the file will be readable.
  *
  * Part of the template's frontend package, which a template update replaces. Exports the
  * component as the default.
  */
 import { computed, inject, reactive, ref } from 'vue'
 import { open, save } from '@tauri-apps/plugin-dialog'
-import { fileReadText, fileWriteText } from '../commands'
+import { fileReadText, fileWriteText, textIsSealed, textOpen, textSeal } from '../commands'
 import {
   applyImport,
   exportFileName,
@@ -24,9 +28,11 @@ import {
 } from '../exchange'
 import { useListSession } from '../list/presets'
 import { THEME_STORE } from '../themeStore'
+import { useSecurityStore } from '../securityStore'
 
 const session = useListSession()
 const themeStore = inject(THEME_STORE, null)
+const security = useSecurityStore()
 
 /** The labels of the parts, in the order they are listed. */
 const PARTS: { key: keyof ExportParts; label: string }[] = [
@@ -55,6 +61,12 @@ const loadedName = ref('')
 const importError = ref('')
 const importNote = ref('')
 const busy = ref(false)
+const protect = ref(false)
+const exportPassword = ref('')
+const exportConfirmation = ref('')
+const pendingText = ref('')
+const pendingName = ref('')
+const importPassword = ref('')
 
 /** What the loaded file holds, as the preview says it. */
 const contents = computed(() => {
@@ -84,6 +96,14 @@ async function exportSettings(): Promise<void> {
   exportNote.value = ''
   exportError.value = ''
   const now = new Date()
+  if (protect.value && !exportPassword.value) {
+    exportError.value = 'Enter the password that protects the file.'
+    return
+  }
+  if (protect.value && exportPassword.value !== exportConfirmation.value) {
+    exportError.value = 'The two passwords differ: nothing was exported.'
+    return
+  }
   try {
     const path = await save({
       defaultPath: exportFileName(now),
@@ -94,9 +114,14 @@ async function exportSettings(): Promise<void> {
       return
     }
     const file = await gatherExport(exportParts, now)
-    await fileWriteText(path, `${JSON.stringify(file, null, 2)}\n`)
+    const text = `${JSON.stringify(file, null, 2)}\n`
+    await fileWriteText(path, protect.value ? await textSeal(text, exportPassword.value) : text)
     console.info('[template] The user exported the settings')
-    exportNote.value = 'The settings were exported.'
+    exportNote.value = protect.value
+      ? 'The settings were exported, protected by the password.'
+      : 'The settings were exported.'
+    exportPassword.value = ''
+    exportConfirmation.value = ''
   } catch (error) {
     console.error('[template] The export failed:', error)
     exportError.value = `The export failed: ${String(error)}`
@@ -114,24 +139,74 @@ async function chooseFile(): Promise<void> {
   importNote.value = ''
   importError.value = ''
   loaded.value = null
+  pendingText.value = ''
   try {
     const path = await open({ multiple: false, filters: [{ name: 'JSON', extensions: ['json'] }] })
     if (typeof path !== 'string') {
       console.debug('[template] The user cancelled the import')
       return
     }
-    const parsed = parseExport(await fileReadText(path))
-    if (!parsed.ok) {
-      console.warn('[template] An import file was refused')
-      importError.value = parsed.reason
+    const text = await fileReadText(path)
+    const name = path.split(/[\\/]/).pop() ?? path
+    if (await textIsSealed(text)) {
+      console.info('[template] An import file asks for its password')
+      pendingText.value = text
+      pendingName.value = name
+      importPassword.value = ''
       return
     }
-    loaded.value = parsed.file
-    loadedName.value = path.split(/[\\/]/).pop() ?? path
-    console.info('[template] An import file was read')
+    showFile(text, name)
   } catch (error) {
     console.error('[template] The file could not be read:', error)
     importError.value = `The file could not be read: ${String(error)}`
+  }
+}
+
+/**
+ * Parses the text of an import file and shows what it holds, or why it is refused.
+ *
+ * @param text - the file's JSON text.
+ * @param name - the file's name, shown with its content.
+ * @example
+ * showFile('{"formatVersion":2}', 'export.json')
+ */
+function showFile(text: string, name: string): void {
+  const parsed = parseExport(text)
+  if (!parsed.ok) {
+    console.warn('[template] An import file was refused')
+    importError.value = parsed.reason
+    return
+  }
+  loaded.value = parsed.file
+  loadedName.value = name
+  console.info('[template] An import file was read')
+}
+
+/**
+ * Opens the protected file with the password typed for it; a wrong one allows another try, a
+ * damaged or altered file is refused whole.
+ *
+ * @returns a promise settled once the content is shown or the reason is.
+ * @example
+ * await openProtected()
+ */
+async function openProtected(): Promise<void> {
+  importError.value = ''
+  try {
+    const text = await textOpen(pendingText.value, importPassword.value)
+    const name = pendingName.value
+    pendingText.value = ''
+    importPassword.value = ''
+    showFile(text, name)
+  } catch (error) {
+    console.warn('[template] The protected file was not opened')
+    importPassword.value = ''
+    const reason = String(error)
+    importError.value = reason.includes('wrong password')
+      ? 'Wrong password: try again.'
+      : `The file was refused: ${reason}`
+    // Only a wrong password allows another try; a damaged file is refused whole.
+    if (!reason.includes('wrong password')) pendingText.value = ''
   }
 }
 
@@ -175,6 +250,26 @@ console.debug('[template] Showing the import and export settings')
       <p class="exchange-hint">
         The included themes are never exported: they come with the application.
       </p>
+      <label class="exchange-option">
+        <input v-model="protect" type="checkbox" />
+        Protect with a password
+      </label>
+      <template v-if="protect">
+        <label class="exchange-field"
+          >Password for this file<input v-model="exportPassword" type="password" autocomplete="new-password"
+        /></label>
+        <label class="exchange-field"
+          >Confirm the password<input v-model="exportConfirmation" type="password" autocomplete="new-password"
+        /></label>
+        <p class="exchange-hint">
+          The password is kept nowhere and can't be recovered: without it the file can't be opened.
+          The file and the password are enough to open it on another computer.
+        </p>
+      </template>
+      <p v-else-if="security?.enabled.value" class="exchange-hint" data-test="clear-warning">
+        Your data is encrypted in the application, but this file will be readable by anyone who gets
+        it.
+      </p>
       <button type="button" class="exchange-button" @click="exportSettings">
         Export settings…
       </button>
@@ -185,6 +280,15 @@ console.debug('[template] Showing the import and export settings')
     <section class="exchange-block" aria-label="Import">
       <h4>Import</h4>
       <button type="button" class="exchange-button" @click="chooseFile">Choose a file…</button>
+      <form v-if="pendingText" class="exchange-preview" @submit.prevent="openProtected">
+        <p>
+          <strong>{{ pendingName }}</strong> is protected by a password.
+        </p>
+        <label class="exchange-field"
+          >Password<input v-model="importPassword" type="password" autocomplete="off"
+        /></label>
+        <button type="submit" class="exchange-button" :disabled="!importPassword">Open the file</button>
+      </form>
       <p v-if="importError" class="exchange-error" role="alert">{{ importError }}</p>
       <div v-if="loaded" class="exchange-preview">
         <p>
@@ -237,6 +341,11 @@ console.debug('[template] Showing the import and export settings')
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.exchange-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .exchange-hint {
   margin: 0;

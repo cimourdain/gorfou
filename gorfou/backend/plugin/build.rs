@@ -19,6 +19,19 @@ const COMMANDS: &[&str] = &[
     "elements_import",
     "file_write_text",
     "file_read_text",
+    "security_status",
+    "security_set_password",
+    "security_change_password",
+    "security_remove_password",
+    "security_unlock",
+    "text_seal",
+    "text_is_sealed",
+    "text_open",
+    "data_folder",
+    "data_folder_request_move",
+    "data_folder_delete_previous",
+    "data_folder_open",
+    "app_restart",
 ];
 
 /// Generates the plugin's permission files.
