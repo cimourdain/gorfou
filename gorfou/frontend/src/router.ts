@@ -4,7 +4,8 @@
  * change. A hidden page has no route, and an unknown address leads to the first page left.
  *
  * Routes: Home is `/`; any other page is `/<id>`, such as `/list` and `/about`; `/settings`
- * redirects to its General sub-page, `/settings/general`.
+ * redirects to its General sub-page, `/settings/general`, whose route titles it `General` (a
+ * route's `meta.title`) for the breadcrumb.
  *
  * Part of the template's frontend package, which a template update replaces.
  *
@@ -49,7 +50,9 @@ export function pageRoutes(pages: readonly PageDefinition[]): RouteRecordRaw[] {
     if (page.id === 'settings') {
       routes.push({ path: '/settings', redirect: pagePath('settings') })
     }
-    routes.push({ path: pagePath(page.id), name: page.id, component: page.component })
+    // The settings' sub-page is named for the breadcrumb.
+    const meta = page.id === 'settings' ? { title: 'General' } : undefined
+    routes.push({ path: pagePath(page.id), name: page.id, component: page.component, meta })
   }
   const [first] = pages
   if (first) routes.push({ path: '/:pathMatch(.*)*', redirect: pagePath(first.id) })

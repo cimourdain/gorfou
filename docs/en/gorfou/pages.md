@@ -154,6 +154,19 @@ useSidebar().setItems('presets', [{ id: 'recent', label: 'Recent', to: '/list' }
 
 `setItems` replaces the group's items and fails on an unknown group.
 
+## The breadcrumb
+
+Every page shows a breadcrumb above its content: the pages that lead to it, from Home. Each item
+is a link except the last, which is the current page. Home shows `Home`; List shows
+`Home / List`; the settings show `Home / Settings / General`, where Home and Settings are links. An
+added page shows `Home / <its title>`, with the title you gave it; with `home` hidden, the
+breadcrumb starts at the page. Nothing is shown when every page is hidden.
+
+![The window on the settings: the breadcrumb "Home / Settings / General", with Home and Settings as links](./images/breadcrumb-settings.png)
+
+A sub-page is the second segment of an address. Its name is the route's `meta.title`, or the
+segment with a capital letter (`dark-mode` gives `Dark mode`).
+
 ### Add a settings section
 
 The template has no settings page yet (Story SET), so adding a section changes nothing on screen by

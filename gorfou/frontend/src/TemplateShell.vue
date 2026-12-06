@@ -1,12 +1,13 @@
 <script setup lang="ts">
 /**
  * The application's root component, the layout every page is shown in: the sidebar, always
- * visible, beside the page of the current route, over the theme's tokens (`theme.css`). The routes are made from the resolved page list (see `router.ts`), so nothing but the
+ * visible, beside the breadcrumb and the page of the current route, over the theme's tokens (`theme.css`). The routes are made from the resolved page list (see `router.ts`), so nothing but the
  * sidebar is shown when every page is hidden.
  *
  * Part of the template's frontend package, which a template update replaces. Exports the
  * component as the default.
  */
+import AppBreadcrumb from './AppBreadcrumb.vue'
 import AppSidebar from './AppSidebar.vue'
 import './theme.css'
 
@@ -17,6 +18,7 @@ console.debug('[template] Showing the shell')
   <div class="shell">
     <AppSidebar />
     <div class="shell-content">
+      <AppBreadcrumb />
       <RouterView />
     </div>
   </div>
