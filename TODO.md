@@ -229,66 +229,6 @@ note in `template/UPGRADE_NOTES.md`.
 
 ### 2.1 - Priority 1 — Renaming, documentation and portable build
 
-#### Story DR - Documentation Refactor
-
-The documentation site is split in three sections by reader:
-
-- **Gorfou**, for someone building an application from the template: creating a repository,
-  starting a new project, customizing, updating, and the components the template exposes. It is
-  about the template, so the documentation of an application built from it doesn't show it.
-- **Usage**, for the users of the example application of this repository.
-- **Contributing**, for someone working on the code, kept as it is.
-
-It follows the renaming to Gorfou, which set the names it uses.
-
-**Code:** repository: `docs/en/`, the menus and sidebars of `docs/.vitepress/config.mts`,
-`README.md`, `AGENTS.md`. Template: the setup of a new repository and its starting pages
-(`template/scripts/`, `template/starter/`).
-
-##### DR-01 - Action - Add the Gorfou section
-
-- **Remaining:** run the workflow examples that add jobs of the application's own or use the
-  release outputs, on GitHub. Check the published links once the site is.
-- **Type:** Feature.
-- **Agent:** capable model / high effort — many pages, links and screenshots move.
-- **Pre-requisites:** None.
-- **Context:** how to use the template is spread over the README and the contributing pages.
-- **Functional description:** a "Gorfou" menu leads someone from creating a repository to
-  customizing and updating it.
-- **Functional requirements:**
-  - Its pages cover creating a repository from the template, starting a new project, what belongs
-    to whom, each exposed component with its example and screenshots, and upgrading
-    (DR-04).
-  - Content about using the template moves there; the contributing pages keep what concerns working
-    on the code and link to it, without repeating it.
-  - The README points to the section.
-  - No link is broken, the starting pages' links to the published documentation included.
-  - The examples not yet run are run as written: the workflow examples that add jobs of the
-    application's own or use the release outputs (on GitHub).
-
-##### DR-04 - Action - Document how to upgrade Gorfou
-
-- **Remaining:** after the next release, run the example upgrade against GitHub and replace its
-  made-up versions.
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — a guide checked by running it.
-- **Pre-requisites:** None.
-- **Context:** the update command is described among the contributing pages, without a walkthrough
-  of an upgrade from start to finish.
-- **Functional description:** a page of the Gorfou section takes the maintainer of an application
-  from the Gorfou version they have to a later one.
-- **Functional requirements:**
-  - It says how to find the current version and the available ones, and what each release changes.
-  - It gives the steps in order, with their commands: what to commit first, running the update,
-    reading and applying the upgrade notes, refreshing the dependencies and lock files, testing,
-    reviewing and committing.
-  - It says what an update replaces and what it never touches, and why template files aren't edited
-    in an application.
-  - For each reason an update refuses or fails, it says what to do, and how to return to the
-    previous state.
-  - It covers skipping several versions at once, and what a major version means.
-  - It shows a complete example upgrade with its output, run as written.
-
 #### Story WPB - Windows Portable Build
 
 Releases offer a portable version for Windows next to the NSIS and MSI installers: an archive to
