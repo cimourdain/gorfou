@@ -178,7 +178,7 @@ package is attached. The other jobs then run, only when a release was created:
 | `release-please`          | After creating the release, appends the documentation site's address to its notes                                   |
 | `updater-signing`         | Runs `gorfou/scripts/updater-signing.mjs` to decide whether the builds sign [updates](#desktop-auto-update-signing) |
 | `build-linux`             | Attaches the AppImage, deb and rpm packages (x86_64), built on Ubuntu 24.04                                         |
-| `build-windows`           | Attaches the NSIS and MSI installers (x86_64)                                                                       |
+| `build-windows`           | Attaches the NSIS and MSI installers and the portable `.zip` (x86_64)                                               |
 | `build-macos`             | Attaches a universal disk image (Apple Silicon and Intel)                                                           |
 | `publish-update-manifest` | Signed releases only, after the three desktop builds: attaches `latest.json`                                        |
 | `build-android`           | A stub: it attaches nothing, and succeeds with a notice saying so                                                   |

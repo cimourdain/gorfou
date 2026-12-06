@@ -242,13 +242,14 @@ keeps its data in the user's data folder, as the installed version, which it sha
 
 **Code:** template: `.github/workflows/template-release.yml`, `template/template.mk`
 (`build-win`), the archive's script and tests in `template/scripts/`, and recognising the portable
-form in `template/backend/plugin/` and `template/frontend/` (WPB-02). Repository: `docs/en/` and
+form in `template/backend/plugin/` and `template/frontend/` (WPB-02, done). Repository: `docs/en/` and
 `README.md` (WPB-03).
 
 ##### WPB-01 - Action - Build and publish the portable archive
 
 - **Remaining:** the Windows acceptance criteria below (unpack and run a CI build's archive, and
-  see it in a release); its documentation is WPB-03's.
+  see it in a release). WPB-02 and WPB-03 are done and wait on the same check: the portable form's
+  marker is recognised, and documented, from the archive of a real build.
 - **Type:** Feature.
 - **Agent:** capable model / medium effort — one more asset in the Windows release job.
 - **Pre-requisites:** none.
@@ -262,32 +263,6 @@ form in `template/backend/plugin/` and `template/frontend/` (WPB-02). Repository
   - Tests cover the archive's name and content.
 - **Acceptance criteria:** on a Windows computer, the archive of a CI build unpacks and the
   application starts; a release holds the archive once one is published.
-
-##### WPB-02 - Action - Make the application recognise its portable form
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — a small, tested rule read by later Stories.
-- **Pre-requisites:** WPB-01.
-- **Context:** the executable behaves the same installed or unpacked.
-- **Functional description:** the application knows it is portable, so that it doesn't offer to
-  update itself.
-- **Functional requirements:**
-  - The archive holds a marker the application recognises; an installed version never does.
-  - The frontend and the backend can ask whether the application is portable, for Story ABT.
-  - Both forms use the same data folder.
-  - Tests cover both forms.
-
-##### WPB-03 - Action - Document the portable version
-
-- **Type:** Precision.
-- **Agent:** small/fast model / low effort — pages following the two tasks above.
-- **Pre-requisites:** WPB-02.
-- **Context:** the Installation page only describes the installers.
-- **Functional description:** a user knows when to pick the portable version, how to run and update
-  it by hand, and that it shares its data with an installed version.
-- **Functional requirements:**
-  - The Installation page, the development workflow's release content, the features page and the
-    README cover it, including the WebView2 requirement and the lack of code signing.
 
 ### 2.2 - Priority 2 — Application shell
 
@@ -1781,7 +1756,7 @@ page in `app/frontend/src/`, replacing the template's `about`;
 - **Type:** Feature.
 - **Agent:** most-capable model / medium effort — desktop can self-replace, Android (and a
   from-source build) can't; getting the per-platform UI branch right needs one clear rule.
-- **Pre-requisites:** ABT-01, WPB-02 (the portable Windows version doesn't update itself).
+- **Pre-requisites:** ABT-01 (the portable Windows version doesn't update itself: the template's `is_portable` command tells it apart).
 - **Context:** `tauri-plugin-updater` (Story REL) covers Linux/Windows/macOS only; Android has
   no equivalent self-update mechanism (Google Play, or a sideloaded APK's own check, handles it
   instead, per [DECISIONS.md](./DECISIONS.md) section 3).

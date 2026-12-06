@@ -31,6 +31,12 @@ user request, it is added to the section of its topic (and removed from the ques
 - **Toolchain and naming** (2026-12-05): Node 26 or later (raised from 24 on 2026-12-06) and Rust 1.100.1. The Rust library is
   named `app_lib`, and the window title is taken from `productName` at startup (`index.html`'s title
   from `app.identity.json` at build), so a rename needs no code change.
+- **Windows portable archive** (2026-12-06): `<product name>_<version>_x64-portable.zip`, made by
+  `gorfou/scripts/portable-archive.mjs` with its own zip writer (Node's zlib, no dependency, so its
+  tests run everywhere). It holds one folder with the executable, the license and a `.portable`
+  marker: the application is portable when that file is next to its executable (`is_portable`
+  command of the template's plugin), and an installer never writes it. Both forms share the data
+  folder, which the identifier names.
 - **Window emoji** (2026-12-05): `app.identity.json`'s optional `emoji` precedes the display name
   in the window title only. `build.rs` passes it to the Rust code rather than `sync-identity`
   writing a title into the Tauri files, whose window list an application replaces as a whole. The

@@ -4,6 +4,8 @@
 
 - [Home](./usage/features/home.md): the single screen of %APP_NAME%, where you get a greeting for the
   name you type.
+- [Windows portable version](./usage/installation.md#portable-version): a `.zip` to unpack and run,
+  with no installation, next to the Windows installers.
 
 ## Planned
 

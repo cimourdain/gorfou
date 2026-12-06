@@ -10,15 +10,16 @@ signing is set up for them, so Windows and macOS may warn you before the first s
 Tauri names the packages after the app's display name. In the patterns below, `<version>` stands
 for the release's version number:
 
-| System                          | File name                             |
-| ------------------------------- | ------------------------------------- |
-| Linux (AppImage)                | `%APP_NAME%_<version>_amd64.AppImage` |
-| Linux (Debian, Ubuntu)          | `%APP_NAME%_<version>_amd64.deb`      |
-| Linux (Fedora and kin)          | `%APP_NAME%-<version>-1.x86_64.rpm`   |
-| Windows (installer)             | `%APP_NAME%_<version>_x64-setup.exe`  |
-| Windows (MSI)                   | `%APP_NAME%_<version>_x64_en-US.msi`  |
-| macOS (Apple Silicon and Intel) | `%APP_NAME%_<version>_universal.dmg`  |
-| Android (APK, not built yet)    | `app-universal-release.apk`           |
+| System                          | File name                               |
+| ------------------------------- | --------------------------------------- |
+| Linux (AppImage)                | `%APP_NAME%_<version>_amd64.AppImage`   |
+| Linux (Debian, Ubuntu)          | `%APP_NAME%_<version>_amd64.deb`        |
+| Linux (Fedora and kin)          | `%APP_NAME%-<version>-1.x86_64.rpm`     |
+| Windows (installer)             | `%APP_NAME%_<version>_x64-setup.exe`    |
+| Windows (MSI)                   | `%APP_NAME%_<version>_x64_en-US.msi`    |
+| Windows (portable)              | `%APP_NAME%_<version>_x64-portable.zip` |
+| macOS (Apple Silicon and Intel) | `%APP_NAME%_<version>_universal.dmg`    |
+| Android (APK, not built yet)    | `app-universal-release.apk`             |
 
 - **Spaces in the name.** GitHub renames uploaded files that have special characters: a space in
   the app's name usually shows as a period in the downloaded file's name. The scripts only look at
@@ -149,6 +150,26 @@ temporary folder, runs it (follow its steps), then deletes it.
 Then start %APP_NAME% from the Start menu. If Windows SmartScreen warns about an unknown publisher,
 choose **More info**, then **Run anyway**.
 
+### Portable version
+
+Pick the portable version to run %APP_NAME% without installing it: from a folder you choose, a USB
+drive or a computer where you can't install software.
+
+1. Download the file ending in `_x64-portable.zip` from the
+   [latest release](https://github.com/%REPOSITORY%/releases/latest).
+2. Unpack it (right-click, **Extract All**) to a folder of your choice. The unpacked folder holds
+   the application, its license and a `.portable` file.
+3. Run the `.exe` of that folder.
+
+It needs the WebView2 runtime (see the prerequisites above) and, as the installer, is not code
+signed: SmartScreen may warn you the first time. It keeps its settings and data in the same place
+as the installed version, so both see the same data.
+
+It does not update itself: where the installed version offers to install an update, the portable one
+offers to see the release. To update it by hand, quit it, download the newer archive and unpack it
+over the folder, or in a new one. Delete the `.portable` file, and the application behaves as the
+installed version.
+
 ## macOS
 
 **Prerequisites:**
@@ -233,4 +254,5 @@ Once a release includes it:
 ## Updating
 
 %APP_NAME% does not update itself yet. To update, quit it, then run your system's script again (on
-Android, download and open the newer APK).
+Android, download and open the newer APK; the [portable version](#portable-version) of Windows is
+unpacked again).
