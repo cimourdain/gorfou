@@ -237,28 +237,12 @@ note in `template/UPGRADE_NOTES.md`.
 Repository: the application's changes to the pages stay in `app/frontend/src/`; Vue Router joins
 the root `package.json` (and the `peerDependencies` of `template/frontend/package.json`).
 
-##### NAV-01 - Action - Add the application's routes
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — routing setup, no page content yet.
-- **Pre-requisites:** none.
-- **Context:** the scaffolded app has no routing yet.
-- **Functional description:** the four top-level destinations exist as navigable, empty-content
-  routes: Home (`/`), List (`/list`), Settings (`/settings`, itself redirecting to its General
-  sub-page), About (`/about`).
-- **Functional requirements:**
-  - Vue Router is added with these routes; each renders a placeholder until its own Story fills
-    it in.
-  - The routes come from the template's page list: a repository adds, hides or replaces one without
-    editing `template/`. A hidden page has no route, and the application still opens on a page when
-    Home is hidden.
-
 ##### NAV-02 - Action - Build the sidebar
 
 - **Type:** Feature.
 - **Agent:** capable model / medium effort — a navigation component read by several later
   Stories (LPR, SPM).
-- **Pre-requisites:** NAV-01.
+- **Pre-requisites:** none (NAV-01 is done: `gorfou/frontend/src/router.ts`).
 - **Context:** there is no persistent navigation chrome yet.
 - **Functional description:** a sidebar, always visible, lists Home, List, Settings and About; a
   "Presets" group under List is reserved (empty for now; Story LPR/SPM populate it); the window's

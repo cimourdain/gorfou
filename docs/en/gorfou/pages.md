@@ -3,8 +3,9 @@
 The application is built from two lists, its **pages** and its **settings sections**. Each entry
 has a stable identifier (`id`: lowercase letters, digits and dashes, starting with a letter), a
 `title` and the `component` it shows. The template's lists are in
-`gorfou/frontend/src/templateEntries.ts`: today one page, `home`, which is empty, and no settings
-section yet.
+`gorfou/frontend/src/templateEntries.ts`: the pages `home`, `list`, `settings` and
+`about`, all empty until their own Story fills them in, and no settings section yet. Each page has a
+[route](#routes).
 
 `app/frontend/src/customization.ts` holds the application's changes to each list. Here it replaces
 the component of `home` with the starter screen; a customization can also add and hide entries, as
@@ -71,8 +72,8 @@ export const customization: AppCustomization = {
 
 ### Add a page and hide one
 
-An added page comes after the template's, in the order of `add`. Here `home` is hidden too, so the
-added page is the first one, which the window shows.
+An added page comes after the template's, in the order of `add`. Here the template's four pages are
+hidden, so the added page is the first one, which the window shows.
 
 ```vue
 <!-- app/frontend/src/pages/ReportsPage.vue -->
@@ -99,19 +100,30 @@ console.debug('[application] Showing the reports page')
 import type { AppCustomization } from '@template/frontend'
 import ReportsPage from './pages/ReportsPage.vue'
 
-/** Adds the reports page and hides the template's home page. */
+/** Adds the reports page and hides the template's four pages. */
 export const customization: AppCustomization = {
   pages: {
     add: [{ id: 'reports', title: 'Reports', component: ReportsPage }],
-    hide: ['home']
+    hide: ['home', 'list', 'settings', 'about']
   }
 }
 ```
 
 ![The window showing the "Reports" heading and three months with their number of notes](./images/customization-add-hide-page.png)
 
-With `add` alone, the list is `home` then `reports`, and the window still shows `home`, the
-template's empty page. With `hide` alone, no page is left and the window is empty.
+With `add` alone, the list is the template's pages then `reports`, and the window still opens on
+`home`, the template's empty page. With every page hidden and none added, the window is empty.
+
+## Routes
+
+Each page has one route, made from the resolved list: `home` is `/`, `settings` is
+`/settings/general` (`/settings` redirects to it) and any other page is `/<id>`, such as `/list`,
+`/about` or `/reports`. An addition, a replacement or a hidden page needs no other change: a hidden
+page has no route, and an unknown address leads to the first page left, so the application opens
+on a page even when `home` is hidden. The router keeps its addresses in the window's hash.
+`pagePath(id)` gives a page's address and `createAppRouter(pages)` builds the router, which
+`@template/frontend` exports; in a component, link to a page with
+`<RouterLink :to="pagePath('list')">`.
 
 ### Add a settings section
 

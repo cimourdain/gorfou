@@ -3,6 +3,8 @@
  * starts shows the starter screen as its home page. Exports nothing.
  */
 import { describe, it, expect } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
+import { createMemoryHistory } from 'vue-router'
 import { createTemplateApp } from '@template/frontend'
 import { customization } from './customization'
 import StarterPage from './pages/StarterPage.vue'
@@ -18,10 +20,12 @@ describe('customization', () => {
     expect(first?.component).toBe(StarterPage)
   })
 
-  it('is shown when the application is mounted', () => {
+  it('is shown when the application is mounted', async () => {
     const root = document.createElement('div')
-    const { app } = createTemplateApp(customization)
+    const { app, router } = createTemplateApp(customization, createMemoryHistory())
     app.mount(root)
+    await router.isReady()
+    await flushPromises()
     expect(root.querySelector('h1')?.textContent).toBe('Welcome to Tauri + Vue')
     app.unmount()
   })

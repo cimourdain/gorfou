@@ -5,7 +5,8 @@
  *
  * Exports `startApp`, `createTemplateApp` and `useAppEntries` (the application), the entry types,
  * `AppEntryError` and `resolveEntries` (the lists), `templatePages` and
- * `templateSettingsSections` (the template's lists) `isPortable` (a command) and `createLogger` (the logger). The build flavors are in the
+ * `templateSettingsSections` (the template's lists), `isPortable` (a command), `createLogger` (the logger), and
+ * `createAppRouter`, `pageRoutes` and `pagePath` (the routes). The build flavors are in the
  * `@template/frontend/appFlavor` entry, usable outside the browser.
  */
 export { createTemplateApp, startApp, type StartedApp } from './app'
@@ -21,4 +22,5 @@ export {
 } from './entries'
 export { isPortable } from './commands'
 export { createLogger, type Logger } from './logger'
+export { createAppRouter, pagePath, pageRoutes } from './router'
 export { templatePages, templateSettingsSections } from './templateEntries'

@@ -197,15 +197,16 @@ editing the other's files. Each side has one extension point, used by the applic
 `@application/frontend`. Their TypeScript sources are used as they are: Vite and Vitest compile
 them with the repository's.
 
-| Module                   | Holds                                                                                   |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| `src/entries.ts`         | The page and settings section types, the customization types and `resolveEntries`       |
-| `src/templateEntries.ts` | The template's own lists, `templatePages` and `templateSettingsSections`                |
-| `src/app.ts`             | `createTemplateApp` (creates the Vue application) and `startApp` (also mounts it)       |
-| `src/appEntries.ts`      | `useAppEntries()`, which gives a component the resolved lists                           |
-| `src/TemplateShell.vue`  | The root component: until the navigation exists (Story NAV), the first page of the list |
-| `src/pages/HomePage.vue` | The template's `home` page, empty: the application gives it its content                 |
-| `src/appFlavor.ts`       | The build flavors, its own entry (`@template/frontend/appFlavor`), free of the DOM      |
+| Module                   | Holds                                                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `src/entries.ts`         | The page and settings section types, the customization types and `resolveEntries`                             |
+| `src/templateEntries.ts` | The template's own lists, `templatePages` and `templateSettingsSections`                                      |
+| `src/app.ts`             | `createTemplateApp` (creates the Vue application and its router) and `startApp` (also mounts it)              |
+| `src/appEntries.ts`      | `useAppEntries()`, which gives a component the resolved lists                                                 |
+| `src/router.ts`          | The routes, one per page of the list (`pagePath`, `pageRoutes`, `createAppRouter`)                            |
+| `src/TemplateShell.vue`  | The root component: the page of the current route                                                             |
+| `src/pages/`             | The template's pages `home`, `list`, `settings` and `about`, empty: the application or their Story fills them |
+| `src/appFlavor.ts`       | The build flavors, its own entry (`@template/frontend/appFlavor`), free of the DOM                            |
 
 The application is built from two lists, its **pages** and its **settings sections**.
 `gorfou/frontend/src/main.ts` calls `startApp(customization)`, where

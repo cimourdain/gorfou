@@ -1,15 +1,17 @@
 /**
  * Starts the application: resolves its pages and settings sections from the template's and the
- * repository's customization, creates the Vue application with the template's shell, and gives
- * every component the resolved lists, which `useAppEntries` reads.
+ * repository's customization, creates the Vue application with the template's shell and the router
+ * of its pages, and gives every component the resolved lists, which `useAppEntries` reads.
  *
  * Part of the template's frontend package, which a template update replaces.
  *
  * Exports the `StartedApp` type, `createTemplateApp` and `startApp`.
  */
 import { createApp, type App } from 'vue'
+import type { Router, RouterHistory } from 'vue-router'
 import { APP_ENTRIES, type AppEntries } from './appEntries'
 import { resolveEntries, type AppCustomization } from './entries'
+import { createAppRouter } from './router'
 import { templatePages, templateSettingsSections } from './templateEntries'
 import TemplateShell from './TemplateShell.vue'
 
@@ -17,6 +19,8 @@ import TemplateShell from './TemplateShell.vue'
 export interface StartedApp extends AppEntries {
   /** The Vue application, not mounted. */
   app: App
+  /** Its router, installed on the application. */
+  router: Router
 }
 
 /**
@@ -24,13 +28,17 @@ export interface StartedApp extends AppEntries {
  * mounting it.
  *
  * @param customization - what the repository adds, hides or replaces.
- * @returns the Vue application and the lists it shows.
+ * @param history - how the router keeps addresses: the window's hash by default.
+ * @returns the Vue application, its router and the lists it shows.
  * @throws {AppEntryError} when the customization can't be applied, such as one naming an unknown
  * identifier.
  * @example
  * const { app, pages } = createTemplateApp({ pages: { hide: ['home'] } })
  */
-export function createTemplateApp(customization: AppCustomization = {}): StartedApp {
+export function createTemplateApp(
+  customization: AppCustomization = {},
+  history?: RouterHistory
+): StartedApp {
   console.debug('[template] Creating the application')
   const entries: AppEntries = Object.freeze({
     pages: Object.freeze(resolveEntries('page', templatePages, customization.pages)),
@@ -38,9 +46,11 @@ export function createTemplateApp(customization: AppCustomization = {}): Started
       resolveEntries('settings section', templateSettingsSections, customization.settingsSections)
     )
   })
+  const router = createAppRouter(entries.pages, history)
   const app = createApp(TemplateShell)
   app.provide(APP_ENTRIES, entries)
-  return { app, ...entries }
+  app.use(router)
+  return { app, router, ...entries }
 }
 
 /**

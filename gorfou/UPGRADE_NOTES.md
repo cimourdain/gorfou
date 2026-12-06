@@ -14,6 +14,13 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### The template has routes
+
+Add Vue Router to your root `package.json`, in `dependencies`: `"vue-router": "^4"`, then run
+`pnpm install`. The template now has the pages `home`, `list`, `settings` and `about`, each with a
+route: a customization that hides `home` to show an added page must hide the three others too, and
+a test that mounts the application waits for the router (`await router.isReady()`).
+
 ### The template has a logger
 
 Add the frontend side of the logger to your root `package.json`, in `dependencies`:
