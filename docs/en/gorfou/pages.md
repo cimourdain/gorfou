@@ -28,9 +28,8 @@ hidden or replaced entry needs no change to them.
 
 Each example below gives a whole `app/frontend/src/customization.ts` (`app` being the
 [application folder](../contributing/architecture.md#application-folder)) and the components it imports, to copy into your
-application folder; run `make run-dev` to see it. Until the navigation exists (Story NAV), the window
-shows only the **first** page of the list, so what a page example changes on screen depends on its
-place. The names and figures in the examples are made up.
+application folder; run `make run-dev` to see it. The window opens on the first page of the list, so what a page
+example changes on screen depends on its place, and the sidebar lists every page. The names and figures in the examples are made up.
 
 `app/frontend/src/customization.test.ts` expects the starter screen as the home page: once you
 replace or hide it, change those tests to expect your own pages.

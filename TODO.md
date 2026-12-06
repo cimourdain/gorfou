@@ -231,31 +231,6 @@ note in `template/UPGRADE_NOTES.md`.
 
 ### 2.2 - Priority 2 — Application shell
 
-#### Story NAV - Application Shell and Navigation
-
-**Code:** template: the routes, sidebar, layout and first tokens in `template/frontend/src/`.
-Repository: the application's changes to the pages stay in `app/frontend/src/`; Vue Router joins
-the root `package.json` (and the `peerDependencies` of `template/frontend/package.json`).
-
-##### NAV-03 - Action - Add the application layout and theming shell
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — the CSS variable scaffold every later page/theme
-  Story builds on.
-- **Pre-requisites:** none (NAV-02 is done: `AppSidebar.vue` and `TemplateShell.vue`).
-- **Context:** there is no shared layout (sidebar + page content) nor a place to plug theme
-  tokens into yet.
-- **Functional description:** every page renders inside the same shell (sidebar + content area),
-  and every color used anywhere reads from a CSS custom property, not a literal value, so Story
-  THM can retheme the whole app by swapping one set of variables.
-- **Functional requirements:**
-  - A root layout component wraps the router view with the sidebar.
-  - A first, minimal token set (background, text, accent, border colors) is defined once (e.g. a
-    `:root` block) and used by the shell/sidebar; Story THM extends it, never replaces the
-    mechanism.
-  - The token values are those of the default theme, Catppuccin Frappé (see
-    [DECISIONS.md](./DECISIONS.md) section 5).
-
 #### Story AC - Application Content
 
 What this application adds to the template, all in the application folder (`app/` here):
@@ -272,7 +247,7 @@ Rust code); their types and what reads them are the template's, in `template/fro
 
 - **Type:** Feature.
 - **Agent:** capable model / medium effort — a typed declaration read by the sidebar.
-- **Pre-requisites:** NAV-03.
+- **Pre-requisites:** none (NAV-03 is done: the shell and the theme tokens).
 - **Context:** the sidebar's entries come from the template's page list.
 - **Functional description:** the application decides which entries its menu has, in which order
   and grouping.
@@ -286,7 +261,7 @@ Rust code); their types and what reads them are the template's, in `template/fro
 
 - **Type:** Feature.
 - **Agent:** capable model / medium effort — moves the starter screen into the shell.
-- **Pre-requisites:** NAV-03.
+- **Pre-requisites:** none (NAV-03 is done: the shell and the theme tokens).
 - **Context:** the starter screen stands alone, outside the application's shell.
 - **Functional description:** the Home page shows, inside the shell, the application's content: here
   the Vite, Vue and Tauri logos and the greeting form.
@@ -315,7 +290,7 @@ Rust code); their types and what reads them are the template's, in `template/fro
 
 - **Type:** Feature.
 - **Agent:** capable model / medium effort — one palette over NAV-03's tokens.
-- **Pre-requisites:** NAV-03.
+- **Pre-requisites:** none (NAV-03 is done: the shell and the theme tokens).
 - **Context:** only the template's default colors exist.
 - **Functional description:** the application brings one theme of its own, "Gruvbox Light".
 - **Functional requirements:**
@@ -346,7 +321,7 @@ the structure, mock data, choice of database and list definition in `app/`; the 
 
 - **Type:** Feature.
 - **Agent:** most-capable model / medium effort — the boundary every later List Story builds on.
-- **Pre-requisites:** NAV-03.
+- **Pre-requisites:** none (NAV-03 is done: the shell and the theme tokens).
 - **Context:** nothing says what an application must provide to get a List page.
 - **Functional description/requirements this Refinement settles, building LST-01..04:**
   - A typed list definition the application provides: the data structure (each attribute's key,
@@ -747,7 +722,7 @@ application's changes to the sections in `app/frontend/src/`; `docs/en/guide/`.
 
 - **Type:** Feature.
 - **Agent:** capable model / medium effort — nested routing, no page content beyond stubs.
-- **Pre-requisites:** NAV-03.
+- **Pre-requisites:** none (NAV-03 is done: the shell and the theme tokens).
 - **Context:** `/settings` is a single empty placeholder route so far (Story NAV).
 - **Functional description:** opening Settings shows its own sub-navigation (General, Presets,
   Themes, Import/Export, Sync, Notifications, Background Tasks, Logs), defaulting to General.
@@ -1599,7 +1574,7 @@ page in `app/frontend/src/`, replacing the template's `about`;
 
 - **Type:** Feature.
 - **Agent:** capable model / medium effort — a page with a typed contract and its first user.
-- **Pre-requisites:** NAV-03.
+- **Pre-requisites:** none (NAV-03 is done: the shell and the theme tokens).
 - **Context:** `/about` is still an empty placeholder (Story NAV).
 - **Functional description:** the About page shows the application's icon, name, description and
   version, with links to its repository, its releases and its documentation.

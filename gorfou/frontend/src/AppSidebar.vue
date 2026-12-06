@@ -62,6 +62,7 @@ console.debug(`[template] Showing the sidebar with ${pages.length} page(s)`)
   width: 12rem;
   padding: 1rem;
   box-sizing: border-box;
+  border-right: 1px solid var(--color-border);
 }
 .sidebar ul {
   margin: 0;
@@ -73,6 +74,10 @@ console.debug(`[template] Showing the sidebar with ${pages.length} page(s)`)
   padding: 0.4rem 0.6rem;
   text-decoration: none;
   color: inherit;
+}
+.sidebar a:hover,
+.sidebar a.sidebar-active {
+  color: var(--color-accent);
 }
 .sidebar a.sidebar-active {
   font-weight: 700;

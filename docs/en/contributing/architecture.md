@@ -459,7 +459,18 @@ coding agents alike. Parts of the initial scaffold don't meet them yet.
 
 ## Theme tokens
 
-**Planned, not yet available.** There are no theme variables today: the starter screen writes its
-colors directly in `app/frontend/src/pages/StarterPage.vue`. A first set of CSS custom properties
-comes with the application layout (Story NAV), and Story THM completes it and lists every token here. The default theme will be
-Catppuccin Frappé.
+Components read every color from a CSS custom property, never a literal value: Story THM swaps
+the values to retheme the application, and extends this set. The properties are defined once, in
+`gorfou/frontend/src/theme.css`, which the application's shell imports, with the values of the
+default theme, Catppuccin Frappé:
+
+| Token                | Used for                                         | Default   |
+| -------------------- | ------------------------------------------------ | --------- |
+| `--color-background` | The window's and the pages' background           | `#303446` |
+| `--color-text`       | The text                                         | `#c6d0f5` |
+| `--color-accent`     | Links, the current page and what can be acted on | `#8caaee` |
+| `--color-border`     | The lines between areas and around controls      | `#51576d` |
+
+A test (`gorfou/frontend/src/theme.test.ts`) checks the values, that every variable a component
+reads is defined and every one defined is read, and that no component writes a color. The theme
+previews of Story THM are not built yet: they will show each page with these tokens.
