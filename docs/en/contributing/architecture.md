@@ -204,7 +204,8 @@ them with the repository's.
 | `src/app.ts`             | `createTemplateApp` (creates the Vue application and its router) and `startApp` (also mounts it)              |
 | `src/appEntries.ts`      | `useAppEntries()`, which gives a component the resolved lists                                                 |
 | `src/router.ts`          | The routes, one per page of the list (`pagePath`, `pageRoutes`, `createAppRouter`)                            |
-| `src/AppSidebar.vue`     | The sidebar: a link to each page, the current one marked, and the groups under a page                         |
+| `src/AppSidebar.vue`     | The sidebar, collapsible: an icon and a link to each page, Settings and About at the bottom                   |
+| `src/icons.ts`           | The sidebar's icons (`svgIcon` and the template's)                                                            |
 | `src/sidebar.ts`         | The sidebar's groups and their items (`createSidebar`, `useSidebar`)                                          |
 | `src/TemplateShell.vue`  | The root component: the sidebar beside the page of the current route                                          |
 | `src/pages/`             | The template's pages `home`, `list`, `settings` and `about`, empty: the application or their Story fills them |

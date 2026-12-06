@@ -96,13 +96,16 @@ console.debug('[application] Showing the reports page')
 ```ts
 // app/frontend/src/customization.ts
 /** The application's changes to the template's lists. Exports `customization`. */
-import type { AppCustomization } from '@template/frontend'
+import { svgIcon, type AppCustomization } from '@template/frontend'
 import ReportsPage from './pages/ReportsPage.vue'
+
+/** A bar chart, drawn in a 24 by 24 square. */
+const ReportsIcon = svgIcon('reports', ['M4 19V5', 'M4 19h16', 'M8 15v-4', 'M12 15V8', 'M16 15v-6'])
 
 /** Adds the reports page and hides the template's four pages. */
 export const customization: AppCustomization = {
   pages: {
-    add: [{ id: 'reports', title: 'Reports', component: ReportsPage }],
+    add: [{ id: 'reports', title: 'Reports', component: ReportsPage, icon: ReportsIcon }],
     hide: ['home', 'list', 'settings', 'about']
   }
 }
@@ -126,11 +129,21 @@ on a page even when `home` is hidden. The router keeps its addresses in the wind
 
 ## The sidebar
 
-The sidebar is always visible, beside the page. It links to every page of the resolved list, in
-order, and marks the current one: it follows `add`, `hide` and `replace` (a replaced `title` is the
-link's text) with no change. The template reserves a **Presets** group under List, where the List's
-presets (Story LPR) will appear; it shows nothing while it has no item, and is hidden with its page.
-A component gives a group its items with `useSidebar()`:
+The sidebar is always visible, beside the page. It is **collapsed by default**: only the icon of
+each page shows. Its first item, the menu button (three bars), expands it to show the titles, and
+collapses it again; choosing a page doesn't change it. Each page has an `icon`, a component drawing
+an SVG in the text's color: `svgIcon(name, paths)` makes one from the paths of a 24 by 24 drawing,
+as the reports example above does. A page without an `icon` gets a circle. The title stays the
+link's tooltip and its name for screen readers when collapsed.
+
+![The window with the expanded sidebar: the menu button, Home, List, then Settings and About at the bottom, each with its icon](./images/sidebar-expanded.png)
+
+The sidebar links to every page of the resolved list, in order, and marks the current one: it
+follows `add`, `hide` and `replace` (a replaced `title` is the link's text) with no change.
+**Settings and About are fixed at the bottom**, below the other pages, whatever the order. The
+template reserves a **Presets** group under List, where the List's presets (Story LPR) will appear;
+it shows nothing while it has no item, only when the sidebar is expanded, and is hidden with its
+page. A component gives a group its items with `useSidebar()`:
 
 ```ts
 import { useSidebar } from '@template/frontend'

@@ -22,6 +22,11 @@ export interface AppEntry {
   title: string
   /** The component it displays. */
   component: Component
+  /**
+   * Its icon in the sidebar: a component drawing an SVG in the text's color (see `svgIcon` of
+   * `icons.ts`). A page without one gets a circle.
+   */
+  icon?: Component
 }
 
 /** A page of the application. */

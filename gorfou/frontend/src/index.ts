@@ -31,5 +31,6 @@ export {
   type SidebarGroup,
   type SidebarItem
 } from './sidebar'
+export { svgIcon } from './icons'
 export { createAppRouter, pagePath, pageRoutes } from './router'
 export { templatePages, templateSettingsSections } from './templateEntries'

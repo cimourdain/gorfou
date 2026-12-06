@@ -3,7 +3,7 @@
  * to a hidden page, the presets group reserved under List and shown once it has items, and the
  * sidebar beside the page in the application's shell. Exports nothing.
  */
- 
+/* eslint-disable vue/one-component-per-file -- the tests define stand-in pages and icons. */
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { flushPromises } from '@vue/test-utils'
@@ -75,13 +75,78 @@ describe('the sidebar', () => {
         add: [{ id: 'reports', title: 'Reports', component: Reports }]
       }
     })
-    expect(links(root)).toEqual(['Home', 'Settings', 'About us', 'Reports'])
+    expect(links(root)).toEqual(['Home', 'Reports', 'Settings', 'About us'])
   })
 
   it('is still shown, with no link, when every page is hidden', async () => {
     const { root } = await mountAt({ pages: { hide: ['home', 'list', 'settings', 'about'] } })
     expect(root.querySelector('nav')).not.toBeNull()
     expect(links(root)).toEqual([])
+  })
+})
+
+describe('the collapsible sidebar', () => {
+  it('is collapsed by default, with an icon on each entry and the labels kept for readers', async () => {
+    const { root } = await mountAt()
+    const nav = root.querySelector('nav')
+    expect(nav?.classList.contains('collapsed')).toBe(true)
+    expect(root.querySelector('.sidebar-toggle')?.getAttribute('aria-expanded')).toBe('false')
+    const entries = [...root.querySelectorAll('nav a[data-page]')]
+    expect(entries).toHaveLength(4)
+    for (const entry of entries) {
+      expect(entry.querySelector('svg.icon'), entry.getAttribute('data-page') ?? '').not.toBeNull()
+      expect(entry.getAttribute('title')).toBe(entry.textContent?.trim())
+    }
+  })
+
+  it('expands and collapses on a click of its menu item, whatever the page', async () => {
+    const { root } = await mountAt({}, '/about')
+    const toggle = root.querySelector<HTMLButtonElement>('.sidebar-toggle')
+    toggle?.click()
+    await flushPromises()
+    expect(root.querySelector('nav')?.classList.contains('collapsed')).toBe(false)
+    expect(toggle?.getAttribute('aria-expanded')).toBe('true')
+    toggle?.click()
+    await flushPromises()
+    expect(root.querySelector('nav')?.classList.contains('collapsed')).toBe(true)
+  })
+
+  it('does not toggle when a page is chosen', async () => {
+    const { root, router } = await mountAt()
+    root.querySelector<HTMLAnchorElement>('a[data-page="list"]')?.click()
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('list')
+    expect(root.querySelector('nav')?.classList.contains('collapsed')).toBe(true)
+  })
+
+  it('fixes Settings and About at the bottom, after the other pages', async () => {
+    const Reports = defineComponent({ name: 'ReportsPage', render: () => h('p', 'Reports') })
+    const { root } = await mountAt({
+      pages: { add: [{ id: 'reports', title: 'Reports', component: Reports }] }
+    })
+    const lists = [...root.querySelectorAll('nav > ul')]
+    const ids = (list: Element) =>
+      [...list.querySelectorAll('a[data-page]')].map((a) => a.getAttribute('data-page'))
+    expect(lists.map(ids)).toEqual([
+      ['home', 'list', 'reports'],
+      ['settings', 'about']
+    ])
+    expect(lists[1]?.classList.contains('sidebar-bottom')).toBe(true)
+  })
+
+  it('gives an entry its own icon, and a circle to one without', async () => {
+    const Own = defineComponent({ name: 'OwnIcon', render: () => h('svg', { class: 'own' }) })
+    const Page = defineComponent({ name: 'AnyPage', render: () => h('p') })
+    const { root } = await mountAt({
+      pages: {
+        add: [
+          { id: 'a', title: 'A', component: Page, icon: Own },
+          { id: 'b', title: 'B', component: Page }
+        ]
+      }
+    })
+    expect(root.querySelector('a[data-page="a"] svg.own')).not.toBeNull()
+    expect(root.querySelector('a[data-page="b"] svg.icon')).not.toBeNull()
   })
 })
 
@@ -102,6 +167,8 @@ describe('the presets group', () => {
   it('shows the items a later Story plugs in, under List', async () => {
     const { root, sidebar } = await withPresets()
     sidebar.setItems('presets', [{ id: 'recent', label: 'Recent', to: '/list' }])
+    await flushPromises()
+    root.querySelector<HTMLButtonElement>('.sidebar-toggle')?.click()
     await flushPromises()
     const group = root.querySelector('[data-group="presets"]')
     expect(group?.querySelector('h2')?.textContent).toBe('Presets')
