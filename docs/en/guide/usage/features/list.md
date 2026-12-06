@@ -3,7 +3,7 @@
 The List screen shows your elements, one row each, with their attributes. This page grows as the
 screen does; for now it covers searching.
 
-Will cover next: multi-selecting list elements.
+Will cover next: presets.
 
 ## Search
 
@@ -52,3 +52,19 @@ highlighted while any filter is set, and **Clear filters** removes them all.
 ![The Filter popover: Ada Example and Grace Sample included, and a minimum size of 2](../../images/list-filter.png)
 
 The filters apply after the search and before the sort, and are part of the screen's address.
+
+## Multi-selection and actions
+
+When the application offers actions on elements, each card and each table row has a checkbox.
+**Select all** selects every element currently shown and becomes **Unselect all** as soon as one is
+selected; in the table, the checkbox of the header does the same and shows a dash while only some
+rows are selected. An element that a search or a filter hides is no longer selected, and switching
+between Grid and List clears the selection.
+
+With a selection, the toolbar shows how many elements are selected, a menu of actions and a **Run**
+button. After a run, a note under the toolbar says it is done, or which elements the action skipped
+or failed on, and why.
+
+![Two elements selected in the table, and the note after running the placeholder action](../../images/list-actions.png)
+
+The example action only logs how many elements are selected: it changes nothing.

@@ -157,6 +157,29 @@ export const list: ListDefinition = {
 
 ![The Filter popover with two owners included and a minimum size](./images/list-filter.png)
 
+## Selection and actions
+
+The definition's `actions` are `ElementAction`s: `{ key, label, run(elements) }`, where `run`
+resolves to an `ActionResult` (`skipped` and `failed`, each a list of `{ id, reason }`; a rejection
+fails the whole run). The template ships none; without any, the page offers no selection. With
+some, each card and row has a checkbox, there is a Select all / Unselect all button, and, while
+elements are selected, the count, a menu of actions and a Run button. The report of the last run
+shows under the toolbar. The selection is not part of the address: an element a search or a filter
+hides leaves it, and changing the layout or leaving the page clears it.
+
+```ts
+const tagAll: ElementAction = {
+  key: 'tag',
+  label: 'Tag the selection',
+  run: async (elements) => ({
+    skipped: elements.filter((e) => e.values.archived === true).map((e) => ({ id: e.id, reason: 'archived' }))
+  })
+}
+export const list: ListDefinition = { structure, searchedFields: ['title'], actions: [tagAll] }
+```
+
+![Two elements selected, with the report of the placeholder action](./images/list-actions.png)
+
 ## Sort
 
 The Sort menu offers the definition's `sortCriteria` (`title` and/or attribute keys; all of them

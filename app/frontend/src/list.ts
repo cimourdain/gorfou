@@ -4,12 +4,26 @@
  *
  * Exports `list`.
  */
-import type { ListDefinition, ListStructure } from '@template/frontend'
+import type { ElementAction, ListDefinition, ListStructure } from '@template/frontend'
 import structure from '../../data/structure.json'
 
-/** The List page's definition: search in the name and the owner, filter by owner, size, archived and creation date. */
+/** A placeholder action: logs how many elements are selected and changes nothing. */
+const logSelection: ElementAction = {
+  key: 'log-selection',
+  label: 'Log the selection',
+  run: async (elements) => {
+    console.info(`[application] ${elements.length} element(s) selected`)
+    return {}
+  }
+}
+
+/**
+ * The List page's definition: search in the name and the owner, filter by owner, size, archived
+ * and creation date, and one placeholder action.
+ */
 export const list: ListDefinition = {
   structure: structure as ListStructure,
   searchedFields: ['title', 'owner'],
-  filters: ['owner', 'size', 'archived', 'created']
+  filters: ['owner', 'size', 'archived', 'created'],
+  actions: [logSelection]
 }

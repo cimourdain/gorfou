@@ -5,7 +5,7 @@
 - [Home](./usage/features/home.md): the single screen of %APP_NAME%, where you get a greeting for the
   name you type.
 - [List](./usage/features/list.md): your elements as rows, narrowed by a search typed as a regular
-  expression, as a grid or a table with the attributes you choose, in the order you choose, narrowed by filters.
+  expression, as a grid or a table with the attributes you choose, in the order you choose, narrowed by filters, with a selection to run actions on.
 - [Windows portable version](./usage/installation.md#portable-version): a `.zip` to unpack and run,
   with no installation, next to the Windows installers.
 

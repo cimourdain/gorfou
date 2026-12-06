@@ -2,14 +2,15 @@
 /**
  * The template's `list` page: the application's elements as simple rows, labelled from its list
  * definition, narrowed by a regular-expression search (its text is in the address, see
- * `useListState`), in a grid of cards or a table, with a View menu choosing the shown attributes a Sort menu choosing the order and a Filter popover narrowing the elements.
+ * `useListState`), in a grid of cards or a table, with a View menu choosing the shown attributes a Sort menu choosing the order, a Filter popover narrowing the elements and, when the application
+ * declares actions, a selection to run them on.
  * Shows a loading state, an empty state and a message when the elements can't be
  * read. An application without a definition gets an empty page.
  *
  * Part of the template's frontend package, which a template update replaces. Exports the
  * component as the default.
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { listElements } from '../commands'
 import {
   labelOf,
@@ -17,6 +18,7 @@ import {
   sortSettings,
   viewSettings,
   type ListAttribute,
+  type ActionProblem,
   type FilterValue,
   type ListElement
 } from '../list/definition'
@@ -74,6 +76,91 @@ const shown = computed(() =>
       )
     : []
 )
+
+const actions = definition?.actions ?? []
+const selected = ref<Set<string>>(new Set())
+const chosenAction = ref(actions[0]?.key ?? '')
+const running = ref(false)
+const report = ref<{
+  label: string
+  skipped: readonly ActionProblem[]
+  failed: readonly ActionProblem[]
+  error: string
+} | null>(null)
+
+const selectedElements = computed(() => shown.value.filter((e) => selected.value.has(e.id)))
+const allSelected = computed(
+  () => shown.value.length > 0 && selectedElements.value.length === shown.value.length
+)
+const someSelected = computed(() => selectedElements.value.length > 0 && !allSelected.value)
+
+// An element that leaves the view leaves the selection, and a new layout starts from none.
+watch(shown, (now) => {
+  const visible = new Set(now.map((e) => e.id))
+  const kept = [...selected.value].filter((id) => visible.has(id))
+  if (kept.length !== selected.value.size) selected.value = new Set(kept)
+})
+watch(
+  () => state.view,
+  () => {
+    selected.value = new Set()
+  }
+)
+
+/**
+ * Selects or unselects one element.
+ *
+ * @param id - the element's identifier.
+ * @example
+ * toggleSelected('element-01')
+ */
+function toggleSelected(id: string): void {
+  const next = new Set(selected.value)
+  if (!next.delete(id)) next.add(id)
+  selected.value = next
+}
+
+/**
+ * Selects every shown element, or unselects all when any is selected.
+ *
+ * @example
+ * toggleAll()
+ */
+function toggleAll(): void {
+  console.info('[template] The user changed the selection')
+  selected.value =
+    selectedElements.value.length > 0 ? new Set() : new Set(shown.value.map((e) => e.id))
+}
+
+/**
+ * Runs the chosen action on the selected elements and keeps what it reports.
+ *
+ * @returns a promise settled when the action is done.
+ * @example
+ * await runAction()
+ */
+async function runAction(): Promise<void> {
+  const action = actions.find((a) => a.key === chosenAction.value)
+  if (!action || running.value || selectedElements.value.length === 0) return
+  console.info(
+    `[template] Running the action "${action.key}" on ${selectedElements.value.length} element(s)`
+  )
+  running.value = true
+  try {
+    const result = await action.run(selectedElements.value)
+    report.value = {
+      label: action.label,
+      skipped: result.skipped ?? [],
+      failed: result.failed ?? [],
+      error: ''
+    }
+  } catch (error) {
+    console.error(`[template] The action "${action.key}" failed:`, error)
+    report.value = { label: action.label, skipped: [], failed: [], error: String(error) }
+  } finally {
+    running.value = false
+  }
+}
 
 /** The filter groups the definition declares, with the values the elements have. */
 const filterGroups = computed(() =>
@@ -360,6 +447,36 @@ onMounted(async () => {
         </label>
       </details>
     </div>
+    <div v-if="actions.length > 0" class="list-actions">
+      <button type="button" class="list-select-all" @click="toggleAll">
+        {{ selectedElements.length > 0 ? 'Unselect all' : 'Select all' }}
+      </button>
+      <template v-if="selectedElements.length > 0">
+        <span class="list-selected-count">{{ selectedElements.length }} selected</span>
+        <select v-model="chosenAction" aria-label="Action">
+          <option v-for="action in actions" :key="action.key" :value="action.key">
+            {{ action.label }}
+          </option>
+        </select>
+        <button type="button" class="list-run" :disabled="running" @click="runAction">Run</button>
+      </template>
+    </div>
+    <div v-if="report" class="list-report" role="status">
+      <p v-if="report.error">{{ report.label }} failed: {{ report.error }}</p>
+      <p v-else-if="report.skipped.length + report.failed.length === 0">
+        {{ report.label }}: done.
+      </p>
+      <template v-else>
+        <p v-if="report.skipped.length">
+          {{ report.label }} skipped {{ report.skipped.length }}:
+          {{ report.skipped.map((p) => `${p.id} (${p.reason})`).join(', ') }}
+        </p>
+        <p v-if="report.failed.length">
+          {{ report.label }} failed on {{ report.failed.length }}:
+          {{ report.failed.map((p) => `${p.id} (${p.reason})`).join(', ') }}
+        </p>
+      </template>
+    </div>
     <label class="list-search">
       Search
       <input v-model="state.search" type="search" placeholder="Regular expression" />
@@ -375,6 +492,13 @@ onMounted(async () => {
     <p v-else-if="search.valid && shown.length === 0" class="list-status">No match.</p>
     <ul v-else-if="state.view === 'grid'" class="list-grid" aria-label="Elements">
       <li v-for="element in shown" :key="element.id" class="list-card">
+        <input
+          v-if="actions.length > 0"
+          type="checkbox"
+          :aria-label="`Select ${element.title}`"
+          :checked="selected.has(element.id)"
+          @change="toggleSelected(element.id)"
+        />
         <strong>{{ element.title }}</strong>
         <span v-for="attribute in shownAttributes" :key="attribute.key">
           {{ attribute.label }}: {{ labelOf(element.values[attribute.key]) }}
@@ -384,12 +508,29 @@ onMounted(async () => {
     <table v-else class="list-table" aria-label="Elements">
       <thead>
         <tr>
+          <th v-if="actions.length > 0">
+            <input
+              type="checkbox"
+              aria-label="Select all"
+              :checked="allSelected"
+              :indeterminate="someSelected"
+              @change="toggleAll"
+            />
+          </th>
           <th>{{ definition.structure.titleLabel }}</th>
           <th v-for="attribute in shownAttributes" :key="attribute.key">{{ attribute.label }}</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="element in shown" :key="element.id" class="list-row">
+          <td v-if="actions.length > 0">
+            <input
+              type="checkbox"
+              :aria-label="`Select ${element.title}`"
+              :checked="selected.has(element.id)"
+              @change="toggleSelected(element.id)"
+            />
+          </td>
           <td>{{ element.title }}</td>
           <td v-for="attribute in shownAttributes" :key="attribute.key">
             {{ labelOf(element.values[attribute.key]) }}
@@ -425,6 +566,17 @@ onMounted(async () => {
 .list-toolbar button[aria-pressed='true'] {
   border-color: var(--color-accent);
   color: var(--color-accent);
+}
+.list-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.list-report {
+  margin-bottom: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  border-left: 3px solid var(--color-accent);
 }
 .list-filter-active {
   color: var(--color-accent);

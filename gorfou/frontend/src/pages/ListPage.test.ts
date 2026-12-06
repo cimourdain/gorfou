@@ -5,7 +5,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { listElements } from '../commands'
-import { LIST_DEFINITION, type ListDefinition, type ListElement } from '../list/definition'
+import {
+  LIST_DEFINITION,
+  type ElementAction,
+  type ListDefinition,
+  type ListElement
+} from '../list/definition'
 import ListPage from './ListPage.vue'
 
 vi.mock('../commands', () => ({ listElements: vi.fn() }))
@@ -228,5 +233,88 @@ describe('ListPage', () => {
     const wrapper = await mountPage(books)
     await flushPromises()
     expect(wrapper.find('.list-filter-menu').exists()).toBe(false)
+  })
+
+  describe('selection and actions', () => {
+    const rows = [
+      element('1', 'Dune', { author: 'Herbert' }),
+      element('2', 'Emma', { author: 'Austen' }),
+      element('3', 'Ulysses', { author: 'Joyce' })
+    ]
+    const withActions = (run: ElementAction['run']): ListDefinition => ({
+      ...books,
+      filters: ['author'],
+      actions: [{ key: 'tag', label: 'Tag them', run }]
+    })
+
+    it('offers no selection without actions', async () => {
+      vi.mocked(listElements).mockResolvedValue(rows)
+      const wrapper = await mountPage(books)
+      await flushPromises()
+      expect(wrapper.find('.list-actions').exists()).toBe(false)
+      expect(wrapper.find('.list-card input[type="checkbox"]').exists()).toBe(false)
+    })
+
+    it('selects, counts, unselects all, and shows a mixed header in the table', async () => {
+      vi.mocked(listElements).mockResolvedValue(rows)
+      const wrapper = await mountPage(
+        withActions(async () => ({})),
+        '?view=list'
+      )
+      await flushPromises()
+      expect(wrapper.find('.list-run').exists()).toBe(false)
+      const boxes = () => wrapper.findAll('tbody input[type="checkbox"]')
+      await boxes()[0].trigger('change')
+      expect(wrapper.text()).toContain('1 selected')
+      const header = wrapper.find('thead input').element as HTMLInputElement
+      expect(header.indeterminate).toBe(true)
+      expect(wrapper.find('.list-select-all').text()).toBe('Unselect all')
+      await wrapper.find('.list-select-all').trigger('click')
+      expect(wrapper.find('.list-selected-count').exists()).toBe(false)
+      await wrapper.find('thead input').trigger('change')
+      expect(wrapper.text()).toContain('3 selected')
+      expect((wrapper.find('thead input').element as HTMLInputElement).checked).toBe(true)
+    })
+
+    it('drops an element a filter hides, and clears the selection when the layout changes', async () => {
+      vi.mocked(listElements).mockResolvedValue(rows)
+      const wrapper = await mountPage(withActions(async () => ({})))
+      await flushPromises()
+      await wrapper.find('.list-select-all').trigger('click')
+      expect(wrapper.text()).toContain('3 selected')
+      await wrapper.find('input[type="search"]').setValue('^d')
+      expect(wrapper.text()).toContain('1 selected')
+      await wrapper.find('input[type="search"]').setValue('')
+      expect(wrapper.text()).toContain('1 selected')
+      await wrapper.findAll('[aria-label="Layout"] button')[1].trigger('click')
+      expect(wrapper.find('.list-selected-count').exists()).toBe(false)
+    })
+
+    it('runs the action on the selection and reports what it skipped or failed on', async () => {
+      vi.mocked(listElements).mockResolvedValue(rows)
+      const run = vi
+        .fn<ElementAction['run']>()
+        .mockResolvedValueOnce({})
+        .mockResolvedValueOnce({
+          skipped: [{ id: '1', reason: 'already tagged' }],
+          failed: [{ id: '2', reason: 'locked' }]
+        })
+        .mockRejectedValueOnce('the service is down')
+      const wrapper = await mountPage(withActions(run))
+      await flushPromises()
+      await wrapper.findAll('.list-card input[type="checkbox"]')[0].trigger('change')
+      await wrapper.findAll('.list-card input[type="checkbox"]')[1].trigger('change')
+      await wrapper.find('.list-run').trigger('click')
+      await flushPromises()
+      expect(run.mock.calls[0][0].map((x) => x.id)).toEqual(['1', '2'])
+      expect(wrapper.find('.list-report').text()).toContain('Tag them: done.')
+      await wrapper.find('.list-run').trigger('click')
+      await flushPromises()
+      expect(wrapper.find('.list-report').text()).toContain('skipped 1: 1 (already tagged)')
+      expect(wrapper.find('.list-report').text()).toContain('failed on 1: 2 (locked)')
+      await wrapper.find('.list-run').trigger('click')
+      await flushPromises()
+      expect(wrapper.find('.list-report').text()).toContain('failed: the service is down')
+    })
   })
 })

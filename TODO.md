@@ -233,45 +233,6 @@ note in `template/UPGRADE_NOTES.md`.
 
 ### 2.3 - Priority 3 — The List page
 
-#### Story LMA - List Multi-Selection and Actions
-
-**Code:** template: selection, the action menu and the action's type in `template/frontend/src/`.
-Repository: the actions, the placeholder included, in `app/frontend/src/` (and `app/backend/` for
-Rust code they call); `docs/en/guide/usage/features/list.md`.
-
-##### LMA-01 - Action - Add selection (checkboxes, Select all)
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — selection state shared across Grid/List.
-- **Pre-requisites:** none.
-- **Context:** elements can't be selected yet; actions need a selection to act on.
-- **Functional description:** each element (card or row) has a checkbox; a "Select all" link
-  selects every currently shown (filtered) element and reads "Unselect all" once any is selected; a
-  List-view header checkbox mirrors it, showing a mixed state when only some are selected.
-- **Functional requirements:**
-  - Selection is kept only while the page's filters/sort/view don't change its underlying set in a
-    way that drops an element from view (an element that becomes hidden by a filter leaves the
-    selection, as in the inspiration projects); switching view mode or leaving the List page
-    clears the selection.
-
-##### LMA-02 - Action - Add the action menu and Run button
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — a registry pattern plus one placeholder action.
-- **Pre-requisites:** LMA-01.
-- **Context:** a selection exists (LMA-01) but nothing can be done with it yet.
-- **Functional description:** while at least one element is selected, the toolbar shows the
-  selected count, an action menu and a **Run** button; running an action reports, under the
-  toolbar, which elements it skipped or failed on (if any), mirroring the inspiration projects'
-  per-element skip/failure report.
-- **Functional requirements:**
-  - The actions are the definition's `ElementAction`s (`{ key, label, run(elements):
-    Promise<ActionResult> }`). The template ships none; this application declares one placeholder
-    (logging the number of selected elements) so the flow is demonstrable and testable.
-  - Without any declared action, the page offers no selection.
-- **Technical details:** close out `list.md`'s "Multi-selection and actions" section with its
-  screenshot.
-
 #### Story LPR - List Presets
 
 **Code:** template: presets, their pages and sidebar entries in `template/frontend/src/`, and Rust

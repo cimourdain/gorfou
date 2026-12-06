@@ -7,7 +7,7 @@
  * Part of the template's frontend package, which a template update replaces.
  *
  * Exports the `AttributeType`, `ListAttribute`, `ListStructure`, `ListElement` and
- * `ListDefinition`, `FilterState`, `FilterValue`, `SortEntry`, `SortDirection` and `ViewMode` types, `sortSettings`, `VIEW_MODES`, `viewSettings`, `LIST_DEFINITION`, `useListDefinition`,
+ * `ListDefinition`, `ElementAction`, `ActionResult`, `ActionProblem`, `FilterState`, `FilterValue`, `SortEntry`, `SortDirection` and `ViewMode` types, `sortSettings`, `VIEW_MODES`, `viewSettings`, `LIST_DEFINITION`, `useListDefinition`,
  * `TITLE_FIELD` and `labelOf`.
  */
 import { inject, type InjectionKey } from 'vue'
@@ -72,6 +72,37 @@ export type FilterValue = { include: string[]; exclude: string[] } | { min: stri
 /** The filters set, by attribute key; an attribute without an entry has nothing set. */
 export type FilterState = Record<string, FilterValue>
 
+/** What an action reports about one element it did not handle. */
+export interface ActionProblem {
+  /** The element's identifier. */
+  id: string
+  /** Why, for the user. */
+  reason: string
+}
+
+/** What running an action reports: the elements it skipped and those it failed on. */
+export interface ActionResult {
+  /** Elements the action had nothing to do with. */
+  skipped?: readonly ActionProblem[]
+  /** Elements the action failed on. */
+  failed?: readonly ActionProblem[]
+}
+
+/** An action on the selected elements, which the application declares. */
+export interface ElementAction {
+  /** Its stable key. */
+  key: string
+  /** Its label in the action menu. */
+  label: string
+  /**
+   * Runs it on the selected elements.
+   *
+   * @param elements - the selected elements.
+   * @returns what it skipped or failed on; a rejection fails the whole run.
+   */
+  run(elements: readonly ListElement[]): Promise<ActionResult>
+}
+
 /** What the application provides for the List page. */
 export interface ListDefinition {
   /** The structure of its data. */
@@ -84,6 +115,8 @@ export interface ListDefinition {
   defaultView?: ViewMode
   /** The attribute keys the View menu lets be shown or hidden; every attribute when missing. */
   viewAttributes?: readonly string[]
+  /** The actions on a selection; without any, the page offers no selection. */
+  actions?: readonly ElementAction[]
   /** The attribute keys that get a filter group in the Filter popover; none when missing. */
   filters?: readonly string[]
   /** The fields the Sort menu offers: `title` and/or attribute keys; all of them when missing. */
