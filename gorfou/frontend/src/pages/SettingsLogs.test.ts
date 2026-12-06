@@ -120,6 +120,26 @@ describe('Settings → Logs', () => {
     expect(vi.mocked(commands.searchLogs).mock.calls.length).toBe(calls)
   })
 
+  it('shows only the entries at the minimum level or more severe', async () => {
+    const root = await mountLogs()
+    const calls = vi.mocked(commands.searchLogs).mock.calls.length
+    const select = root.querySelector<HTMLSelectElement>('[data-test="min-level"]')!
+    select.value = 'ERROR'
+    select.dispatchEvent(new Event('change'))
+    await flushPromises()
+    expect([...root.querySelectorAll('.log')].map((r) => r.getAttribute('data-level'))).toEqual(['ERROR'])
+    select.value = 'WARN'
+    select.dispatchEvent(new Event('change'))
+    await flushPromises()
+    expect(root.querySelectorAll('.log')).toHaveLength(1)
+    select.value = 'INFO'
+    select.dispatchEvent(new Event('change'))
+    await flushPromises()
+    expect(root.querySelectorAll('.log')).toHaveLength(2)
+    // The level is a filter on what was found: the backend is not asked again.
+    expect(vi.mocked(commands.searchLogs).mock.calls.length).toBe(calls)
+  })
+
   it('lets the user move the range', async () => {
     const root = await mountLogs()
     await setInput(root, 'input[type="datetime-local"]', '2026-12-01T08:00')

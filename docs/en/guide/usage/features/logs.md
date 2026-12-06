@@ -3,7 +3,7 @@
 **Settings → Logs** shows what the application's backend recorded: what it did, and what went wrong.
 The logs are stored with your data, so they are **encrypted** when you set a [password](./general.md).
 
-![The Logs page: a search for "task" over a narrowed range, with the matching entries](../../images/logs-search.png)
+![The Logs page with the minimum level set to Warning: only the errors and warnings of the range are listed](../../images/logs-search.png)
 
 ## Searching
 
@@ -13,6 +13,8 @@ The logs are stored with your data, so they are **encrypted** when you set a [pa
 - **From** and **To** give the range. They default to the **last 10 minutes up to now**, worked out
   when the page opens (they don't move while it stays open); change either one to widen or move the
   window, and **Refresh** to include what was logged since.
+- **Minimum level** hides the less severe entries: **Error** shows errors only, **Warning** adds warnings,
+  then **Info**, **Debug** and **Trace (all)**, the default. It filters what the search found, at once.
 - The newest entries come first, each with its time, its level, the part of the application that logged
   it and its message. When nothing matches, the page says so.
 

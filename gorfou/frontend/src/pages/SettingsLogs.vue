@@ -3,14 +3,16 @@
  * The Settings → Logs section: the backend's stored logs, searched with a **regular expression**
  * (case-insensitive, on the message; an invalid expression shows nothing and is flagged, as the
  * List page's search) over a **date and time range** that defaults to the last 10 minutes up to now
- * (computed when the page opens, and both bounds are editable). The newest entries come first and a
+ * (computed when the page opens, and both bounds are editable), and narrowed by a **minimum level**
+ * (Error, Warning, Info, Debug or Trace; the default shows every level), applied on the entries found
+ * without asking the backend again. The newest entries come first and a
  * search without result says so. "Clear logs…" opens a dialog: delete all logs, or the ones older
  * than a date and time, then a confirmation, since it can't be undone.
  *
  * Part of the template's frontend package, which a template update replaces. Exports the
  * component as the default.
  */
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { clearLogs, searchLogs, type LogEntry } from '../commands'
 import { formatTime } from '../tasksFormat'
 
@@ -32,7 +34,19 @@ function toInput(millis: number): string {
 const pattern = ref('')
 const from = ref('')
 const to = ref('')
-const entries = ref<LogEntry[]>([])
+/** What the last search found, before the level filter. */
+const found = ref<LogEntry[]>([])
+/** The levels, from the most severe to the least. */
+const LEVELS = ['ERROR', 'WARN', 'INFO', 'DEBUG', 'TRACE']
+/** The least severe level shown: the default shows every level. */
+const minLevel = ref('TRACE')
+/** The found entries at the minimum level or more severe. */
+const entries = computed(() =>
+  found.value.filter((entry) => {
+    const rank = LEVELS.indexOf(entry.level.toUpperCase())
+    return rank === -1 || rank <= LEVELS.indexOf(minLevel.value)
+  })
+)
 const searched = ref(false)
 const invalid = ref('')
 const error = ref('')
@@ -57,24 +71,24 @@ async function search(): Promise<void> {
   } catch {
     // Like the List page: nothing is shown, and the expression is flagged.
     invalid.value = 'This search expression is not valid.'
-    entries.value = []
+    found.value = []
     return
   }
   const start = new Date(from.value).getTime()
   const end = new Date(to.value).getTime()
   if (Number.isNaN(start) || Number.isNaN(end)) {
     error.value = 'Choose the start and the end of the range.'
-    entries.value = []
+    found.value = []
     return
   }
   try {
-    entries.value = await searchLogs(pattern.value, start, end + 59_999)
+    found.value = await searchLogs(pattern.value, start, end + 59_999)
     searched.value = true
     console.debug('[template] Searched the logs')
   } catch (reason) {
     console.error('[template] The logs could not be searched:', reason)
     invalid.value = String(reason)
-    entries.value = []
+    found.value = []
   }
 }
 
@@ -144,6 +158,16 @@ console.debug('[template] Showing the logs')
         To
         <input v-model="to" type="datetime-local" />
       </label>
+      <label class="logs-field">
+        Minimum level
+        <select v-model="minLevel" data-test="min-level">
+          <option value="ERROR">Error</option>
+          <option value="WARN">Warning</option>
+          <option value="INFO">Info</option>
+          <option value="DEBUG">Debug</option>
+          <option value="TRACE">Trace (all)</option>
+        </select>
+      </label>
       <button type="button" class="logs-button" @click="search">Refresh</button>
       <button type="button" class="logs-button" @click="openClear">Clear logs…</button>
     </div>
@@ -176,7 +200,7 @@ console.debug('[template] Showing the logs')
     </div>
 
     <p v-if="searched && !invalid && !entries.length" class="logs-empty">
-      No log entry matches this search in this range.
+      No log entry matches this search in this range and at this level.
     </p>
     <ul v-else class="logs-list">
       <li v-for="(entry, index) in entries" :key="`${entry.timestamp}-${index}`" class="log" :data-level="entry.level">
