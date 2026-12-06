@@ -8,12 +8,15 @@
  *
  * Exports the `AttributeType`, `ListAttribute`, `ListStructure`, `ListElement` and
  * `ListDefinition`, `ElementAction`, `ActionResult`, `ActionProblem`, `FilterState`, `FilterValue`, `SortEntry`, `SortDirection` and `ViewMode` types, `sortSettings`, `VIEW_MODES`, `viewSettings`, `LIST_DEFINITION`, `useListDefinition`,
- * `TITLE_FIELD` and `labelOf`.
+ * `TITLE_FIELD`, `labelOf`, `imageKey` and `imagesOf`.
  */
 import { inject, type InjectionKey } from 'vue'
 
 /** The type of an attribute's values. */
-export type AttributeType = 'text' | 'number' | 'boolean' | 'date'
+export type AttributeType = 'text' | 'number' | 'boolean' | 'date' | 'images'
+
+/** A stored value: an `images` attribute holds a list of image addresses. */
+export type ListValue = string | number | boolean | null | string[]
 
 /** One attribute of the elements. */
 export interface ListAttribute {
@@ -40,7 +43,7 @@ export interface ListElement {
   /** Its title. */
   title: string
   /** Its attributes' values, by key; an attribute may be missing. */
-  values: Record<string, string | number | boolean | null>
+  values: Record<string, ListValue>
   /** When it was last modified, in milliseconds since the Unix epoch. */
   modified: number
 }
@@ -115,15 +118,18 @@ export interface ListDefinition {
   defaultView?: ViewMode
   /** The attribute keys the View menu lets be shown or hidden; every attribute when missing. */
   viewAttributes?: readonly string[]
+  /**
+   * The actions offered on each element, as a button on its card and on its row. They run on that
+   * element alone, and report like the actions on a selection.
+   */
+  itemActions?: readonly ElementAction[]
   /** The actions on a selection; without any, the page offers no selection. */
   actions?: readonly ElementAction[]
   /**
    * The attributes shown as a tag, by key: the function gives the tag's text from the attribute's
    * value (possibly missing), or `null` for no tag at all. The other attributes show their value.
    */
-  tags?: Readonly<
-    Record<string, (value: ListElement['values'][string] | undefined) => string | null>
-  >
+  tags?: Readonly<Record<string, (value: ListValue | undefined) => string | null>>
   /** The attribute keys that get a filter group in the Filter popover; none when missing. */
   filters?: readonly string[]
   /** The fields the Sort menu offers: `title` and/or attribute keys; all of them when missing. */
@@ -151,7 +157,10 @@ export function viewSettings(definition: ListDefinition): {
 } {
   const modes = definition.viewModes?.length ? definition.viewModes : VIEW_MODES
   const keys = definition.viewAttributes ?? definition.structure.attributes.map((a) => a.key)
-  const attributes = definition.structure.attributes.filter((a) => keys.includes(a.key))
+  // An images attribute is the elements' picture, not a field to show as text.
+  const attributes = definition.structure.attributes.filter(
+    (a) => keys.includes(a.key) && a.type !== 'images'
+  )
   const first = definition.defaultVisible ?? attributes.map((a) => a.key)
   return {
     modes,
@@ -189,8 +198,9 @@ export function useListDefinition(): ListDefinition | null {
  * @example
  * labelOf(true) // 'Yes'
  */
-export function labelOf(value: string | number | boolean | null | undefined): string {
+export function labelOf(value: ListValue | undefined): string {
   if (value === null || value === undefined) return ''
+  if (Array.isArray(value)) return value.join(', ')
   if (typeof value === 'boolean') return value ? 'Yes' : 'No'
   return String(value)
 }
@@ -210,7 +220,9 @@ export function sortSettings(definition: ListDefinition): {
 } {
   const all = [
     { key: TITLE_FIELD, label: definition.structure.titleLabel, type: 'text' as AttributeType },
-    ...definition.structure.attributes.map((a) => ({ key: a.key, label: a.label, type: a.type }))
+    ...definition.structure.attributes
+      .filter((a) => a.type !== 'images')
+      .map((a) => ({ key: a.key, label: a.label, type: a.type }))
   ]
   const criteria = definition.sortCriteria
     ? all.filter((c) => definition.sortCriteria?.includes(c.key))
@@ -220,4 +232,30 @@ export function sortSettings(definition: ListDefinition): {
     criteria,
     order: wanted.filter((e) => criteria.some((c) => c.key === e.key)).map((e) => ({ ...e }))
   }
+}
+
+/**
+ * Finds the attribute that holds the elements' pictures: the first of type `images`.
+ *
+ * @param definition - the application's definition.
+ * @returns its key, or `null` when the structure has none.
+ * @example
+ * imageKey(definition) // 'images'
+ */
+export function imageKey(definition: ListDefinition): string | null {
+  return definition.structure.attributes.find((a) => a.type === 'images')?.key ?? null
+}
+
+/**
+ * Lists the pictures of an element.
+ *
+ * @param element - the element.
+ * @param key - the key of its images attribute, or `null`.
+ * @returns the image addresses, none when the element has no picture.
+ * @example
+ * imagesOf(element, 'images') // ['data:image/svg+xml,…']
+ */
+export function imagesOf(element: ListElement, key: string | null): string[] {
+  const value = key ? element.values[key] : undefined
+  return Array.isArray(value) ? value : []
 }

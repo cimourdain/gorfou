@@ -17,10 +17,31 @@ const logSelection: ElementAction = {
   }
 }
 
+/** A placeholder item action: logs which element it ran on, and skips an archived one. */
+const archive: ElementAction = {
+  key: 'archive',
+  label: 'Archive',
+  run: async (elements) => {
+    console.info(`[application] Archiving ${elements.length} element(s)`)
+    const archived = elements.filter((e) => e.values.archived === true)
+    return { skipped: archived.map((e) => ({ id: e.id, reason: 'already archived' })) }
+  }
+}
+
+/** A placeholder item action: logs which element it ran on and changes nothing. */
+const inspect: ElementAction = {
+  key: 'inspect',
+  label: 'Details',
+  run: async (elements) => {
+    console.info(`[application] Details of ${elements.length} element(s)`)
+    return {}
+  }
+}
+
 /**
  * The List page's definition: search in the name and the owner, filter by owner, size, archived
- * and creation date, and one placeholder action, and size and
- * archived shown as tags.
+ * and creation date, and one placeholder action, size and
+ * archived shown as tags, and two buttons on each element.
  */
 export const list: ListDefinition = {
   structure: structure as ListStructure,
@@ -30,5 +51,6 @@ export const list: ListDefinition = {
     archived: (value) => (value === true ? 'archived' : null)
   },
   filters: ['owner', 'size', 'archived', 'created'],
-  actions: [logSelection]
+  actions: [logSelection],
+  itemActions: [inspect, archive]
 }

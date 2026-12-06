@@ -233,6 +233,33 @@ export const list: ListDefinition = {
 
 ![The List page's cards, where the size is a tag](./images/list-view-grid.png)
 
+## Pictures and buttons on each element
+
+An attribute of the type `images` (a list of image addresses, validated by the backend as a list of
+strings) holds an element's pictures; the first such attribute of the structure is used. An address
+can be a file of the application's assets, a URL or a `data:` URI (the mocks of `app/data/mocks.json`
+use small generated SVGs, so they work offline). The cards show the pictures on top: one picture
+alone, several with a left and a right button to see the previous and the next one (wrapping
+around) and a counter such as `2/3`; no picture, nothing. The table shows them in a first column. An
+`images` attribute is never shown as text, nor offered in the View, Sort or Filter panels.
+
+The definition's `itemActions` are `ElementAction`s (see [Selection and actions](#selection-and-actions))
+shown as a button each on every card and in the last column of every row. They run on that element
+alone and report like the actions on a selection:
+
+```ts
+const archive: ElementAction = {
+  key: 'archive',
+  label: 'Archive',
+  run: async (elements) => ({
+    skipped: elements.filter((e) => e.values.archived === true).map((e) => ({ id: e.id, reason: 'already archived' }))
+  })
+}
+export const list: ListDefinition = { structure, searchedFields: ['title'], itemActions: [archive] }
+```
+
+![The List page's cards, with one or several pictures, tags and two buttons each](./images/list-images.png)
+
 ## Sort
 
 The Sort menu offers the definition's `sortCriteria` (`title` and/or attribute keys; all of them

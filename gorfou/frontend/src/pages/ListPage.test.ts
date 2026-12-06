@@ -501,4 +501,87 @@ describe('ListPage', () => {
     expect(rows[0].findAll('.list-tag').map((t) => t.text())).toEqual(['read', '600p'])
     expect(rows[1].findAll('.list-tag').map((t) => t.text())).toEqual(['400p'])
   })
+
+  describe('pictures and item actions', () => {
+    const gallery: ListDefinition = {
+      structure: {
+        titleLabel: 'Book',
+        attributes: [
+          { key: 'author', label: 'Author', type: 'text' },
+          { key: 'covers', label: 'Covers', type: 'images' }
+        ]
+      },
+      searchedFields: ['title'],
+      itemActions: [
+        { key: 'open', label: 'Open', run: vi.fn(async () => ({})) },
+        {
+          key: 'archive',
+          label: 'Archive',
+          run: async (elements) => ({
+            skipped: [{ id: elements[0].id, reason: 'already archived' }]
+          })
+        }
+      ]
+    }
+    const rows = [
+      element('1', 'Dune', { author: 'H', covers: ['a.png'] }),
+      element('2', 'Emma', { author: 'A', covers: ['b.png', 'c.png', 'd.png'] }),
+      element('3', 'Ulysses', { author: 'J' })
+    ]
+
+    it('shows one picture alone, several with previous and next buttons, and none without', async () => {
+      vi.mocked(listElements).mockResolvedValue(rows)
+      const wrapper = await mountPage(gallery)
+      await flushPromises()
+      const cards = wrapper.findAll('.list-card')
+      expect(cards[0].find('img').attributes('src')).toBe('a.png')
+      expect(cards[0].find('[aria-label="Next image"]').exists()).toBe(false)
+      expect(cards[2].find('img').exists()).toBe(false)
+
+      const emma = cards[1]
+      expect(emma.find('img').attributes('src')).toBe('b.png')
+      expect(emma.text()).toContain('1/3')
+      await emma.find('[aria-label="Next image"]').trigger('click')
+      expect(emma.find('img').attributes('src')).toBe('c.png')
+      await emma.find('[aria-label="Previous image"]').trigger('click')
+      await emma.find('[aria-label="Previous image"]').trigger('click')
+      expect(emma.find('img').attributes('src')).toBe('d.png') // wraps around
+      expect(emma.text()).toContain('3/3')
+      expect(wrapper.text()).not.toContain('Covers:')
+    })
+
+    it('shows the first picture in the table and keeps images out of the View menu', async () => {
+      vi.mocked(listElements).mockResolvedValue(rows)
+      const wrapper = await mountPage(gallery, '?view=list')
+      await flushPromises()
+      expect(wrapper.findAll('tbody img').map((i) => i.attributes('src'))).toEqual([
+        'a.png',
+        'b.png'
+      ])
+      await open(wrapper, 'View')
+      expect(wrapper.findAll('.field-option').map((f) => f.text())).toEqual(['Author'])
+    })
+
+    it('puts the item actions on each element and reports what they do', async () => {
+      vi.mocked(listElements).mockResolvedValue(rows)
+      const wrapper = await mountPage(gallery)
+      await flushPromises()
+      const card = wrapper.findAll('.list-card')[1]
+      expect(card.findAll('.list-item-action').map((b) => b.text())).toEqual(['Open', 'Archive'])
+      await card.findAll('.list-item-action')[0].trigger('click')
+      await flushPromises()
+      expect(gallery.itemActions?.[0].run).toHaveBeenCalledWith([rows[1]])
+      expect(wrapper.find('.list-report').text()).toContain('Open: done.')
+      await card.findAll('.list-item-action')[1].trigger('click')
+      await flushPromises()
+      expect(wrapper.find('.list-report').text()).toContain('skipped 1: 2 (already archived)')
+    })
+
+    it('puts the item actions in the last column of the table', async () => {
+      vi.mocked(listElements).mockResolvedValue(rows)
+      const wrapper = await mountPage(gallery, '?view=list')
+      await flushPromises()
+      expect(wrapper.findAll('tbody tr')[0].findAll('.list-item-action')).toHaveLength(2)
+    })
+  })
 })

@@ -6,7 +6,10 @@
       "owner": "Ada Example",
       "size": 0.4,
       "archived": false,
-      "created": "2026-01-01"
+      "created": "2026-01-01",
+      "images": [
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fb4934%22/%3E%3Cstop offset=%221%22 stop-color=%22%23fabd2f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%2260%22 cy=%2270%22 r=%2230%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E1.1%3C/text%3E%3C/svg%3E"
+      ]
     }
   },
   {
@@ -16,7 +19,12 @@
       "owner": "Grace Sample",
       "size": 2.1,
       "archived": false,
-      "created": "2026-02-03"
+      "created": "2026-02-03",
+      "images": [
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23458588%22/%3E%3Cstop offset=%221%22 stop-color=%22%2383a598%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%2260%22 cy=%2290%22 r=%2230%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E2.1%3C/text%3E%3C/svg%3E",
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23458588%22/%3E%3Cstop offset=%221%22 stop-color=%22%2383a598%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%22100%22 cy=%2290%22 r=%2236%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E2.2%3C/text%3E%3C/svg%3E",
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23458588%22/%3E%3Cstop offset=%221%22 stop-color=%22%2383a598%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%22140%22 cy=%2290%22 r=%2242%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E2.3%3C/text%3E%3C/svg%3E"
+      ]
     }
   },
   {
@@ -36,7 +44,11 @@
       "owner": "Ada Example",
       "size": 5.5,
       "archived": true,
-      "created": "2026-04-07"
+      "created": "2026-04-07",
+      "images": [
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23d3869b%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b16286%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%2260%22 cy=%2270%22 r=%2230%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E4.1%3C/text%3E%3C/svg%3E",
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23d3869b%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b16286%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%22100%22 cy=%2270%22 r=%2236%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E4.2%3C/text%3E%3C/svg%3E"
+      ]
     }
   },
   {
@@ -46,7 +58,10 @@
       "owner": "Grace Sample",
       "size": 7.2,
       "archived": false,
-      "created": "2026-05-09"
+      "created": "2026-05-09",
+      "images": [
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fe8019%22/%3E%3Cstop offset=%221%22 stop-color=%22%23fabd2f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%2260%22 cy=%2290%22 r=%2230%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E5.1%3C/text%3E%3C/svg%3E"
+      ]
     }
   },
   {
@@ -56,7 +71,13 @@
       "owner": "Linus Mock",
       "size": 8.9,
       "archived": false,
-      "created": "2026-06-11"
+      "created": "2026-06-11",
+      "images": [
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23689d6a%22/%3E%3Cstop offset=%221%22 stop-color=%22%23458588%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%2260%22 cy=%22110%22 r=%2230%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E6.1%3C/text%3E%3C/svg%3E",
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23689d6a%22/%3E%3Cstop offset=%221%22 stop-color=%22%23458588%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%22100%22 cy=%22110%22 r=%2236%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E6.2%3C/text%3E%3C/svg%3E",
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23689d6a%22/%3E%3Cstop offset=%221%22 stop-color=%22%23458588%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%22140%22 cy=%22110%22 r=%2242%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E6.3%3C/text%3E%3C/svg%3E",
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23689d6a%22/%3E%3Cstop offset=%221%22 stop-color=%22%23458588%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%22180%22 cy=%22110%22 r=%2248%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E6.4%3C/text%3E%3C/svg%3E"
+      ]
     }
   },
   {
@@ -76,7 +97,10 @@
       "owner": "Grace Sample",
       "size": 12.3,
       "archived": true,
-      "created": "2026-08-15"
+      "created": "2026-08-15",
+      "images": [
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23458588%22/%3E%3Cstop offset=%221%22 stop-color=%22%2383a598%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%2260%22 cy=%2290%22 r=%2230%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E8.1%3C/text%3E%3C/svg%3E"
+      ]
     }
   },
   {
@@ -86,7 +110,12 @@
       "owner": "Linus Mock",
       "size": 14.0,
       "archived": false,
-      "created": "2026-09-17"
+      "created": "2026-09-17",
+      "images": [
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23b8bb26%22/%3E%3Cstop offset=%221%22 stop-color=%22%238ec07c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%2260%22 cy=%22110%22 r=%2230%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E9.1%3C/text%3E%3C/svg%3E",
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23b8bb26%22/%3E%3Cstop offset=%221%22 stop-color=%22%238ec07c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%22100%22 cy=%22110%22 r=%2236%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E9.2%3C/text%3E%3C/svg%3E",
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23b8bb26%22/%3E%3Cstop offset=%221%22 stop-color=%22%238ec07c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%22140%22 cy=%22110%22 r=%2242%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E9.3%3C/text%3E%3C/svg%3E"
+      ]
     }
   },
   {
@@ -106,7 +135,11 @@
       "owner": "Grace Sample",
       "size": 17.4,
       "archived": false,
-      "created": "2026-11-21"
+      "created": "2026-11-21",
+      "images": [
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fe8019%22/%3E%3Cstop offset=%221%22 stop-color=%22%23fabd2f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%2260%22 cy=%2290%22 r=%2230%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E11.1%3C/text%3E%3C/svg%3E",
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fe8019%22/%3E%3Cstop offset=%221%22 stop-color=%22%23fabd2f%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%22100%22 cy=%2290%22 r=%2236%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E11.2%3C/text%3E%3C/svg%3E"
+      ]
     }
   },
   {
@@ -116,7 +149,10 @@
       "owner": "Linus Mock",
       "size": 19.1,
       "archived": true,
-      "created": "2026-12-23"
+      "created": "2026-12-23",
+      "images": [
+        "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22 viewBox=%220 0 320 180%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23689d6a%22/%3E%3Cstop offset=%221%22 stop-color=%22%23458588%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22320%22 height=%22180%22 fill=%22url%28%23g%29%22/%3E%3Ccircle cx=%2260%22 cy=%22110%22 r=%2230%22 fill=%22%23ffffff%22 fill-opacity=%220.35%22/%3E%3Ctext x=%22160%22 y=%22105%22 font-family=%22sans-serif%22 font-size=%2248%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23ffffff%22%3E12.1%3C/text%3E%3C/svg%3E"
+      ]
     }
   }
 ]

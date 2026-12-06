@@ -14,6 +14,7 @@ import type {
   FilterValue,
   ListAttribute,
   ListElement,
+  ListValue,
   ListStructure
 } from './definition'
 
@@ -111,7 +112,7 @@ export function cycleValue(
 function passes(
   attribute: ListAttribute,
   group: FilterValue,
-  value: ListElement['values'][string] | undefined
+  value: ListValue | undefined
 ): boolean {
   const missing = value === null || value === undefined
   if (isRange(group)) {

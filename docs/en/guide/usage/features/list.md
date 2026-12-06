@@ -1,6 +1,6 @@
 # List
 
-The List screen shows your elements with their attributes. This page covers searching, the layout,
+The List screen shows your elements with their pictures and attributes. This page covers searching, the layout,
 sorting, filtering, selecting elements to run actions on, and presets.
 
 ## Search
@@ -19,6 +19,16 @@ under the field and shows no element.
 ![The List screen with the search "^b|notes": three elements remain](../../images/list-search.png)
 
 The search is part of the screen's address, so copying it restores the same search.
+
+## Pictures and buttons
+
+Some elements have one picture, some several, some none. With several, the arrows on the left and the
+right of the picture show the previous and the next one, and a counter such as `2/3` says which one
+is shown. Each element has two buttons, **Details** and **Archive** (placeholders: they only log,
+and **Archive** says it skipped an element that is already archived), and the note under the
+toolbar says what they did.
+
+![The List screen's cards with their pictures, tags and buttons](../../images/list-images.png)
 
 ## Tags
 

@@ -33,6 +33,8 @@ pub enum AttributeType {
     Boolean,
     /// A string holding a date, such as `2026-12-06`.
     Date,
+    /// A list of image addresses (strings), shown by the List page as a carousel.
+    Images,
 }
 
 /// One attribute of the application's elements.
@@ -165,6 +167,9 @@ pub fn validate_element(structure: &Structure, element: &Element) -> Result<(), 
         let fits = match attribute.kind {
             AttributeType::Text | AttributeType::Date => value.is_string(),
             AttributeType::Number => value.is_number(),
+            AttributeType::Images => value
+                .as_array()
+                .is_some_and(|items| items.iter().all(Value::is_string)),
             AttributeType::Boolean => value.is_boolean(),
         };
         if !(fits || value.is_null()) {
@@ -423,6 +428,25 @@ pub(crate) mod tests {
     #[test]
     fn memory_storage_honours_the_contract() {
         contract(|snapshot| Box::new(MemoryStorage(snapshot)));
+    }
+
+    /// An images attribute holds a list of strings.
+    #[test]
+    fn images_must_be_a_list_of_strings() {
+        let structure: Structure = serde_json::from_str(
+            r#"{"titleLabel":"Name","attributes":[{"key":"pics","label":"Pictures","type":"images"}]}"#,
+        )
+        .expect("valid");
+        let mut e = element("a");
+        e.values.clear();
+        e.values
+            .insert("pics".into(), serde_json::json!(["a.png", "b.png"]));
+        assert!(validate_element(&structure, &e).is_ok());
+        e.values
+            .insert("pics".into(), serde_json::json!(["a.png", 3]));
+        assert!(validate_element(&structure, &e).is_err());
+        e.values.insert("pics".into(), Value::from("a.png"));
+        assert!(validate_element(&structure, &e).is_err());
     }
 
     /// An unknown attribute is refused.

@@ -9,6 +9,7 @@ import {
   TITLE_FIELD,
   type AttributeType,
   type ListElement,
+  type ListValue,
   type ListStructure,
   type SortEntry
 } from './definition'
@@ -25,8 +26,8 @@ import {
  * compareValues(1, 2) // -1
  */
 function compareValues(
-  a: ListElement['values'][string] | undefined,
-  b: ListElement['values'][string] | undefined
+  a: ListValue | undefined,
+  b: ListValue | undefined
 ): { result: number; missing: boolean } {
   const noA = a === null || a === undefined
   const noB = b === null || b === undefined

@@ -12,6 +12,7 @@
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import ImageCarousel from '../list/ImageCarousel.vue'
 import FilterGroup from '../list/FilterGroup.vue'
 import PopoverMenu from '../list/PopoverMenu.vue'
 import TriStateCheckbox from '../list/TriStateCheckbox.vue'
@@ -24,6 +25,9 @@ import {
   viewSettings,
   type ListAttribute,
   type ActionProblem,
+  type ElementAction,
+  imageKey,
+  imagesOf,
   type FilterValue,
   type ListElement
 } from '../list/definition'
@@ -106,6 +110,8 @@ const shown = computed(() =>
 )
 
 const actions = definition?.actions ?? []
+const itemActions = definition?.itemActions ?? []
+const pictures = definition ? imageKey(definition) : null
 const selected = ref<Set<string>>(new Set())
 const chosenAction = ref(actions[0]?.key ?? '')
 const running = ref(false)
@@ -169,13 +175,25 @@ function toggleAll(): void {
  */
 async function runAction(): Promise<void> {
   const action = actions.find((a) => a.key === chosenAction.value)
-  if (!action || running.value || selectedElements.value.length === 0) return
-  console.info(
-    `[template] Running the action "${action.key}" on ${selectedElements.value.length} element(s)`
-  )
+  if (!action || selectedElements.value.length === 0) return
+  await execute(action, selectedElements.value)
+}
+
+/**
+ * Runs an action on some elements and keeps what it reports; one run at a time.
+ *
+ * @param action - the action.
+ * @param targets - the elements to run it on.
+ * @returns a promise settled when the action is done.
+ * @example
+ * await execute(action, [element])
+ */
+async function execute(action: ElementAction, targets: readonly ListElement[]): Promise<void> {
+  if (running.value) return
+  console.info(`[template] Running the action "${action.key}" on ${targets.length} element(s)`)
   running.value = true
   try {
-    const result = await action.run(selectedElements.value)
+    const result = await action.run(targets)
     report.value = {
       label: action.label,
       skipped: result.skipped ?? [],
@@ -694,6 +712,11 @@ onMounted(async () => {
           :checked="selected.has(element.id)"
           @change="toggleSelected(element.id)"
         />
+        <ImageCarousel
+          v-if="imagesOf(element, pictures).length > 0"
+          :images="imagesOf(element, pictures)"
+          :label="element.title"
+        />
         <strong>{{ element.title }}</strong>
         <template v-for="attribute in shownAttributes" :key="attribute.key">
           <span v-if="tagText(element, attribute) === undefined">
@@ -703,6 +726,18 @@ onMounted(async () => {
             {{ tagText(element, attribute) }}
           </span>
         </template>
+        <div v-if="itemActions.length > 0" class="list-item-actions">
+          <button
+            v-for="action in itemActions"
+            :key="action.key"
+            type="button"
+            class="list-item-action"
+            :disabled="running"
+            @click="execute(action, [element])"
+          >
+            {{ action.label }}
+          </button>
+        </div>
       </li>
     </ul>
     <table v-else class="list-table" aria-label="Elements">
@@ -717,8 +752,10 @@ onMounted(async () => {
               @change="toggleAll"
             />
           </th>
+          <th v-if="pictures" class="list-thumb-cell"><span class="sr-only">Picture</span></th>
           <th>{{ definition.structure.titleLabel }}</th>
           <th v-for="attribute in shownAttributes" :key="attribute.key">{{ attribute.label }}</th>
+          <th v-if="itemActions.length > 0"><span class="sr-only">Actions</span></th>
         </tr>
       </thead>
       <tbody>
@@ -731,6 +768,13 @@ onMounted(async () => {
               @change="toggleSelected(element.id)"
             />
           </td>
+          <td v-if="pictures" class="list-thumb-cell">
+            <ImageCarousel
+              v-if="imagesOf(element, pictures).length > 0"
+              :images="imagesOf(element, pictures)"
+              :label="element.title"
+            />
+          </td>
           <td>{{ element.title }}</td>
           <td v-for="attribute in shownAttributes" :key="attribute.key">
             <template v-if="tagText(element, attribute) === undefined">
@@ -739,6 +783,20 @@ onMounted(async () => {
             <span v-else-if="tagText(element, attribute) !== null" class="list-tag">
               {{ tagText(element, attribute) }}
             </span>
+          </td>
+          <td v-if="itemActions.length > 0">
+            <div class="list-item-actions">
+              <button
+                v-for="action in itemActions"
+                :key="action.key"
+                type="button"
+                class="list-item-action"
+                :disabled="running"
+                @click="execute(action, [element])"
+              >
+                {{ action.label }}
+              </button>
+            </div>
           </td>
         </tr>
       </tbody>
@@ -944,6 +1002,22 @@ onMounted(async () => {
   padding: 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 8px;
+}
+.list-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+.list-thumb-cell {
+  width: 120px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 .list-tag {
   align-self: flex-start;
