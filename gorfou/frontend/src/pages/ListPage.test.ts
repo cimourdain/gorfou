@@ -569,6 +569,7 @@ describe('ListPage', () => {
         'a.png',
         'b.png'
       ])
+      expect(wrapper.findAll('th').map((h) => h.text())).toContain('Actions')
       expect(wrapper.find('tbody .carousel').exists()).toBe(false) // static: no carousel
       expect(wrapper.find('tbody [aria-label="Next image"]').exists()).toBe(false)
       expect(wrapper.findAll('tbody tr')[2].find('img').exists()).toBe(false)
@@ -587,6 +588,20 @@ describe('ListPage', () => {
       await options[1].find('input').setValue(false)
       expect(wrapper.find('.list-card img').exists()).toBe(false)
       expect(wrapper.find('.list-card-nocover').exists()).toBe(false)
+    })
+
+    it('puts the checkbox above the title, not over it, when the pictures are hidden', async () => {
+      vi.mocked(listElements).mockResolvedValue(rows)
+      const selectable: ListDefinition = {
+        ...gallery,
+        actions: [{ key: 'log', label: 'Log', run: async () => ({}) }]
+      }
+      const wrapper = await mountPage(selectable)
+      await flushPromises()
+      expect(wrapper.find('.list-card > input').classes()).not.toContain('list-card-check--flow')
+      await open(wrapper, 'View')
+      await wrapper.findAll('.field-option')[1].find('input').setValue(false)
+      expect(wrapper.find('.list-card > input').classes()).toContain('list-card-check--flow')
     })
 
     it('puts the item actions on each element and reports what they do', async () => {

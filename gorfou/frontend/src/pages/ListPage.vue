@@ -723,6 +723,7 @@ onMounted(async () => {
         <input
           v-if="actions.length > 0"
           type="checkbox"
+          :class="{ 'list-card-check--flow': !showPictures }"
           :aria-label="`Select ${element.title}`"
           :checked="selected.has(element.id)"
           @change="toggleSelected(element.id)"
@@ -771,7 +772,7 @@ onMounted(async () => {
           <th v-if="showPictures" class="list-thumb-cell"><span class="sr-only">Picture</span></th>
           <th>{{ definition.structure.titleLabel }}</th>
           <th v-for="attribute in shownAttributes" :key="attribute.key">{{ attribute.label }}</th>
-          <th v-if="itemActions.length > 0"><span class="sr-only">Actions</span></th>
+          <th v-if="itemActions.length > 0">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -1032,6 +1033,12 @@ onMounted(async () => {
   top: 14px;
   left: 14px;
   z-index: 1;
+}
+/* Without covers to lie over, the checkbox takes its own line above the title. */
+.list-card > input[type='checkbox'].list-card-check--flow {
+  position: static;
+  align-self: flex-start;
+  margin: 0;
 }
 .list-card-nocover {
   flex: none;
