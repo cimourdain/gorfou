@@ -6,8 +6,8 @@ Rust versions the project pins.
 
 ## Prerequisites
 
-- **Node.js** 24 or later (`engines.node` in `package.json`). If you use
-  [nvm](https://github.com/nvm-sh/nvm), install the major version with `nvm install 24`: the
+- **Node.js** 26 or later (`engines.node` in `package.json`). If you use
+  [nvm](https://github.com/nvm-sh/nvm), install the major version with `nvm install 26`: the
   Makefile finds it under `$NVM_DIR` and uses it without `nvm use`. Without nvm, the `node` on your
   `PATH` must be recent enough, or the command stops with a message.
 - **pnpm**, the version pinned in `packageManager` in `package.json` (currently `pnpm@12.24.0`). It
@@ -41,6 +41,12 @@ Use `make run-dev`. It runs `node gorfou/scripts/tauri.mjs dev --flavor dev`, wh
 application folder's configuration and the dev flavor's. Running `pnpm tauri dev` on its own passes
 neither, so it fails: the template's Tauri configuration has no identifier.
 
+### Notifications under `make run-dev`
+
+The Settings' test notification works from `make run-dev` on Linux and macOS. On **Windows**, the
+notification plugin only shows notifications for an **installed** application: a development run or
+an unpacked build shows none, and the page reports the notification as sent all the same.
+
 ### Showing the icon in the Linux dash
 
 `make run-dev` runs a bare binary, so on Linux the desktop (GNOME's Dash, for instance) shows a
@@ -68,6 +74,19 @@ update-desktop-database ~/.local/share/applications
 
 Then run `make run-dev`. If the icon doesn't show, log out and in again so the desktop reloads its
 entries. The entry belongs to your machine, not to the repository: nothing is committed.
+
+### Log levels
+
+The backend and the frontend share one logger (see [Logging](../gorfou/logging.md)). Its default
+level depends on the flavor: `verbose` for `make run-dev` (dev), `debug` for a local build and
+`info` for a release. The `LOG_LEVEL` environment variable replaces it, whatever the flavor; to run
+in dev at `info`:
+
+```bash
+LOG_LEVEL=info make run-dev
+```
+
+The accepted values are `error`, `warn`, `info`, `debug` and `verbose`, in any case.
 
 ## Building the app
 
@@ -127,7 +146,7 @@ the tool's arguments, fonts, logs and limitations are in [Application icons](../
 
 ## Documentation placeholders
 
-In any page under `docs/en/`, the site replaces the app name, package name and repository placeholders (listed in
-`gorfou/vitepress/identityPlaceholders.ts`)
+In any page under `docs/en/`, the site replaces the app name, package name, identifier and repository placeholders (`%APP_NAME%`,
+`%PACKAGE_NAME%`, `%IDENTIFIER%` and `%REPOSITORY%`, listed in `gorfou/vitepress/identityPlaceholders.ts`)
 with the values of `app.identity.json` when it is built, code blocks included. Use them instead of
 typing those values. `make tests` also runs the tests of the documentation helpers.

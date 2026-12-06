@@ -28,9 +28,15 @@ user request, it is added to the section of its topic (and removed from the ques
   system webview) instead of Electron; Vue 3 (Composition API) + TypeScript for the frontend,
   bundled with Vite; `pnpm` as the package manager (pinned by `packageManager` in `package.json`,
   as in the inspiration projects); Rust's stable toolchain, `rustfmt` and `clippy` for the backend.
-- **Toolchain and naming** (2026-12-05): Node 24 or later and Rust 1.100.1. The Rust library is
+- **Toolchain and naming** (2026-12-05): Node 26 or later (raised from 24 on 2026-12-06) and Rust 1.100.1. The Rust library is
   named `app_lib`, and the window title is taken from `productName` at startup (`index.html`'s title
   from `app.identity.json` at build), so a rename needs no code change.
+- **Windows portable archive** (2026-12-06): `<product name>_<version>_x64-portable.zip`, made by
+  `gorfou/scripts/portable-archive.mjs` with its own zip writer (Node's zlib, no dependency, so its
+  tests run everywhere). It holds one folder with the executable, the license and a `.portable`
+  marker: the application is portable when that file is next to its executable (`is_portable`
+  command of the template's plugin), and an installer never writes it. Both forms share the data
+  folder, which the identifier names.
 - **Window emoji** (2026-12-05): `app.identity.json`'s optional `emoji` precedes the display name
   in the window title only. `build.rs` passes it to the Rust code rather than `sync-identity`
   writing a title into the Tauri files, whose window list an application replaces as a whole. The
@@ -187,6 +193,29 @@ user request, it is added to the section of its topic (and removed from the ques
   through it, with JSON, SQLite and PostgreSQL implementations. This repository's example uses JSON, the simplest, which
   also keeps the Android build free of a native database dependency. The import/export format
   (Story IEX) stays JSON either way.
+- **List data and storage** (2026-12-06): the list's data structure and mocks are two JSON files in
+  `app/data/`, read by the backend (`include_str!`) and the frontend (a JSON import) so they are
+  defined once. The `Storage` interface reads and writes a whole snapshot (elements and deletion
+  records): simple for every implementation, JSON, SQLite or PostgreSQL, and one layer, `Database`,
+  validates, seeds, stamps dates and records deletions, so that Story CPP encrypts there once. A
+  consequence of encryption is that the page searches, filters and sorts the elements it has read,
+  not in the database. Elements are `{ id, title, values, modified }`. The data folder can be
+  replaced by `GORFOU_DATA_DIR`, which the host tests use so they never touch the user's data.
+- **Optional databases** (2026-12-06): SQLite (`rusqlite`, bundled) and PostgreSQL (`postgres` with
+  rustls over `ring`, TLS required) are cargo features of the template's plugin, off by default.
+  The PostgreSQL password is given by the caller at connection and never stored by the template; the
+  host must be local for a plain connection. The CI's `test` job runs a disposable PostgreSQL
+  service; the TLS handshake against a real TLS server is not covered by a test.
+- **Filter states without new colors** (2026-12-06): the tri-state filter values are told apart by a
+  ✓ or ✕ mark and a border or strike-through, in the accent and text colors, not by green and red:
+  the theme has four tokens and a success/danger pair would be a theme-token change for Story THM
+  to take on. The filters travel in the address as JSON (`filters=`).
+- **AppStorage and presets** (2026-12-06): `AppStorage` writes named JSON items and collections
+  straight to files of the data folder (atomic write, damaged file copied to `.damaged.json` before
+  a save), not through LST's `Storage` snapshot interface: that one is the application's database,
+  and the template's own small files need no SQL or server. Story CPP adds encryption in its
+  `read_item`/`write_item`. A preset's id is the slug of its name, so the same name replaces it. The
+  List page's own state is remembered in memory (not in `presets.json`), per the window's session.
 - **License** (2026-12-05): MIT, the most permissive common choice for a public template others
   build on. `LICENSE.md` names the template's author as copyright holder; a project generated from
   the template updates it.
@@ -318,6 +347,28 @@ user request, it is added to the section of its topic (and removed from the ques
   encrypted data permanently unrecoverable, which the Settings UI warns about before the password
   is set, not only after. Exported files (Story IEX) are not encrypted by this password: an export is plain, portable JSON
   unless the user chooses to protect it with a password of its own, asked again on import.
+- **Encryption scheme** (2026-12-06, CPP-00/03): a random data key (AES-256-GCM) encrypts the content
+  and the password only seals that key (Argon2id, parameters stored in the marker `security.json`,
+  the sealed key being its own verification). Changing the password rewrites the marker alone, so
+  it can't be interrupted into data loss. `AppStorage` seals each item as a whole; `EncryptedStorage`
+  seals each database element's title and values under `$enc`, so JSON, SQLite, PostgreSQL and an
+  application's own implementation all work and the database can't query contents.
+- **What stays readable** (2026-12-06, CPP-00): file and folder names, sizes and dates, the elements'
+  identifiers and modification dates, the records of deleted elements, the marker file. The logs are encrypted with the rest (2026-12-06, LOG-00: they are
+  an `AppStorage` item).
+  Hiding names is not a goal; identifiers and dates are what a merge and the database's keys need.
+  The marker is written first when a password is set, and deleted last when it is removed, so an
+  interruption leaves everything readable.
+- **Relocation** (2026-12-06, CPP-01): a pointer file in the default folder (`location.json`) and a
+  pending-move file (`move.json`); the move is performed at the next start, before anything is
+  opened. Only local files move. A folder holding data is used as it is.
+- **Exports' own password** (2026-12-06, IEX-05): a protected export carries its own salt and cost, so
+  the file and the password are enough anywhere; the application's password plays no part.
+- **Stored logs** (2026-12-06, LOG-00): the backend logger's records are also kept as entries
+  (timestamp, level, target, message) in memory, saved every two seconds in the `logs` item (so
+  encrypted with a password; while the data is locked they wait in memory and merge after the
+  unlock), 20,000 at most. The window reaches them only through `search_logs` and `clear_logs`.
+  The storage's own logs are not stored, or saving would log forever.
 - **Sync merge** (2026-12-05): sync is automatic and merges both sides item by item, so every
   synchronized item has a stable identifier, a modification date and a record of its deletion.
 - **Sync** (2026-12-05): a Settings page synchronizes the application's configuration and data with a
@@ -326,8 +377,59 @@ user request, it is added to the section of its topic (and removed from the ques
   offers and whether it declares the automatic sync task.
 - **Background tasks** (2026-12-05): they run in Rust, so they don't depend on the window; the
   template provides none.
+- **Task runner** (2026-12-06, BGT-00): one worker thread runs the queue in request order; the
+  runner emits one event carrying the whole state after every change (the window never polls). A
+  task reports steps through a `report` function it is given; a panic is a failed run. A schedule is
+  once-at-a-date or every N minutes/hours/days/weeks; a missed one runs once at the next start (a
+  30-second tick). Schedules are an `AppStorage` collection (identifier, date, recorded deletion for
+  the sync) and the history an item with its retention; the runner loads them once the data is
+  unlocked. A restart for a data move waits for the running task.
 - **Invalid searches** (2026-12-05): an invalid search expression shows no result and is flagged,
   in the List page and the logs alike.
+- **Presets' order** (2026-12-06): the sidebar order of the presets is persisted as an `order` number
+  in each preset's data (`showInSidebar` and `sidebarName` come with it), not by the position in
+  `presets.json`: a collection is a set of items, with no order of its own. A preset saved before
+  these fields is shown, unnamed, in its file position.
+- **Sync** (2026-12-06, SYN-00): the remote copy is a file in the Import/Export format
+  (`formatVersion` 2: `presets`, `customThemes`, `data`), so that it can also be imported by hand;
+  fields of a newer minor version are kept as they are when the file is written back. The merge is
+  item by item, per kind of data: an addition travels; a change travels; an item changed on both
+  sides keeps the **newest change** (the modification date, then the content, so that the choice
+  never depends on which side is which) and the other version is **set aside** and can be
+  restored; a deletion against a later change keeps the item, a later deletion removes it (and the
+  removed version is set aside). Merging twice changes nothing. A modification date more than a day
+  in the future is taken for a wrong clock and read as "now"; a deletion record is forgotten after
+  90 days. The settings are split as: presets, custom themes and the application's elements are
+  synchronized; the theme in use and the task schedules belong to each computer. A destination has
+  three operations (test, read, write with the version expected); the write replaces the remote file
+  **only once the new one is fully written and only if the remote version is still the one read**,
+  otherwise the run fails and changes nothing; a copy of the local data is kept (five at most) before
+  a merge changes it. A file from a newer format, from another application or not an export is
+  refused. SFTP shows an unknown host key's fingerprint to be confirmed once and refuses a changed
+  one before sending anything; FTP is encrypted (FTPS) unless the user chooses plain FTP with a
+  warning; Google Drive uses OAuth for installed applications with PKCE, a loopback redirect and only
+  the `drive.file` scope, with the application's own client given at build time (the template ships
+  none). Credentials (server password, key passphrase, remote file password, Google refresh token)
+  are in the `sync-secrets` item: encrypted with the data when the application has a password,
+  readable in the data folder otherwise (the page says so); they are never exported, logged or sent
+  back to the window, which only learns whether each is set. Sync runs at start (once the data is
+  unlocked), on a schedule (every hour by default, changeable in Background Tasks), at exit (at most
+  5 seconds, the rest is left for the next start) and on demand, one at a time; a failure that may pass
+  (network, a remote changed meanwhile) is retried after 1, 5 then 15 minutes; a failed run is
+  announced by a notification once per distinct message. The application declares the automatic
+  sync by listing the template's `sync::service::run_task` in its tasks.
+- **Updates and the About page** (2026-12-06, ABT-02): one rule, the `updates_can_install` command,
+  decides what the About page offers. The application can replace itself on a desktop build that is
+  neither the Windows portable version nor a development build, where the platform allows it: always
+  on Windows (the installer elevates), for a Linux AppImage in a writable folder, for a macOS `.app` in
+  a writable folder. There the check reads `tauri-plugin-updater`'s signed manifest and the action is
+  **Update and restart**; elsewhere (Android included) the check reads the GitHub Releases and the
+  action is **See the release**. The changelog always comes from the GitHub Releases of
+  `repository` of the identity: published releases (no draft, no pre-release) newer than the running
+  version by semantic version comparison, newest first. The check runs at start and every six hours,
+  silently when it fails; only the manual button reports a failure. The About page names no
+  application: it takes a typed `AboutInfo`, filled from `app.identity.json`, and the name and
+  version of Tauri's `getName()` and `getVersion()`.
 
 ## 5. Themes
 

@@ -34,7 +34,8 @@ const FLAVORS = ['release', 'local', 'dev']
  * @throws {Error} when the command is missing or the flavor unknown.
  * @example
  * tauriArguments('app', ['dev', '--flavor', 'dev'])
- * // ['dev', '--config', 'app/backend/tauri.app.conf.json', '--config', 'app/backend/tauri.dev.conf.json']
+ * // ['dev', '--config', 'gorfou/backend/host/tauri.flavor-dev.conf.json',
+ * //  '--config', 'app/backend/tauri.app.conf.json', '--config', 'app/backend/tauri.dev.conf.json']
  */
 export function tauriArguments(appFolder, args) {
   const [command, ...rest] = args
@@ -51,7 +52,11 @@ export function tauriArguments(appFolder, args) {
     throw new Error(`unknown flavor ${JSON.stringify(flavor)}: expected ${FLAVORS.join(', ')}`)
   }
   // Forward slashes: the Tauri CLI resolves them on every system.
-  const configs = [`${appFolder}/backend/tauri.app.conf.json`]
+  // The flavor's configuration, read by the template's logger, is the template's: always given.
+  const configs = [
+    `gorfou/backend/host/tauri.flavor-${flavor}.conf.json`,
+    `${appFolder}/backend/tauri.app.conf.json`
+  ]
   if (flavor !== 'release') configs.push(`${appFolder}/backend/tauri.${flavor}.conf.json`)
   return [command, ...configs.flatMap((file) => ['--config', file]), ...forwarded]
 }

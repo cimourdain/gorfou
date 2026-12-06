@@ -21,7 +21,7 @@ The [Gorfou section](https://cimourdain.github.io/gorfou/gorfou/) of the documen
 
 ## Quickstart
 
-Install the [latest release](https://cimourdain.github.io/gorfou/guide/usage/installation.html), or run the app from its source code:
+Install the [latest release](https://cimourdain.github.io/gorfou/guide/usage/installation.html) (on Windows, an installer or a [portable `.zip`](https://cimourdain.github.io/gorfou/guide/usage/installation.html#portable-version)), or run the app from its source code:
 install the
 [prerequisites](https://cimourdain.github.io/gorfou/contributing/local-usage.html#prerequisites), then, from the repository
 root:

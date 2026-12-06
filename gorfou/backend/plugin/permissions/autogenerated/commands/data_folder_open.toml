@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-data-folder-open"
+description = "Enables the data_folder_open command without any pre-configured scope."
+commands.allow = ["data_folder_open"]
+
+[[permission]]
+identifier = "deny-data-folder-open"
+description = "Denies the data_folder_open command without any pre-configured scope."
+commands.deny = ["data_folder_open"]

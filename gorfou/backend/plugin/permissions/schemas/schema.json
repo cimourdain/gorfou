@@ -295,10 +295,550 @@
       "type": "string",
       "oneOf": [
         {
-          "description": "Allows every command of the template: it has none yet.",
+          "description": "Enables the app_restart command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-app-restart",
+          "markdownDescription": "Enables the app_restart command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the app_restart command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-app-restart",
+          "markdownDescription": "Denies the app_restart command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the clear_logs command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-clear-logs",
+          "markdownDescription": "Enables the clear_logs command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the clear_logs command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-clear-logs",
+          "markdownDescription": "Denies the clear_logs command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the collection_get command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-collection-get",
+          "markdownDescription": "Enables the collection_get command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the collection_get command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-collection-get",
+          "markdownDescription": "Denies the collection_get command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the collection_put command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-collection-put",
+          "markdownDescription": "Enables the collection_put command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the collection_put command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-collection-put",
+          "markdownDescription": "Denies the collection_put command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the collection_remove command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-collection-remove",
+          "markdownDescription": "Enables the collection_remove command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the collection_remove command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-collection-remove",
+          "markdownDescription": "Denies the collection_remove command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the collection_replace command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-collection-replace",
+          "markdownDescription": "Enables the collection_replace command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the collection_replace command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-collection-replace",
+          "markdownDescription": "Denies the collection_replace command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the data_folder command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-data-folder",
+          "markdownDescription": "Enables the data_folder command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the data_folder command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-data-folder",
+          "markdownDescription": "Denies the data_folder command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the data_folder_delete_previous command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-data-folder-delete-previous",
+          "markdownDescription": "Enables the data_folder_delete_previous command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the data_folder_delete_previous command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-data-folder-delete-previous",
+          "markdownDescription": "Denies the data_folder_delete_previous command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the data_folder_open command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-data-folder-open",
+          "markdownDescription": "Enables the data_folder_open command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the data_folder_open command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-data-folder-open",
+          "markdownDescription": "Denies the data_folder_open command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the data_folder_request_move command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-data-folder-request-move",
+          "markdownDescription": "Enables the data_folder_request_move command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the data_folder_request_move command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-data-folder-request-move",
+          "markdownDescription": "Denies the data_folder_request_move command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the elements_export command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-elements-export",
+          "markdownDescription": "Enables the elements_export command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the elements_export command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-elements-export",
+          "markdownDescription": "Denies the elements_export command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the elements_import command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-elements-import",
+          "markdownDescription": "Enables the elements_import command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the elements_import command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-elements-import",
+          "markdownDescription": "Denies the elements_import command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the file_read_text command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-file-read-text",
+          "markdownDescription": "Enables the file_read_text command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the file_read_text command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-file-read-text",
+          "markdownDescription": "Denies the file_read_text command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the file_write_text command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-file-write-text",
+          "markdownDescription": "Enables the file_write_text command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the file_write_text command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-file-write-text",
+          "markdownDescription": "Denies the file_write_text command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the is_portable command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-is-portable",
+          "markdownDescription": "Enables the is_portable command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the is_portable command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-is-portable",
+          "markdownDescription": "Denies the is_portable command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the list_elements command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-list-elements",
+          "markdownDescription": "Enables the list_elements command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the list_elements command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-list-elements",
+          "markdownDescription": "Denies the list_elements command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the search_logs command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-search-logs",
+          "markdownDescription": "Enables the search_logs command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the search_logs command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-search-logs",
+          "markdownDescription": "Denies the search_logs command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the security_change_password command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-security-change-password",
+          "markdownDescription": "Enables the security_change_password command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the security_change_password command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-security-change-password",
+          "markdownDescription": "Denies the security_change_password command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the security_remove_password command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-security-remove-password",
+          "markdownDescription": "Enables the security_remove_password command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the security_remove_password command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-security-remove-password",
+          "markdownDescription": "Denies the security_remove_password command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the security_set_password command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-security-set-password",
+          "markdownDescription": "Enables the security_set_password command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the security_set_password command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-security-set-password",
+          "markdownDescription": "Denies the security_set_password command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the security_status command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-security-status",
+          "markdownDescription": "Enables the security_status command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the security_status command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-security-status",
+          "markdownDescription": "Denies the security_status command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the security_unlock command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-security-unlock",
+          "markdownDescription": "Enables the security_unlock command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the security_unlock command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-security-unlock",
+          "markdownDescription": "Denies the security_unlock command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the storage_delete command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-storage-delete",
+          "markdownDescription": "Enables the storage_delete command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the storage_delete command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-storage-delete",
+          "markdownDescription": "Denies the storage_delete command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the storage_load command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-storage-load",
+          "markdownDescription": "Enables the storage_load command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the storage_load command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-storage-load",
+          "markdownDescription": "Denies the storage_load command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the storage_save command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-storage-save",
+          "markdownDescription": "Enables the storage_save command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the storage_save command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-storage-save",
+          "markdownDescription": "Denies the storage_save command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_discard command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-discard",
+          "markdownDescription": "Enables the sync_discard command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_discard command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-discard",
+          "markdownDescription": "Denies the sync_discard command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_google_sign_in command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-google-sign-in",
+          "markdownDescription": "Enables the sync_google_sign_in command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_google_sign_in command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-google-sign-in",
+          "markdownDescription": "Denies the sync_google_sign_in command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_google_sign_out command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-google-sign-out",
+          "markdownDescription": "Enables the sync_google_sign_out command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_google_sign_out command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-google-sign-out",
+          "markdownDescription": "Denies the sync_google_sign_out command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_now command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-now",
+          "markdownDescription": "Enables the sync_now command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_now command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-now",
+          "markdownDescription": "Denies the sync_now command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_restore command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-restore",
+          "markdownDescription": "Enables the sync_restore command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_restore command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-restore",
+          "markdownDescription": "Denies the sync_restore command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_secrets_set command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-secrets-set",
+          "markdownDescription": "Enables the sync_secrets_set command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_secrets_set command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-secrets-set",
+          "markdownDescription": "Denies the sync_secrets_set command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_settings_set command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-settings-set",
+          "markdownDescription": "Enables the sync_settings_set command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_settings_set command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-settings-set",
+          "markdownDescription": "Denies the sync_settings_set command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_state command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-state",
+          "markdownDescription": "Enables the sync_state command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_state command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-state",
+          "markdownDescription": "Denies the sync_state command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_test command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-test",
+          "markdownDescription": "Enables the sync_test command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_test command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-test",
+          "markdownDescription": "Denies the sync_test command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_trust_host command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-trust-host",
+          "markdownDescription": "Enables the sync_trust_host command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_trust_host command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-trust-host",
+          "markdownDescription": "Denies the sync_trust_host command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the task_run command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-task-run",
+          "markdownDescription": "Enables the task_run command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the task_run command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-task-run",
+          "markdownDescription": "Denies the task_run command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the task_schedule_put command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-task-schedule-put",
+          "markdownDescription": "Enables the task_schedule_put command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the task_schedule_put command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-task-schedule-put",
+          "markdownDescription": "Denies the task_schedule_put command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the task_schedule_remove command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-task-schedule-remove",
+          "markdownDescription": "Enables the task_schedule_remove command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the task_schedule_remove command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-task-schedule-remove",
+          "markdownDescription": "Denies the task_schedule_remove command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the tasks_purge command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-tasks-purge",
+          "markdownDescription": "Enables the tasks_purge command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the tasks_purge command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-tasks-purge",
+          "markdownDescription": "Denies the tasks_purge command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the tasks_retention_set command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-tasks-retention-set",
+          "markdownDescription": "Enables the tasks_retention_set command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the tasks_retention_set command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-tasks-retention-set",
+          "markdownDescription": "Denies the tasks_retention_set command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the tasks_state command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-tasks-state",
+          "markdownDescription": "Enables the tasks_state command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the tasks_state command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-tasks-state",
+          "markdownDescription": "Denies the tasks_state command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the text_is_sealed command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-text-is-sealed",
+          "markdownDescription": "Enables the text_is_sealed command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the text_is_sealed command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-text-is-sealed",
+          "markdownDescription": "Denies the text_is_sealed command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the text_open command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-text-open",
+          "markdownDescription": "Enables the text_open command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the text_open command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-text-open",
+          "markdownDescription": "Denies the text_open command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the text_seal command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-text-seal",
+          "markdownDescription": "Enables the text_seal command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the text_seal command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-text-seal",
+          "markdownDescription": "Denies the text_seal command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the updates_can_install command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-updates-can-install",
+          "markdownDescription": "Enables the updates_can_install command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the updates_can_install command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-updates-can-install",
+          "markdownDescription": "Denies the updates_can_install command without any pre-configured scope."
+        },
+        {
+          "description": "Allows every command of the template: is_portable, updates_can_install, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones the background task ones, the log ones and the sync ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-updates-can-install`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`\n- `allow-security-status`\n- `allow-security-set-password`\n- `allow-security-change-password`\n- `allow-security-remove-password`\n- `allow-security-unlock`\n- `allow-text-seal`\n- `allow-text-is-sealed`\n- `allow-text-open`\n- `allow-data-folder`\n- `allow-data-folder-request-move`\n- `allow-data-folder-delete-previous`\n- `allow-data-folder-open`\n- `allow-app-restart`\n- `allow-tasks-state`\n- `allow-task-run`\n- `allow-task-schedule-put`\n- `allow-task-schedule-remove`\n- `allow-tasks-retention-set`\n- `allow-tasks-purge`\n- `allow-search-logs`\n- `allow-clear-logs`\n- `allow-sync-state`\n- `allow-sync-settings-set`\n- `allow-sync-secrets-set`\n- `allow-sync-test`\n- `allow-sync-trust-host`\n- `allow-sync-now`\n- `allow-sync-restore`\n- `allow-sync-discard`\n- `allow-sync-google-sign-in`\n- `allow-sync-google-sign-out`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows every command of the template: it has none yet."
+          "markdownDescription": "Allows every command of the template: is_portable, updates_can_install, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones the background task ones, the log ones and the sync ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-updates-can-install`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`\n- `allow-security-status`\n- `allow-security-set-password`\n- `allow-security-change-password`\n- `allow-security-remove-password`\n- `allow-security-unlock`\n- `allow-text-seal`\n- `allow-text-is-sealed`\n- `allow-text-open`\n- `allow-data-folder`\n- `allow-data-folder-request-move`\n- `allow-data-folder-delete-previous`\n- `allow-data-folder-open`\n- `allow-app-restart`\n- `allow-tasks-state`\n- `allow-task-run`\n- `allow-task-schedule-put`\n- `allow-task-schedule-remove`\n- `allow-tasks-retention-set`\n- `allow-tasks-purge`\n- `allow-search-logs`\n- `allow-clear-logs`\n- `allow-sync-state`\n- `allow-sync-settings-set`\n- `allow-sync-secrets-set`\n- `allow-sync-test`\n- `allow-sync-trust-host`\n- `allow-sync-now`\n- `allow-sync-restore`\n- `allow-sync-discard`\n- `allow-sync-google-sign-in`\n- `allow-sync-google-sign-out`"
         }
       ]
     }

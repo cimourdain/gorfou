@@ -2,12 +2,13 @@
 //!
 //! It only starts the application: it registers the plugins, the template's (`gorfou/backend/plugin/`)
 //! and the application folder's (its commands) included, then creates the window and runs. Neither
-//! the template's commands nor the application's are listed here: their plugins register them. Its
-//! steps are not logged yet: the logger comes with Story LLM.
+//! the template's commands nor the application's are listed here: their plugins register them. It also
+//! registers the logger, at the level of the build flavor (`tauri_plugin_template::logging`).
 //!
 //! Exports [`run`].
 
 use tauri::Runtime;
+use tauri_plugin_template::logging;
 
 /// Registers the plugins on a builder.
 ///
@@ -25,11 +26,13 @@ use tauri::Runtime;
 /// # Examples
 ///
 /// ```text
-/// register(tauri::Builder::default()).run(tauri::generate_context!())
+/// register(tauri::Builder::default()).run(context)
 /// ```
 fn register<R: Runtime>(builder: tauri::Builder<R>) -> tauri::Builder<R> {
     builder
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_template::init())
         .plugin(tauri_plugin_application::init())
 }
@@ -74,8 +77,16 @@ fn window_title(emoji: &str, product_name: &str) -> String {
 /// ```
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    register(tauri::Builder::default())
-        .setup(|app| {
+    let context = tauri::generate_context!();
+    // The logger comes first, so that every later step is logged at the flavor's level.
+    let logging = logging::settings_from(
+        &context.config().plugins.0,
+        std::env::var("LOG_LEVEL").ok().as_deref(),
+    );
+    register(tauri::Builder::default().plugin(logging::plugin(&logging)))
+        .setup(move |app| {
+            logging::log_startup(&logging);
+            log::debug!("Setting the application up");
             #[cfg(desktop)]
             app.handle()
                 .plugin(tauri_plugin_updater::Builder::new().build())?;
@@ -91,8 +102,14 @@ pub fn run() {
             }
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(context)
+        .expect("error while building tauri application")
+        .run(|_app, event| {
+            // A sync at exit gets a few seconds: what it can't finish is left for the next start.
+            if let tauri::RunEvent::Exit = event {
+                tauri_plugin_template::sync::service::on_exit(std::time::Duration::from_secs(5));
+            }
+        });
 }
 
 #[cfg(test)]
@@ -113,6 +130,11 @@ mod tests {
     /// Takes no argument. Returns the application, or Tauri's error when it can't be built.
     /// Example: `let app = mock_app()?;`.
     fn mock_app() -> tauri::Result<App<MockRuntime>> {
+        // The tests never touch the user's data.
+        std::env::set_var(
+            tauri_plugin_application::DATA_DIR_VARIABLE,
+            std::env::temp_dir().join(format!("gorfou-host-tests-{}", std::process::id())),
+        );
         register(mock_builder()).build(tauri::generate_context!())
     }
 

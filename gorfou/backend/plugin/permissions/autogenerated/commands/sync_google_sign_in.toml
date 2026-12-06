@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-sync-google-sign-in"
+description = "Enables the sync_google_sign_in command without any pre-configured scope."
+commands.allow = ["sync_google_sign_in"]
+
+[[permission]]
+identifier = "deny-sync-google-sign-in"
+description = "Denies the sync_google_sign_in command without any pre-configured scope."
+commands.deny = ["sync_google_sign_in"]

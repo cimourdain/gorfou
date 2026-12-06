@@ -1,6 +1,6 @@
 /**
  * Build-time placeholders of the documentation: the pages write `%APP_NAME%`,
- * `%PACKAGE_NAME%` and `%REPOSITORY%` instead of repeating the values of
+ * `%PACKAGE_NAME%`, `%IDENTIFIER%` and `%REPOSITORY%` instead of repeating the values of
  * `app.identity.json`, and they are replaced when VitePress renders a page. The
  * replacement happens on the Markdown source, before it is parsed, so it also
  * works in code blocks, inline code and link addresses. Any other `%...%` (such
@@ -15,6 +15,7 @@ import type { MarkdownRenderer } from 'vitepress'
 export interface DocsIdentity {
   name: string
   packageName: string
+  identifier: string
   repository: string
 }
 
@@ -22,6 +23,7 @@ export interface DocsIdentity {
 const PLACEHOLDERS: Record<string, keyof DocsIdentity> = {
   '%APP_NAME%': 'name',
   '%PACKAGE_NAME%': 'packageName',
+  '%IDENTIFIER%': 'identifier',
   '%REPOSITORY%': 'repository'
 }
 

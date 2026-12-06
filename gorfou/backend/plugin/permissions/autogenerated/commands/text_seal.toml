@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-text-seal"
+description = "Enables the text_seal command without any pre-configured scope."
+commands.allow = ["text_seal"]
+
+[[permission]]
+identifier = "deny-text-seal"
+description = "Denies the text_seal command without any pre-configured scope."
+commands.deny = ["text_seal"]

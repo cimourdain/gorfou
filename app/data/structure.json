@@ -1,0 +1,30 @@
+{
+  "titleLabel": "Name",
+  "attributes": [
+    {
+      "key": "owner",
+      "label": "Owner",
+      "type": "text"
+    },
+    {
+      "key": "size",
+      "label": "Size (MB)",
+      "type": "number"
+    },
+    {
+      "key": "archived",
+      "label": "Archived",
+      "type": "boolean"
+    },
+    {
+      "key": "created",
+      "label": "Created",
+      "type": "date"
+    },
+    {
+      "key": "thumbnails",
+      "label": "Thumbnails",
+      "type": "images"
+    }
+  ]
+}

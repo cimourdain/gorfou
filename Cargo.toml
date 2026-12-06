@@ -30,3 +30,9 @@ lto = true
 opt-level = 3
 panic = "abort"
 strip = true
+
+# The key derivation is slow unoptimized: keep it fast in the debug builds and the tests.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3

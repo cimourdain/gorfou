@@ -4,5 +4,20 @@
 "$schema" = "schemas/schema.json"
 
 [default]
-description = "Allows every command of the template: it has none yet."
-permissions = []
+description = "Allows every command of the template: is_portable, updates_can_install, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones the background task ones, the log ones and the sync ones."
+permissions = ["allow-is-portable", "allow-updates-can-install", "allow-list-elements",
+  "allow-storage-load", "allow-storage-save", "allow-storage-delete",
+  "allow-collection-get", "allow-collection-put", "allow-collection-remove",
+  "allow-collection-replace", "allow-elements-export", "allow-elements-import",
+  "allow-file-write-text", "allow-file-read-text",
+  "allow-security-status", "allow-security-set-password", "allow-security-change-password",
+  "allow-security-remove-password", "allow-security-unlock", "allow-text-seal",
+  "allow-text-is-sealed", "allow-text-open", "allow-data-folder",
+  "allow-data-folder-request-move", "allow-data-folder-delete-previous",
+  "allow-data-folder-open", "allow-app-restart",
+  "allow-tasks-state", "allow-task-run", "allow-task-schedule-put", "allow-task-schedule-remove",
+  "allow-tasks-retention-set", "allow-tasks-purge",
+  "allow-search-logs", "allow-clear-logs",
+  "allow-sync-state", "allow-sync-settings-set", "allow-sync-secrets-set", "allow-sync-test",
+  "allow-sync-trust-host", "allow-sync-now", "allow-sync-restore", "allow-sync-discard",
+  "allow-sync-google-sign-in", "allow-sync-google-sign-out"]

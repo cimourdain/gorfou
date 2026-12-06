@@ -14,6 +14,143 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### The About page and the updates
+
+The template's `about` entry is now a working page, filled from `app.identity.json`: the `description`,
+`author`, `license` and `repository` fields of the identity must be set. To give it your icon and
+content, copy `app/frontend/src/pages/AboutPage.vue` and replace the entry in `customization.ts`
+(`pages: { replace: { about: { component: AboutPage } } }`). The update check reads the GitHub Releases
+of `repository` and, where the application can replace itself, the signed manifest of the updater
+plugin (see "Desktop auto-update signing" in the workflows page).
+
+### Sync
+
+Settings → Sync comes with `gorfou/`. To offer it, in your plugin (`app/backend`):
+
+- Enable the destinations you want on the template dependency of `app/backend/Cargo.toml`:
+  `features = ["sftp", "ftp", "drive"]` (each only builds its own dependencies).
+- Declare what you offer: copy `app/backend/src/sync.rs` (a `SyncConfig` with the destinations, the
+  package name your build script sets as `APP_PACKAGE_NAME`, and the Google client read from
+  `GORFOU_GOOGLE_CLIENT_ID` / `GORFOU_GOOGLE_CLIENT_SECRET` at build time) and the `use_identity`
+  function of `app/backend/build.rs` (add `serde_json` to its build dependencies).
+- In your setup, after managing the database and before managing the storage:
+  `tauri_plugin_template::sync::service::start(app.app_handle(), sync::SYNC, storage.clone())`.
+- For the automatic sync, add a task whose `run` is `tauri_plugin_template::sync::service::run_task`
+  to your tasks (see `app/backend/src/tasks.rs`); without it, sync is on demand only.
+- Without a `start`, the Sync section says the application offers no sync.
+
+### The stored logs
+
+In your plugin's setup (`app/backend/src/lib.rs`), after building the storage, give it to the log
+store: `tauri_plugin_template::log_store::bind(storage.clone())`. The Settings' Logs section and the
+logger's sink come with `gorfou/`; the logs are saved encrypted when a password is set.
+
+### The background task runner
+
+A task's `run` now receives a `report` function: `fn run(report: &Report) -> Result<(), String>` (with
+`use tauri_plugin_template::tasks::Report`), and calls it with each step in words. In your plugin's
+setup (`app/backend/src/lib.rs`), after building the storage, start the runner:
+`tauri_plugin_template::task_runner::start(app, tasks::TASKS, storage.clone())`. The Settings'
+Background Tasks section lists your tasks; the placeholders of `app/backend/src/tasks.rs` are the
+template's example, replace them with your own.
+
+### Notifications need the notification plugin
+
+The Settings' Notifications section sends a test notification with Tauri's notification plugin: add
+`"@tauri-apps/plugin-notification": "^2"` to the `dependencies` of the root `package.json` (then
+`make install`). The Rust side (`tauri-plugin-notification`, the `notification:default` permission in
+`gorfou/backend/host/capabilities/template.json`) is in `gorfou/`. On Windows, notifications are only
+shown for an installed application.
+
+### Password protection and the data folder's relocation
+
+In your plugin's setup (`app/backend/src/lib.rs`), resolve the data folder with
+`tauri_plugin_template::relocation::resolve(&default_dir)`, manage a
+`relocation::DataFolder { default, state: Mutex::new(resolved) }`, build the storage with
+`AppStorage::new(data_dir).with_external("<your database file, without .json>")` and give
+`storage.security()` to your database: `data::open(&data_dir, security)` wraps your `Storage` in
+`storage::encrypted::EncryptedStorage::new(Box::new(storage), security)`. `Database::open` now
+finishes opening at its first use when the data is locked. `StorageError` and `AppStorageError` gain
+a `Locked` variant (match them non-exhaustively). The root `Cargo.toml` gains a
+`[profile.dev.package.argon2] opt-level = 3` (and `blake2`) so that the key derivation stays fast in
+debug builds. The Settings' General section and the unlock prompt come with `gorfou/`; the
+`template:default` permission grants the new commands. Details: the Encryption page.
+
+### Import and export need the dialog plugin
+
+The Settings' Import/Export uses Tauri's dialog plugin: add `"@tauri-apps/plugin-dialog": "^2"` to the
+`dependencies` of the root `package.json` (then `make install`). The Rust side (`tauri-plugin-dialog`,
+the `dialog:default` permission) is in `gorfou/`. The export format is `formatVersion` 2 and files of
+version 1 are still imported.
+
+### The themes have nine tokens and a gallery
+
+The theme tokens grow from four to nine (`--color-surface`, `--color-text-muted`, `--color-hover`,
+`--color-selected`, `--color-scrollbar` are new): an application theme (`themes` in
+`app/frontend/src/themes.ts`) must give a value to each, `missingTokens(theme)` lists what is missing.
+Pass the application's themes and its `themeExtension` (optional tokens, overrides and style rules,
+see the Themes page) in the customization (`themes`, `themeExtension`): `app/frontend/src/index.ts`'s
+`themes` export is no longer read.
+
+### The presets have a place in the sidebar
+
+Each preset saved in `presets.json` gains `showInSidebar`, `sidebarName` and `order`: a preset saved before is shown, unnamed, in its file position. Nothing to change by hand; a repository that replaced the `presets` settings section keeps its own component.
+
+### The Settings page has sections
+
+The template now lists eight settings sections (`general`, `presets`, `themes`, `import-export`,
+`sync`, `notifications`, `background-tasks`, `logs`), each a nested route of `/settings` with the
+Settings shell's sub-navigation. A repository that replaced the `settings` page's component keeps its
+layout (the nested routes then show nowhere unless its component has a `<RouterView />`); one that
+added a settings section with an identifier the template now uses must rename it. `createAppRouter`
+takes the sections as its second argument, before the history.
+
+### The List presets
+
+In your plugin's setup (`app/backend/src/lib.rs`), after opening the database, manage the template's
+storage: `app.manage(tauri_plugin_template::app_storage::AppStorage::new(data_dir))`. The presets
+are saved in `presets.json` of the data folder.
+
+### The template has a List page and its storage
+
+Add the application's data to your application folder: `data/structure.json` (the structure) and
+`data/mocks.json` (the mock elements), as `app/data/` does, and a `list` definition in your
+customization (`app/frontend/src/list.ts`). In `app/backend/`, add `serde_json = "1"` to
+`[dependencies]`, copy `src/data.rs` and `pub mod data;` of `src/lib.rs`, and open the database in
+your plugin's setup (`app.manage(Mutex::new(data::open(&dir)?))`). In `gorfou/backend/host`'s tests, nothing to do: they set `GORFOU_DATA_DIR`, which replaces the data
+folder. Without a `list` definition, the List page stays empty.
+
+Mock pictures: put the PNGs in `data/images/`, name them in the mocks (`images/<file>.png`), add
+`base64 = "0.22"` to `[dependencies]` and copy the `embed_images` function of `app/backend/build.rs`
+(plus the `IMAGES` and `resolve_images` parts of `src/data.rs`): the build embeds them and seeding
+turns them into `data:` addresses.
+
+### The application's backend depends on the template's plugin
+
+For the declaration of background tasks, add to `[dependencies]` in your application folder's
+`backend/Cargo.toml`:
+`tauri-plugin-template = { path = "../../gorfou/backend/plugin" }`. Declare your tasks as `TASKS` in
+a `tasks` module and check them in the setup of your plugin, as `app/backend/src/tasks.rs` does.
+
+### The template has routes
+
+Add Vue Router to your root `package.json`, in `dependencies`: `"vue-router": "^4"`, then run
+`pnpm install`. The template now has the pages `home`, `list`, `settings` and `about`, each with a
+route: a customization that hides `home` to show an added page must hide the three others too, and
+a test that mounts the application waits for the router (`await router.isReady()`).
+
+### The template has a logger
+
+Add the frontend side of the logger to your root `package.json`, in `dependencies`:
+`"@tauri-apps/plugin-log": "^2"`, then run `pnpm install`. Without it the frontend doesn't build.
+The backend's `tauri-plugin-log` is in the template's own `Cargo.toml` files.
+
+### Gorfou needs Node 26
+
+Set `"engines": { "node": ">=26.0.0" }` in your `package.json`: the Makefile and the CI read the
+Node version from it, so they stay on 24 until you do. Then install it, with `nvm install 26`, and
+run `pnpm install` again.
+
 ### The template's documentation has a Gorfou section
 
 Its published page `contributing/template.html` is split into pages under `gorfou/`, such as

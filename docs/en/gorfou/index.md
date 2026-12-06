@@ -15,7 +15,9 @@ Follow its pages in this order:
 What the template exposes, with usage examples:
 
 - [Pages and settings sections](./pages.md): add, hide and replace them.
+- [Themes](./themes.md): the tokens, the included themes and your own themes, tokens and styles.
 - [Backend commands](./backend.md): commands, Rust dependencies and capabilities.
+- [Logging](./logging.md): the logger of the backend and the frontend, and its levels.
 - [Tauri settings and window title](./tauri.md): the configuration, flavor overlays and the emoji.
 - [Application icons](./icons.md): the values file and the icon utility.
 - [Configuration](./configuration.md): the tools' and the documentation site's settings.

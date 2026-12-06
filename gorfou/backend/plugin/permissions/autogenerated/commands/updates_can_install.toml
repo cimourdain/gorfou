@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-updates-can-install"
+description = "Enables the updates_can_install command without any pre-configured scope."
+commands.allow = ["updates_can_install"]
+
+[[permission]]
+identifier = "deny-updates-can-install"
+description = "Denies the updates_can_install command without any pre-configured scope."
+commands.deny = ["updates_can_install"]

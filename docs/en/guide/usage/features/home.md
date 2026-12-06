@@ -1,6 +1,8 @@
 # Home
 
-Home is the screen %APP_NAME% opens on, and the only one it has today.
+Home is the screen %APP_NAME% opens on. The menu on the left, collapsed to its icons until the mouse
+is over it, leads to the other screens (List, which shows your elements, Settings, which has its sub-navigation, and About, which is still empty), and the
+breadcrumb above the screen shows where you are.
 
 ![The home screen after greeting Ada](../../images/starter-screen.png)
 

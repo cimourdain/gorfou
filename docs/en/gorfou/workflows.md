@@ -200,6 +200,25 @@ jobs:
 (`gorfou/scripts/workflows.test.mjs`). It reads the files without a YAML parser, so write the
 callers' `jobs`, `permissions`, `secrets` and `concurrency` as indented blocks, not between braces.
 
+## The Windows portable archive
+
+The release's `build-windows` job also attaches `<product name>_<version>_x64-portable.zip`: the
+release flavor's executable, the license and a `.portable` marker, in a folder named like the
+archive. It is made by `gorfou/scripts/portable-archive.mjs` after `tauri build`; your repository
+needs nothing for it. To make one by hand on Windows, after a build:
+
+```sh
+node gorfou/scripts/portable-archive.mjs --flavor local
+# Building the local portable archive of C:\work\my-app
+# Packing 3 files into My App - Local Build_1.2.3_x64-portable.zip
+# Wrote C:\work\my-app\target\release\bundle\portable\My App - Local Build_1.2.3_x64-portable.zip
+```
+
+`make build-win` does both. The name and the version come from the application folder's
+configuration (`productName` of the flavor, `mainBinaryName`) and `package.json`. Without the
+executable of the build, the script stops with a message and writes nothing. Users' view of the
+archive is in [Installation](../guide/usage/installation.md#portable-version).
+
 ## Release configuration
 
 `.release/release-please-config.json` is generated and committed: don't edit it. Your settings go in

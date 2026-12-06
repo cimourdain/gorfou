@@ -9,13 +9,21 @@ import identity from '../../app.identity.json' with { type: 'json' }
 import { templateSiteConfig } from './config'
 import { replaceIdentityPlaceholders } from './identityPlaceholders'
 
-const FAKE = { name: "Zed's $& App", packageName: 'zed-app', repository: 'zed-org/zed-repo' }
+const FAKE = {
+  name: "Zed's $& App",
+  packageName: 'zed-app',
+  identifier: 'org.zed.app',
+  repository: 'zed-org/zed-repo'
+}
 
 describe('replaceIdentityPlaceholders', () => {
   it('replaces every occurrence, taking the values literally', () => {
     expect(
-      replaceIdentityPlaceholders('%APP_NAME% %PACKAGE_NAME% %REPOSITORY% %APP_NAME%', FAKE)
-    ).toBe("Zed's $& App zed-app zed-org/zed-repo Zed's $& App")
+      replaceIdentityPlaceholders(
+        '%APP_NAME% %PACKAGE_NAME% %IDENTIFIER% %REPOSITORY% %APP_NAME%',
+        FAKE
+      )
+    ).toBe("Zed's $& App zed-app org.zed.app zed-org/zed-repo Zed's $& App")
   })
 
   it('leaves other percent-delimited words alone', () => {

@@ -30,7 +30,7 @@ doesn't: a command that can fail, and an argument of two words (`words_per_minut
 
 **1. Declare it**, at the end of `app/backend/src/commands.rs`, before `mod tests`:
 
-```rust
+````rust
 /// Estimates how long a text takes to read.
 ///
 /// The frontend calls it as `plugin:application|reading_time`. The text is the user's content: it
@@ -66,7 +66,7 @@ pub fn reading_time(text: &str, words_per_minute: usize) -> Result<usize, String
     log::debug!("Estimating a reading time");
     Ok(text.split_whitespace().count().div_ceil(words_per_minute))
 }
-```
+````
 
 Also name it in the file's docstring: ``Exports [`greet`] and [`reading_time`].``
 
@@ -207,6 +207,69 @@ export const customization: AppCustomization = {
 A speed of 0 shows `The estimate failed: the reading speed must be above 0` instead.
 
 ![The window showing the "Reading time" page: a made-up note about a garden club, 200 words per minute and the result "Reading time: 1 min."](./images/command-reading-time.png)
+
+## Telling the portable version
+
+The template's plugin has one command, `is_portable`, which says whether the application runs from
+the [Windows portable archive](./workflows.md#the-windows-portable-archive): the archive holds a
+`.portable` file next to the executable, which an installer never writes. Both forms keep their data
+in the same folder, which the identifier names. The frontend wrapper is exported by
+`@template/frontend`; for instance, to offer to see the release in place of an update:
+
+```ts
+import { isPortable } from '@template/frontend'
+
+if (await isPortable()) {
+  console.info('[application] Portable version: updates are made by hand')
+}
+```
+
+It resolves to `false` in an installed application and under `make run-dev`, and rejects when the
+`template:default` permission is not granted.
+
+## Background tasks
+
+The application declares its background tasks in one place, `TASKS` in
+`app/backend/src/tasks.rs`: Rust code, so that they don't depend on the window. The template holds
+the type, `BackgroundTask` of `tauri_plugin_template::tasks`: a `key` (lowercase letters,
+digits and dashes, unique), a `label`, a `description` and `run`, a function that receives a
+`report` function (call it with a step in words, such as "Step 1 of 3…") and returns
+`Result<(), String>`. The application ships two placeholders, a quick task and a long one. To add
+one:
+
+```rust
+// app/backend/src/tasks.rs
+BackgroundTask {
+    key: "clean-cache",
+    label: "Clean the cache",
+    description: "Removes the temporary files.",
+    run: clean_cache,
+},
+
+fn clean_cache(report: &Report) -> Result<(), String> {
+    report("Step 1 of 2: listing the files…");
+    // …
+    report("Step 2 of 2: removing them…");
+    Ok(())
+}
+```
+
+At startup the application checks the list and stops with a message naming the key when it is
+invalid or used twice:
+
+```text
+Two background tasks have the key "clean-cache": give each task its own key.
+```
+
+`tauri_plugin_template::task_runner` runs them: **one at a time**, in request order (a panic is a failed
+run, not a crash), at the request of the Settings page or of a schedule (once at a date, or every N
+minutes, hours, days or weeks; one missed while the application was closed runs once at the next
+start). The schedules (collection `task-schedules`) and the history (item `task-history`, kept for 1
+to 365 days, 5 by default, purged at start, hourly and on demand) go through `AppStorage`, so a
+password encrypts them. The runner emits the `template-tasks-changed` event with the whole state after every
+change; the frontend's `useTasksStore()` keeps it, and the commands are `tasks_state`, `task_run`,
+`task_schedule_put`, `task_schedule_remove`, `tasks_retention_set` and `tasks_purge`. The runner is
+started by your plugin's setup (`task_runner::start(app, tasks::TASKS, storage.clone())`).
 
 ## Backend dependencies
 

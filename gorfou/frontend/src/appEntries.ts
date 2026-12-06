@@ -7,7 +7,7 @@
  * Exports the `AppEntries` type, `APP_ENTRIES` and `useAppEntries`.
  */
 import { inject, type InjectionKey } from 'vue'
-import type { PageDefinition, SettingsSectionDefinition } from './entries'
+import type { PageDefinition, ResolvedMenu, SettingsSectionDefinition } from './entries'
 
 /** The lists the application shows, once customized. */
 export interface AppEntries {
@@ -15,6 +15,8 @@ export interface AppEntries {
   pages: readonly PageDefinition[]
   /** The settings sections, in order. */
   settingsSections: readonly SettingsSectionDefinition[]
+  /** The sidebar's menu: the pages of each group. */
+  menu: ResolvedMenu
 }
 
 /** The key the application provides its lists under. */

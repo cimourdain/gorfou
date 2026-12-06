@@ -8,7 +8,7 @@
   "type": "module",
   "packageManager": "pnpm@12.24.0",
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=26.0.0"
   },
   "scripts": {
     "dev": "vite",
@@ -33,15 +33,20 @@
   "dependencies": {
     "@application/frontend": "workspace:*",
     "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-log": "^2",
+    "@tauri-apps/plugin-notification": "^2.8.1",
     "@tauri-apps/plugin-opener": "^2",
     "@tauri-apps/plugin-updater": "^2",
     "@template/frontend": "workspace:*",
-    "vue": "^3.5.13"
+    "vue": "^3.5.13",
+    "vue-router": "^4.6.5"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@tauri-apps/cli": "^2",
+    "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.0.7",
     "@vue/test-utils": "^2.6.0",
     "eslint": "^10.16.0",

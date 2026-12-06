@@ -6,10 +6,13 @@
  *
  * Part of the template's frontend package, which a template update replaces.
  *
- * Exports the `AppEntry`, `PageDefinition`, `SettingsSectionDefinition`, `EntryCustomization` and
- * `AppCustomization` types, `AppEntryError` and `resolveEntries`.
+ * Exports the `AppEntry`, `PageDefinition`, `SettingsSectionDefinition`, `EntryCustomization`,
+ * `MenuDefinition`, `ResolvedMenu` and `AppCustomization` types, `AppEntryError`, `resolveEntries`
+ * and `resolveMenu`.
  */
 import type { Component } from 'vue'
+import type { ListDefinition } from './list/definition'
+import type { AppTheme, ThemeExtension } from './theme'
 
 /** What every page and settings section has. */
 export interface AppEntry {
@@ -22,6 +25,11 @@ export interface AppEntry {
   title: string
   /** The component it displays. */
   component: Component
+  /**
+   * Its icon in the sidebar: a component drawing an SVG in the text's color (see `svgIcon` of
+   * `icons.ts`). A page without one gets a circle.
+   */
+  icon?: Component
 }
 
 /** A page of the application. */
@@ -43,10 +51,37 @@ export interface EntryCustomization<T extends AppEntry> {
   replace?: Record<string, Partial<Omit<T, 'id'>>>
 }
 
+/**
+ * The sidebar's menu: which pages it lists, in which order and in which group. A page is named by
+ * its identifier, the template's or the repository's. A page left out has its route but no entry.
+ */
+export interface MenuDefinition {
+  /** The pages of the top group, in order. */
+  top: string[]
+  /** The pages of the bottom group, fixed at the bottom of the sidebar, in order. */
+  bottom?: string[]
+}
+
+/** The menu once resolved: the pages of each group, in order. */
+export interface ResolvedMenu {
+  /** The pages of the top group. */
+  top: readonly PageDefinition[]
+  /** The pages of the bottom group. */
+  bottom: readonly PageDefinition[]
+}
+
 /** Everything a repository changes in the template's lists. */
 export interface AppCustomization {
+  /** What the List page needs: the structure of the data and the list's definition. */
+  list?: ListDefinition
+  /** The sidebar's menu; without it, every page in order, Settings and About at the bottom. */
+  menu?: MenuDefinition
   /** The changes to the template's pages. */
   pages?: EntryCustomization<PageDefinition>
+  /** The application's own themes, listed after the template's. */
+  themes?: readonly AppTheme[]
+  /** The application's own tokens, overrides and style rules for the themes. */
+  themeExtension?: ThemeExtension
   /** The changes to the template's settings sections. */
   settingsSections?: EntryCustomization<SettingsSectionDefinition>
 }
@@ -134,4 +169,47 @@ export function resolveEntries<T extends AppEntry>(
   ]
   console.debug(`[template] The ${kind} list: ${resolved.map((entry) => entry.id).join(', ')}`)
   return resolved
+}
+
+/** The pages the sidebar fixes at the bottom when the repository declares no menu. */
+const DEFAULT_BOTTOM = ['settings', 'about']
+
+/**
+ * Resolves the sidebar's menu against the pages of the application.
+ *
+ * @param pages - the resolved page list.
+ * @param menu - the repository's menu, if any.
+ * @returns the pages of each group, in the menu's order. Without a menu, every page in order, with
+ * Settings and About in the bottom group.
+ * @throws {AppEntryError} when the menu names a page the application does not have (the message
+ * lists the identifiers it has), or names one twice.
+ * @example
+ * resolveMenu(pages, { top: ['home', 'list'], bottom: ['settings', 'about'] })
+ */
+export function resolveMenu(pages: readonly PageDefinition[], menu?: MenuDefinition): ResolvedMenu {
+  const byId = new Map(pages.map((page) => [page.id, page]))
+  const declared = menu ?? {
+    top: pages.map((page) => page.id).filter((id) => !DEFAULT_BOTTOM.includes(id)),
+    bottom: DEFAULT_BOTTOM.filter((id) => byId.has(id))
+  }
+  console.debug(
+    `[template] Resolving the menu: ${declared.top.length} top, ${declared.bottom?.length ?? 0} bottom`
+  )
+  const seen = new Set<string>()
+  const resolve = (group: string, ids: readonly string[]): PageDefinition[] =>
+    ids.map((id) => {
+      const page = byId.get(id)
+      if (!page) {
+        const list = pages.length > 0 ? pages.map((entry) => `"${entry.id}"`).join(', ') : 'none'
+        throw new AppEntryError(
+          `Unknown page "${id}" in the menu's "${group}": the application's page identifiers are ${list}.`
+        )
+      }
+      if (seen.has(id)) {
+        throw new AppEntryError(`The page "${id}" is twice in the menu: keep one entry.`)
+      }
+      seen.add(id)
+      return page
+    })
+  return { top: resolve('top', declared.top), bottom: resolve('bottom', declared.bottom ?? []) }
 }
