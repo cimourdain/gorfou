@@ -384,7 +384,9 @@ describe('ListPage', () => {
       await flushPromises()
       expect(collectionPut).toHaveBeenCalledWith('presets', 'only-e', {
         name: 'Only E',
-        state: expect.objectContaining({ search: '^e' })
+        state: expect.objectContaining({ search: '^e' }),
+        showInSidebar: true,
+        order: 0
       })
       expect(sidebar.items.value.presets).toEqual([
         { id: 'only-e', label: 'Only E', to: '/list/presets/only-e' }

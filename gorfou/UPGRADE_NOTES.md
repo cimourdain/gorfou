@@ -14,6 +14,10 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### The presets have a place in the sidebar
+
+Each preset saved in `presets.json` gains `showInSidebar`, `sidebarName` and `order`: a preset saved before is shown, unnamed, in its file position. Nothing to change by hand; a repository that replaced the `presets` settings section keeps its own component.
+
 ### The Settings page has sections
 
 The template now lists eight settings sections (`general`, `presets`, `themes`, `import-export`,

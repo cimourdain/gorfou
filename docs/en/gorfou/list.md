@@ -226,7 +226,11 @@ export const list: ListDefinition = { structure, searchedFields: ['title'], acti
 A preset is a named copy of the page's whole state (`ListState`), saved through the template's
 [storage](./storage.md) as the `presets` collection (`presets.json`). `createListSession(sidebar)`
 makes the session the application provides (`useListSession()` reads it): `presets`, `load()`, `save(name,
-state)`, `update(id, state)` and `remove(id)`, and `memory`, the List page's own state. A preset's id comes
+state)`, `update(id, state)`, `remove(id)`, `configure(id, { showInSidebar, sidebarName })` and
+`move(id, -1 | 1)`, and `memory`, the List page's own state. A preset also holds `showInSidebar` (shown
+unless `false`), an optional `sidebarName` and its `order`: the sidebar lists the shown presets in that
+order, under their sidebar name, and **Settings → Presets** (the template's `presets` settings section)
+changes them. A preset's id comes
 from its name (`presetId('Ada by size')` is `ada-by-size`), so saving an existing name replaces it.
 
 The isolation rule: the List page (`/list`) keeps its own state while the window is open, and a

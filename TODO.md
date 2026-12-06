@@ -235,41 +235,6 @@ note in `template/UPGRADE_NOTES.md`.
 
 ### 2.4 - Priority 4 — Settings and About
 
-#### Story SPM - Settings: Presets Management
-
-**Code:** template: `template/frontend/src/`, and `template/backend/plugin/` for what persisting the
-new preset fields needs. Repository: `docs/en/guide/usage/features/presets.md`.
-
-##### SPM-01 - Action - Build the Presets management page
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — a list with reordering and inline-renaming controls.
-- **Persisted data impact:** adds `showInSidebar` (boolean) and `sidebarName` (optional string) to
-  each entry of `presets.json` (Story LPR-03); both default to "shown"/unset for presets saved
-  before this task.
-- **Pre-requisites:** SET-01.
-- **Context:** `/settings/presets` is still an empty sub-page stub; List presets (Story LPR) exist
-  but can't yet be reordered, hidden from the sidebar or given a distinct sidebar name.
-- **Functional description:** Settings → Presets lists every saved preset in its current sidebar
-  order, each with a "Show in sidebar" toggle, ↑/↓ reorder buttons and an optional sidebar-only
-  display name (the preset's own name is unaffected).
-- **Functional requirements:**
-  - Toggling, reordering or renaming saves immediately; a page with no preset says so and links to
-    the List page.
-  - The first entry can't move further up, the last can't move further down.
-
-##### SPM-02 - Action - Wire the sidebar to this ordering
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — connects NAV-02's reserved slot to SPM-01's data.
-- **Pre-requisites:** SPM-01.
-- **Context:** the sidebar's Presets group (NAV-02) still shows presets in their raw storage
-  order, unfiltered by visibility.
-- **Functional description:** the sidebar's Presets group shows only the presets with "Show in
-  sidebar" on, in the configured order, using each one's sidebar name when set (else its own
-  name), live as Settings → Presets changes it.
-- **Technical details:** close out the Presets guide page (its stub) with its screenshot.
-
 #### Story THM - Settings: Themes
 
 **Code:** template: the tokens, included themes, gallery, previews and editor in

@@ -68,7 +68,9 @@ describe('createListSession', () => {
     await session.update('two', { ...state, search: 'y' })
     expect(collectionPut).toHaveBeenLastCalledWith('presets', 'two', {
       name: 'Two',
-      state: expect.objectContaining({ search: 'y' })
+      state: expect.objectContaining({ search: 'y' }),
+      showInSidebar: true,
+      order: 1
     })
     await expect(session.update('zzz', state)).rejects.toThrow('Unknown preset')
     await session.remove('one')
@@ -82,5 +84,104 @@ describe('createListSession', () => {
     await session.save('One', state)
     state.search = 'changed later'
     expect(session.presets.value[0].state.search).toBe('')
+  })
+
+  describe('the sidebar settings', () => {
+    const state = defaultsOf(null)
+    const item = (id: string, data: object) => ({
+      id,
+      modified: 1,
+      data: { name: id.toUpperCase(), state, ...data }
+    })
+
+    it('lists in the sidebar the shown presets, in their order, under their sidebar name', async () => {
+      vi.mocked(collectionGet).mockResolvedValue({
+        items: [
+          item('a', { order: 2 }),
+          item('b', { order: 0, sidebarName: 'Bee' }),
+          item('c', { order: 1, showInSidebar: false })
+        ],
+        deletions: []
+      })
+      const sidebar = createSidebar()
+      const session = createListSession(sidebar)
+      await session.load()
+      expect(session.presets.value.map((p) => p.id)).toEqual(['b', 'c', 'a'])
+      expect(sidebar.items.value.presets.map((i) => i.label)).toEqual(['Bee', 'A'])
+    })
+
+    it('treats a preset saved before these settings as shown, in file order', async () => {
+      vi.mocked(collectionGet).mockResolvedValue({
+        items: [item('x', {}), item('y', {})],
+        deletions: []
+      })
+      const session = createListSession(createSidebar())
+      await session.load()
+      expect(session.presets.value.map((p) => [p.id, p.showInSidebar, p.order])).toEqual([
+        ['x', true, 0],
+        ['y', true, 1]
+      ])
+    })
+
+    it('saves a toggle and a sidebar name at once, and an empty name clears it', async () => {
+      vi.mocked(collectionGet).mockResolvedValue({ items: [item('a', {})], deletions: [] })
+      const sidebar = createSidebar()
+      const session = createListSession(sidebar)
+      await session.load()
+      await session.configure('a', { sidebarName: ' Short ' })
+      expect(collectionPut).toHaveBeenLastCalledWith(
+        'presets',
+        'a',
+        expect.objectContaining({ sidebarName: 'Short', showInSidebar: true })
+      )
+      expect(sidebar.items.value.presets[0].label).toBe('Short')
+      await session.configure('a', { showInSidebar: false, sidebarName: '' })
+      expect(sidebar.items.value.presets).toEqual([])
+      expect(session.presets.value[0].name).toBe('A')
+      await expect(session.configure('zzz', {})).rejects.toThrow('Unknown preset')
+    })
+
+    it('moves a preset up or down, saving both, and not past either end', async () => {
+      vi.mocked(collectionGet).mockResolvedValue({
+        items: [item('a', { order: 0 }), item('b', { order: 1 }), item('c', { order: 2 })],
+        deletions: []
+      })
+      const sidebar = createSidebar()
+      const session = createListSession(sidebar)
+      await session.load()
+      await session.move('c', -1)
+      expect(session.presets.value.map((p) => p.id)).toEqual(['a', 'c', 'b'])
+      expect(sidebar.items.value.presets.map((i) => i.id)).toEqual(['a', 'c', 'b'])
+      expect(collectionPut).toHaveBeenCalledWith(
+        'presets',
+        'c',
+        expect.objectContaining({ order: 1 })
+      )
+      expect(collectionPut).toHaveBeenCalledWith(
+        'presets',
+        'b',
+        expect.objectContaining({ order: 2 })
+      )
+      vi.mocked(collectionPut).mockClear()
+      await session.move('a', -1)
+      await session.move('b', 1)
+      expect(collectionPut).not.toHaveBeenCalled()
+    })
+
+    it('puts a new preset last and keeps the settings of a replaced one', async () => {
+      vi.mocked(collectionGet).mockResolvedValue({
+        items: [item('a', { order: 5, sidebarName: 'Aye', showInSidebar: false })],
+        deletions: []
+      })
+      const session = createListSession(createSidebar())
+      await session.load()
+      await session.save('B', state)
+      expect(session.presets.value.map((p) => [p.id, p.order])).toEqual([
+        ['a', 5],
+        ['b', 6]
+      ])
+      await session.save('a', state)
+      expect(session.presets.value[0]).toMatchObject({ sidebarName: 'Aye', showInSidebar: false })
+    })
   })
 })

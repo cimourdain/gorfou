@@ -64,6 +64,7 @@ console.debug(`[template] Showing the settings with ${settingsSections.length} s
 }
 .settings-body {
   display: flex;
+  min-width: 0;
   align-items: flex-start;
   gap: 24px;
 }

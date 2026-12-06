@@ -357,6 +357,10 @@ user request, it is added to the section of its topic (and removed from the ques
   template provides none.
 - **Invalid searches** (2026-12-05): an invalid search expression shows no result and is flagged,
   in the List page and the logs alike.
+- **Presets' order** (2026-12-06): the sidebar order of the presets is persisted as an `order` number
+  in each preset's data (`showInSidebar` and `sidebarName` come with it), not by the position in
+  `presets.json`: a collection is a set of items, with no order of its own. A preset saved before
+  these fields is shown, unnamed, in its file position.
 
 ## 5. Themes
 
