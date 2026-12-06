@@ -17,6 +17,7 @@ import HomePage from './pages/HomePage.vue'
 import ListPage from './pages/ListPage.vue'
 import SettingsEmptySection from './pages/SettingsEmptySection.vue'
 import SettingsGeneral from './pages/SettingsGeneral.vue'
+import SettingsNotifications from './pages/SettingsNotifications.vue'
 import SettingsImportExport from './pages/SettingsImportExport.vue'
 import SettingsThemes from './pages/SettingsThemes.vue'
 import SettingsPresets from './pages/SettingsPresets.vue'
@@ -37,7 +38,7 @@ export const templateSettingsSections: readonly SettingsSectionDefinition[] = Ob
   { id: 'themes', title: 'Themes', component: SettingsThemes },
   { id: 'import-export', title: 'Import/Export', component: SettingsImportExport },
   { id: 'sync', title: 'Sync', component: SettingsEmptySection },
-  { id: 'notifications', title: 'Notifications', component: SettingsEmptySection },
+  { id: 'notifications', title: 'Notifications', component: SettingsNotifications },
   { id: 'background-tasks', title: 'Background Tasks', component: SettingsEmptySection },
   { id: 'logs', title: 'Logs', component: SettingsEmptySection }
 ])

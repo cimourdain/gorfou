@@ -47,6 +47,8 @@ tauri-plugin-application = { workspace = true }
 log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# The Settings' test notification (permission `notification:default`).
+tauri-plugin-notification = "2"
 
 # The mock runtime of the tests, which call commands as the frontend does.
 [dev-dependencies]

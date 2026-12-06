@@ -41,6 +41,12 @@ Use `make run-dev`. It runs `node gorfou/scripts/tauri.mjs dev --flavor dev`, wh
 application folder's configuration and the dev flavor's. Running `pnpm tauri dev` on its own passes
 neither, so it fails: the template's Tauri configuration has no identifier.
 
+### Notifications under `make run-dev`
+
+The Settings' test notification works from `make run-dev` on Linux and macOS. On **Windows**, the
+notification plugin only shows notifications for an **installed** application: a development run or
+an unpacked build shows none, and the page reports the notification as sent all the same.
+
 ### Showing the icon in the Linux dash
 
 `make run-dev` runs a bare binary, so on Linux the desktop (GNOME's Dash, for instance) shows a

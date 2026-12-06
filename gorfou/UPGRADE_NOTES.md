@@ -14,6 +14,14 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### Notifications need the notification plugin
+
+The Settings' Notifications section sends a test notification with Tauri's notification plugin: add
+`"@tauri-apps/plugin-notification": "^2"` to the `dependencies` of the root `package.json` (then
+`make install`). The Rust side (`tauri-plugin-notification`, the `notification:default` permission in
+`gorfou/backend/host/capabilities/template.json`) is in `gorfou/`. On Windows, notifications are only
+shown for an installed application.
+
 ### Password protection and the data folder's relocation
 
 In your plugin's setup (`app/backend/src/lib.rs`), resolve the data folder with

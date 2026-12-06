@@ -235,36 +235,6 @@ note in `template/UPGRADE_NOTES.md`.
 
 ### 2.4 - Priority 4 — Settings and About
 
-#### Story NOT - Settings: Notifications
-
-**Code:** template: the page in `template/frontend/src/`; the notification plugin is wired in
-`template/backend/host/` (`Cargo.toml`, `src/lib.rs`, `capabilities/`). Repository: its JavaScript
-package in the root `package.json`; `docs/en/guide/usage/features/notifications.md`.
-
-##### NOT-01 - Action - Add the Notifications page with a dummy trigger
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — one page wired to `tauri-plugin-notification`'s
-  documented permission flow.
-- **Pre-requisites:** SET-01.
-- **Context:** `/settings/notifications` is still an empty stub; the app has no notification
-  capability yet.
-- **Functional description:** Settings → Notifications has one "Send a test notification" button;
-  it checks/requests the OS notification permission, then shows a native notification with
-  placeholder text ("`<app name>` — Test notification" / "This is a dummy notification."),
-  reporting whether it was sent.
-- **Functional requirements:**
-  - If permission is denied, the button's area explains it instead of silently doing nothing.
-  - The notification capability is declared in the app's Tauri capabilities file.
-- **Technical details:** `tauri-plugin-notification`'s `isPermissionGranted()` /
-  `requestPermission()` / `sendNotification()`. Note, where relevant (e.g. the local-usage docs),
-  that Windows only shows notifications for an **installed** app, not a `dev`/local run, per the
-  plugin's own documented limitation. Close out the Notifications guide page (its stub) with
-  its screenshot.
-- **Out of scope:** any notification preference beyond this single test button (e.g. per-event
-  toggles) — this page is a placeholder a concrete project extends with its own notification
-  settings.
-
 #### Story BGT - Settings: Background Tasks
 
 Ships a generic background task runner — one task at a time, schedulable, with a history. The

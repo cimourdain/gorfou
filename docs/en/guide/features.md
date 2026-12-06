@@ -10,6 +10,8 @@
   optional password that encrypts everything the application saves, asked at every start.
 - [Presets](./usage/features/presets.md), [Themes](./usage/features/themes.md) and
   [Import/Export](./usage/features/import-export.md) (an export can be protected by a password of its own).
+- [Notifications](./usage/features/notifications.md): a button that sends a test notification, to check
+  that the application can notify you.
 - [Windows portable version](./usage/installation.md#portable-version): a `.zip` to unpack and run,
   with no installation, next to the Windows installers.
 
@@ -17,7 +19,6 @@
 
 None of these can be used yet:
 
-- [Notifications](./usage/features/notifications.md)
 - [Background Tasks](./usage/features/background-tasks.md)
 - [Logs](./usage/features/logs.md)
 - [About](./usage/features/about.md)
