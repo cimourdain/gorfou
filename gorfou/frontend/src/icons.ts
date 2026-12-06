@@ -4,8 +4,7 @@
  *
  * Part of the template's frontend package, which a template update replaces.
  *
- * Exports `svgIcon`, the template's icons (`HomeIcon`, `ListIcon`, `SettingsIcon`, `AboutIcon`,
- * `MenuIcon`) and `DefaultIcon`, which an entry without an icon gets.
+ * Exports `svgIcon`, the template's icons (`HomeIcon`, `ListIcon`, `SettingsIcon`, `AboutIcon`) and `DefaultIcon`, which an entry without an icon gets.
  */
 import { defineComponent, h, type Component } from 'vue'
 
@@ -64,7 +63,5 @@ export const AboutIcon = svgIcon('about', [
   'M12 16v-4',
   'M12 8h.01'
 ])
-/** Three bars: the sidebar's toggle. */
-export const MenuIcon = svgIcon('menu', ['M4 6h16', 'M4 12h16', 'M4 18h16'])
 /** A circle: what an entry without an icon gets. */
 export const DefaultIcon = svgIcon('default', ['M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z'])

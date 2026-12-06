@@ -90,7 +90,6 @@ describe('the collapsible sidebar', () => {
     const { root } = await mountAt()
     const nav = root.querySelector('nav')
     expect(nav?.classList.contains('collapsed')).toBe(true)
-    expect(root.querySelector('.sidebar-toggle')?.getAttribute('aria-expanded')).toBe('false')
     const entries = [...root.querySelectorAll('nav a[data-page]')]
     expect(entries).toHaveLength(4)
     for (const entry of entries) {
@@ -99,19 +98,40 @@ describe('the collapsible sidebar', () => {
     }
   })
 
-  it('expands and collapses on a click of its menu item, whatever the page', async () => {
-    const { root } = await mountAt({}, '/about')
-    const toggle = root.querySelector<HTMLButtonElement>('.sidebar-toggle')
-    toggle?.click()
-    await flushPromises()
-    expect(root.querySelector('nav')?.classList.contains('collapsed')).toBe(false)
-    expect(toggle?.getAttribute('aria-expanded')).toBe('true')
-    toggle?.click()
-    await flushPromises()
-    expect(root.querySelector('nav')?.classList.contains('collapsed')).toBe(true)
+  it('has no menu button: nothing to click expands it', async () => {
+    const { root } = await mountAt()
+    expect(root.querySelector('nav button')).toBeNull()
+    expect(root.querySelector('nav')?.firstElementChild?.tagName).toBe('UL')
   })
 
-  it('does not toggle when a page is chosen', async () => {
+  it('expands while the mouse is over it, and collapses when it leaves', async () => {
+    const { root } = await mountAt({}, '/about')
+    const nav = root.querySelector('nav') as HTMLElement
+    nav.dispatchEvent(new MouseEvent('mouseenter'))
+    await flushPromises()
+    expect(nav.classList.contains('collapsed')).toBe(false)
+    nav.dispatchEvent(new MouseEvent('mouseleave'))
+    await flushPromises()
+    expect(nav.classList.contains('collapsed')).toBe(true)
+  })
+
+  it('also expands while it holds the keyboard focus, until the focus leaves it', async () => {
+    const { root } = await mountAt()
+    const nav = root.querySelector('nav') as HTMLElement
+    const [first, second] = [...nav.querySelectorAll('a')] as HTMLAnchorElement[]
+    nav.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await flushPromises()
+    expect(nav.classList.contains('collapsed')).toBe(false)
+    nav.dispatchEvent(new FocusEvent('focusout', { relatedTarget: second ?? null, bubbles: true }))
+    await flushPromises()
+    expect(nav.classList.contains('collapsed')).toBe(false)
+    nav.dispatchEvent(new FocusEvent('focusout', { relatedTarget: null, bubbles: true }))
+    await flushPromises()
+    expect(nav.classList.contains('collapsed')).toBe(true)
+    expect(first).toBeDefined()
+  })
+
+  it('stays collapsed when a page is chosen with no hover', async () => {
     const { root, router } = await mountAt()
     root.querySelector<HTMLAnchorElement>('a[data-page="list"]')?.click()
     await flushPromises()
@@ -168,7 +188,7 @@ describe('the presets group', () => {
     const { root, sidebar } = await withPresets()
     sidebar.setItems('presets', [{ id: 'recent', label: 'Recent', to: '/list' }])
     await flushPromises()
-    root.querySelector<HTMLButtonElement>('.sidebar-toggle')?.click()
+    root.querySelector('nav')?.dispatchEvent(new MouseEvent('mouseenter'))
     await flushPromises()
     const group = root.querySelector('[data-group="presets"]')
     expect(group?.querySelector('h2')?.textContent).toBe('Presets')

@@ -130,19 +130,20 @@ on a page even when `home` is hidden. The router keeps its addresses in the wind
 ## The sidebar
 
 The sidebar is always visible, beside the page. It is **collapsed by default**: only the icon of
-each page shows. Its first item, the menu button (three bars), expands it to show the titles, and
-collapses it again; choosing a page doesn't change it. Each page has an `icon`, a component drawing
-an SVG in the text's color: `svgIcon(name, paths)` makes one from the paths of a 24 by 24 drawing,
-as the reports example above does. A page without an `icon` gets a circle. The title stays the
-link's tooltip and its name for screen readers when collapsed.
+each page shows. It expands, over the page without moving it, **while the mouse is over it** (or
+while it holds the keyboard's focus), showing the titles, and collapses when the mouse leaves.
+Choosing a page doesn't change it. Each page has an `icon`, a component drawing an SVG in the
+text's color: `svgIcon(name, paths)` makes one from the paths of a 24 by 24 drawing, as the reports
+example above does. A page without an `icon` gets a circle. The title stays the link's tooltip and
+its name for screen readers when collapsed.
 
-![The window with the expanded sidebar: the menu button, Home, List, then Settings and About at the bottom, each with its icon](./images/sidebar-expanded.png)
+![The window with the sidebar expanded under the mouse: Home and List, then Settings and About at the bottom, each with its icon](./images/sidebar-expanded.png)
 
 The sidebar links to every page of the resolved list, in order, and marks the current one: it
 follows `add`, `hide` and `replace` (a replaced `title` is the link's text) with no change.
 **Settings and About are fixed at the bottom**, below the other pages, whatever the order. The
 template reserves a **Presets** group under List, where the List's presets (Story LPR) will appear;
-it shows nothing while it has no item, only when the sidebar is expanded, and is hidden with its
+it shows nothing while it has no item, only while the sidebar is expanded, and is hidden with its
 page. A component gives a group its items with `useSidebar()`:
 
 ```ts
