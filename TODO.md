@@ -235,42 +235,6 @@ note in `template/UPGRADE_NOTES.md`.
 
 ### 2.4 - Priority 4 — Settings and About
 
-#### Story SET - Settings Shell and General Page
-
-**Code:** template: the shell and the sections list in `template/frontend/src/`. Repository: the
-application's changes to the sections in `app/frontend/src/`; `docs/en/guide/`.
-
-##### SET-01 - Action - Add the Settings sub-navigation
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — nested routing, no page content beyond stubs.
-- **Pre-requisites:** none (NAV-03 is done: the shell and the theme tokens).
-- **Context:** `/settings` is a single empty placeholder route so far (Story NAV).
-- **Functional description:** opening Settings shows its own sub-navigation (General, Presets,
-  Themes, Import/Export, Sync, Notifications, Background Tasks, Logs), defaulting to General.
-- **Functional requirements:**
-  - Each sub-page is its own nested route (`/settings/general`, `/settings/presets`,
-    `/settings/themes`, `/settings/import-export`, `/settings/sync`, `/settings/notifications`,
-    `/settings/background-tasks` — itself holding a further nested per-task route,
-    `/settings/background-tasks/:key`, Story BGT —, `/settings/logs`), filled in by Stories SET
-    (General), SPM, THM, IEX, SYN, CPP (General's configuration path/password section), NOT, BGT, LOG
-    respectively.
-  - The sections come from the template's sections list: a repository adds, hides or replaces one. Settings
-    opens on the first section shown when General is hidden.
-  - The documentation's customization examples gain hiding and replacing a settings section, run as
-    written with screenshots: the template had no section to name when they were first written.
-
-##### SET-02 - Action - Add the empty General sub-page
-
-- **Type:** Feature.
-- **Agent:** small/fast model / low effort — intentionally empty, per the request.
-- **Pre-requisites:** SET-01.
-- **Context:** the request specifies General as empty for now.
-- **Functional description:** `/settings/general` renders inside the Settings shell with no
-  content beyond it, reserved for future settings.
-- **Functional requirements:**
-  - Replace the "Settings" stub's General part with a short note and screenshot.
-
 #### Story SPM - Settings: Presets Management
 
 **Code:** template: `template/frontend/src/`, and `template/backend/plugin/` for what persisting the

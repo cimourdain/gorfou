@@ -14,6 +14,15 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### The Settings page has sections
+
+The template now lists eight settings sections (`general`, `presets`, `themes`, `import-export`,
+`sync`, `notifications`, `background-tasks`, `logs`), each a nested route of `/settings` with the
+Settings shell's sub-navigation. A repository that replaced the `settings` page's component keeps its
+layout (the nested routes then show nowhere unless its component has a `<RouterView />`); one that
+added a settings section with an identifier the template now uses must rename it. `createAppRouter`
+takes the sections as its second argument, before the history.
+
 ### The List presets
 
 In your plugin's setup (`app/backend/src/lib.rs`), after opening the database, manage the template's

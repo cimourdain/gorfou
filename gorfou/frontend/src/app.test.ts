@@ -106,7 +106,7 @@ describe('createTemplateApp', () => {
   })
 
   it("adds the repository's settings sections", () => {
-    const section = { id: 'sync', title: 'Sync', component: page('Sync') }
+    const section = { id: 'account', title: 'Account', component: page('Account') }
     const { settingsSections } = createTemplateApp({ settingsSections: { add: [section] } })
     expect(settingsSections).toEqual([...templateSettingsSections, section])
   })
@@ -130,7 +130,7 @@ describe('createTemplateApp', () => {
   })
 
   it('fails clearly on an unknown identifier', () => {
-    expect(() => createTemplateApp({ settingsSections: { hide: ['general'] } })).toThrow(
+    expect(() => createTemplateApp({ settingsSections: { hide: ['unknown'] } })).toThrow(
       AppEntryError
     )
     expect(() => createTemplateApp({ pages: { hide: ['hom'] } })).toThrow(

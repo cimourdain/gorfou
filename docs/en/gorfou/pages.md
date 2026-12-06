@@ -4,7 +4,7 @@ The application is built from two lists, its **pages** and its **settings sectio
 has a stable identifier (`id`: lowercase letters, digits and dashes, starting with a letter), a
 `title` and the `component` it shows. The template's lists are in
 `gorfou/frontend/src/templateEntries.ts`: the pages `home`, `list`, `settings` and
-`about`: `list` shows the application's elements (see [The List page and its data](./list.md)), the others stay empty until their own Story fills them in, and there is no settings section yet. Each page has a
+`about`: `list` shows the application's elements (see [The List page and its data](./list.md)), `settings` is the [Settings shell](#the-settings-shell), `about` stays empty until its own Story fills it in. The template's settings sections are `general`, `presets`, `themes`, `import-export`, `sync`, `notifications`, `background-tasks` and `logs`, empty until their own Story fills them in. Each page has a
 [route](#routes).
 
 `app/frontend/src/customization.ts` holds the application's changes to each list. Here it replaces
@@ -21,7 +21,7 @@ the [examples](#examples-of-customization) show.
   invalid identifier.
 
 A component reads the resolved lists with `useAppEntries()`: the navigation (Story NAV) and the
-Settings sub-navigation (Story SET) build their routes and entries from them, so that an added,
+Settings sub-navigation (the Settings shell) build their routes and entries from them, so that an added,
 hidden or replaced entry needs no change to them.
 
 ## Examples of customization
@@ -118,14 +118,27 @@ With `add` alone, the list is the template's pages then `reports`, and the windo
 
 ## Routes
 
-Each page has one route, made from the resolved list: `home` is `/`, `settings` is
-`/settings/general` (`/settings` redirects to it) and any other page is `/<id>`, such as `/list`,
+Each page has one route, made from the resolved list: `home` is `/` and any other page is `/<id>`, such as `/list`,
 `/about` or `/reports`. An addition, a replacement or a hidden page needs no other change: a hidden
 page has no route, and an unknown address leads to the first page left, so the application opens
 on a page even when `home` is hidden. The router keeps its addresses in the window's hash.
-`pagePath(id)` gives a page's address and `createAppRouter(pages)` builds the router, which
+`pagePath(id)` gives a page's address and `createAppRouter(pages, settingsSections)` builds the router, which
 `@template/frontend` exports; in a component, link to a page with
 `<RouterLink :to="pagePath('list')">`.
+
+The settings page, `/settings`, nests one route per settings section, `/settings/<id>` (such as
+`/settings/general`), and redirects to the first section shown, so it opens on General, or on the
+first section left when General is hidden.
+
+## The settings shell
+
+The `settings` page shows a sub-navigation of the settings sections, in order, and the section of
+the address beside it: its title, then its component. Each section is a route of its own, which the
+breadcrumb names with the section's title (`Home / Settings / Themes`). The sections come from the
+resolved list, so an application adds, hides or replaces one with `settingsSections` (see below)
+with no other change.
+
+![The Settings page: the sub-navigation of the eight sections with General selected, and its empty content](./images/settings-shell.png)
 
 ## The sidebar
 
@@ -185,20 +198,22 @@ doesn't have, such as a page you hid, or one named twice, stops the application 
 
 Every page shows a breadcrumb above its content: the pages that lead to it, from Home. Each item
 is a link except the last, which is the current page. Home shows `Home`; List shows
-`Home / List`; the settings show `Home / Settings / General`, where Home and Settings are links. An
+`Home / List`; the settings show `Home / Settings / General` (or another section's title), where Home and Settings are links. An
 added page shows `Home / <its title>`, with the title you gave it; with `home` hidden, the
 breadcrumb starts at the page. Nothing is shown when every page is hidden.
 
-![The window on the settings: the breadcrumb "Home / Settings / General", with Home and Settings as links](./images/breadcrumb-settings.png)
+![The window on the Themes settings: the breadcrumb "Home / Settings / Themes", with Home and Settings as links](./images/breadcrumb-settings.png)
 
 A sub-page is the second segment of an address. Its name is the route's `meta.title`, or the
 segment with a capital letter (`dark-mode` gives `Dark mode`).
 
-### Add a settings section
+### Add, hide and replace settings sections
 
-The template has no settings page yet (Story SET), so adding a section changes nothing on screen by
-itself. A component reads the sections with `useAppEntries()`; here a page of the application shows
-them, in place of the home page.
+`settingsSections` takes the same `add`, `hide` and `replace` as the pages, with the identifiers of
+the **template's** sections (`general`, `presets`, `themes`, `import-export`, `sync`,
+`notifications`, `background-tasks`, `logs`). The example below adds an Account section, hides Sync
+and replaces the title and the component of Logs. The shell's sub-navigation and routes follow, and
+`/settings` still opens on the first section shown.
 
 ```vue
 <!-- app/frontend/src/pages/AccountSection.vue -->
@@ -213,23 +228,14 @@ console.debug('[application] Showing the account section')
 ```
 
 ```vue
-<!-- app/frontend/src/pages/PreferencesPage.vue -->
+<!-- app/frontend/src/pages/JournalSection.vue -->
 <script setup lang="ts">
-/** A page showing every settings section under its title. Exports the component as the default. */
-import { useAppEntries } from '@template/frontend'
-
-const { settingsSections } = useAppEntries()
-console.debug(`[application] Showing ${settingsSections.length} settings section(s)`)
+/** A settings section replacing the logs: a made-up journal. Exports the component as the default. */
+console.debug('[application] Showing the journal section')
 </script>
 
 <template>
-  <main>
-    <h1>Preferences</h1>
-    <section v-for="section in settingsSections" :key="section.id">
-      <h2>{{ section.title }}</h2>
-      <component :is="section.component" />
-    </section>
-  </main>
+  <p>No entry in the journal yet.</p>
 </template>
 ```
 
@@ -238,30 +244,25 @@ console.debug(`[application] Showing ${settingsSections.length} settings section
 /** The application's changes to the template's lists. Exports `customization`. */
 import type { AppCustomization } from '@template/frontend'
 import AccountSection from './pages/AccountSection.vue'
-import PreferencesPage from './pages/PreferencesPage.vue'
+import JournalSection from './pages/JournalSection.vue'
 
-/** Adds a settings section, and shows the sections in place of the home page. */
+/** Adds a section, hides Sync and replaces Logs. */
 export const customization: AppCustomization = {
-  pages: {
-    replace: { home: { title: 'Preferences', component: PreferencesPage } }
-  },
   settingsSections: {
-    add: [{ id: 'account', title: 'Account', component: AccountSection }]
+    add: [{ id: 'account', title: 'Account', component: AccountSection }],
+    hide: ['sync'],
+    replace: { logs: { title: 'Journal', component: JournalSection } }
   }
 }
 ```
 
-![The window showing the "Preferences" heading, then the "Account" section with a made-up account](./images/customization-add-settings-section.png)
+![The Settings page on the Account section: the sub-navigation without Sync, Logs renamed Journal and Account last, with a made-up account](./images/customization-add-settings-section.png)
 
-### Hide or replace a settings section
-
-`settingsSections.hide` and `settingsSections.replace` take the identifiers of the **template's**
-sections, in the same form as for pages. The template has no settings section yet, so today there is
-none to hide or replace, and naming one stops the application. For instance,
-`settingsSections: { hide: ['account'] }` fails with:
+A mistake stops the application with an `AppEntryError`: for instance
+`settingsSections: { hide: ['account'] }` (a section of yours, not the template's) fails with:
 
 ```text
-AppEntryError: Unknown settings section "account" in "hide": the template's settings section identifiers are none.
+AppEntryError: Unknown settings section "account" in "hide": the template's settings section identifiers are "general", "presets", "themes", "import-export", "sync", "notifications", "background-tasks", "logs".
 ```
 
 To remove or change a section of your own, edit its entry in `add`.

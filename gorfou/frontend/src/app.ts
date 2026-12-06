@@ -53,7 +53,7 @@ export function createTemplateApp(
     ),
     menu: Object.freeze(resolveMenu(pages, customization.menu))
   })
-  const router = createAppRouter(entries.pages, history)
+  const router = createAppRouter(entries.pages, entries.settingsSections, history)
   const app = createApp(TemplateShell)
   app.provide(APP_ENTRIES, entries)
   const sidebar = createSidebar()

@@ -91,8 +91,8 @@ console.debug(`[template] Showing the sidebar with ${menu.top.length + menu.bott
             :to="pagePath(page.id)"
             :data-page="page.id"
             :title="page.title"
-            active-class=""
-            exact-active-class="sidebar-active"
+            active-class="sidebar-active"
+            exact-active-class=""
             aria-current-value="page"
           >
             <component :is="page.icon ?? DefaultIcon" />
