@@ -116,6 +116,7 @@ onBeforeUnmount(() => {
 .popover-menu-trigger:hover,
 .popover-menu-trigger--open {
   border-color: var(--color-accent);
+  background: var(--color-hover);
 }
 .popover-menu-trigger--active,
 .popover-menu-trigger--active:hover {
@@ -130,7 +131,7 @@ onBeforeUnmount(() => {
   padding: 12px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: var(--color-background);
+  background: var(--color-surface);
   color: var(--color-text);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--color-text) 25%, transparent);
 }

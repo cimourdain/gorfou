@@ -376,7 +376,7 @@ the plugin (`sqlite`, `postgres`), tested by `make tests` (the PostgreSQL ones o
 
 ## Persisted data
 
-**Today the app persists two files in the data directory.** `presets.json` holds the List presets (each with its state, its `showInSidebar`, optional `sidebarName` and `order`), saved through `AppStorage` (see [Saving data](../gorfou/storage.md)), and `elements.json` the elements of the List
+**Today the app persists these files in the data directory** (`theme.json` and `custom-themes.json` hold the theme in use and the custom themes, see [Theme tokens](#theme-tokens)). `presets.json` holds the List presets (each with its state, its `showInSidebar`, optional `sidebarName` and `order`), saved through `AppStorage` (see [Saving data](../gorfou/storage.md)), and `elements.json` the elements of the List
 page (the application's own data, in the database its folder chooses: here the template's JSON
 implementation), with each element's modification date and the records of deleted elements. It is
 filled with the mock elements of `app/data/mocks.json` when empty (their pictures, `app/data/images/`, are embedded by `app/backend/build.rs` and stored as `data:` addresses), and a file that doesn't match the
@@ -481,24 +481,31 @@ coding agents alike. Parts of the initial scaffold don't meet them yet.
 
 ## Theme tokens
 
-Components read every color from a CSS custom property, never a literal value: Story THM swaps
-the values to retheme the application, and extends this set. The properties are defined once, in
-`gorfou/frontend/src/theme.css`, which the application's shell imports, with the values of the
-default theme, Catppuccin Frappé:
+Components read every color from a CSS custom property, never a literal value: a theme swaps the
+values (see [Themes](../gorfou/themes.md)). The properties are defined once, in
+`gorfou/frontend/src/theme.css`, which the application's shell imports, with the values of the default
+theme, Catppuccin Frappé; the theme in use sets them on the document's root element
+(`themeStore.ts`):
 
-| Token                | Used for                                         | Default   |
-| -------------------- | ------------------------------------------------ | --------- |
-| `--color-background` | The window's and the pages' background           | `#303446` |
-| `--color-text`       | The text                                         | `#c6d0f5` |
-| `--color-accent`     | Links, the current page and what can be acted on | `#8caaee` |
-| `--color-border`     | The lines between areas and around controls      | `#51576d` |
+| Token                | Used for                                                            | Default   |
+| -------------------- | ------------------------------------------------------------------- | --------- |
+| `--color-background` | The window's and the pages' background                              | `#303446` |
+| `--color-surface`    | What stands out of the background: cards, rows, panels, the sidebar | `#292c3c` |
+| `--color-text`       | The text                                                            | `#c6d0f5` |
+| `--color-text-muted` | Secondary text: placeholders, hints, disabled controls              | `#a5adce` |
+| `--color-accent`     | Links, the current page and what can be acted on                    | `#8caaee` |
+| `--color-border`     | The lines between areas and around controls                         | `#51576d` |
+| `--color-hover`      | A control or an item under the pointer                              | `#414559` |
+| `--color-selected`   | The current item of a list or a navigation                          | `#51576d` |
+| `--color-scrollbar`  | The scrollbars' thumb                                               | `#626880` |
 
-A theme gives a value to each of these tokens (`THEME_TOKENS` of `gorfou/frontend/src/theme.ts`),
-with an identifier, a name and a light or dark scheme (`AppTheme`); `missingTokens(theme)` lists
-those it forgot. The application declares its own themes in `app/frontend/src/themes.ts`: here
-"Gruvbox Light" (`gruvbox-light`), from Gruvbox's published light palette, whose test fails when a
-token has no value.
+A theme gives a value to each token (`THEME_TOKENS` of `gorfou/frontend/src/theme.ts`), with an
+identifier, a name and a light or dark scheme (`AppTheme`); the twelve included themes are in
+`themes.ts`, one definition each, and a test checks that each gives a color to every token with a
+readable text. An application adds themes, tokens (`--app-…`), overrides and style rules in its
+folder (`ThemeExtension`, checked at start by `checkExtension`). Every theme is previewed by
+`ThemePreview.vue` on mock Home, List and Settings pages. The choice and the custom themes are saved
+as `theme.json` and `custom-themes.json`.
 
-A test (`gorfou/frontend/src/theme.test.ts`) checks the values, that every variable a component
-reads is defined and every one defined is read, and that no component writes a color. The theme
-previews of Story THM are not built yet: they will show each page with these tokens.
+A test (`gorfou/frontend/src/theme.test.ts`) checks the default values, that every variable a
+component reads is defined and every one defined is read, and that no component writes a color.

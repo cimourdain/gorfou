@@ -90,9 +90,11 @@ console.debug(`[template] Showing the settings with ${settingsSections.length} s
 }
 .settings-nav a:hover {
   border-color: var(--color-border);
+  background: var(--color-hover);
 }
 .settings-nav a.settings-nav-active {
   border-color: var(--color-accent);
+  background: var(--color-selected);
   color: var(--color-accent);
   font-weight: 700;
 }

@@ -1,23 +1,36 @@
 /*
  * The theme's tokens: the CSS custom properties every color of the application reads, so that a
- * theme only swaps their values (Story THM). Components never write a color: they use these
- * variables. The values are those of the default theme, Catppuccin Frappé.
+ * theme only swaps their values (see `themes.ts`). Components never write a color: they use these
+ * variables. The values here are those of the default theme, Catppuccin Frappé, which the page has
+ * before the saved theme is applied; the theme in use sets them on the document's root element.
  *
  * Part of the template's frontend package, which a template update replaces.
  *
  *   --color-background  the window's and the pages' background
+ *   --color-surface     what stands out of the background: cards, rows, panels, the sidebar
  *   --color-text        the text
+ *   --color-text-muted  the secondary text: placeholders, hints, disabled controls
  *   --color-accent      links, the current page and what can be acted on
  *   --color-border      the lines between areas and around controls
+ *   --color-hover       a control or an item under the pointer
+ *   --color-selected    the current item of a list or a navigation
+ *   --color-scrollbar   the scrollbars' thumb
  */
 :root {
   --color-background: #303446; /* base */
+  --color-surface: #292c3c; /* mantle */
   --color-text: #c6d0f5; /* text */
+  --color-text-muted: #a5adce; /* subtext 0 */
   --color-accent: #8caaee; /* blue */
   --color-border: #51576d; /* surface 1 */
+  --color-hover: #414559; /* surface 0 */
+  --color-selected: #51576d; /* surface 1 */
+  --color-scrollbar: #626880; /* surface 2 */
 
+  color-scheme: dark;
   color: var(--color-text);
   background-color: var(--color-background);
+  scrollbar-color: var(--color-scrollbar) var(--color-background);
   font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
   font-size: 16px;
   line-height: 24px;

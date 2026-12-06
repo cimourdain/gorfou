@@ -173,7 +173,7 @@ console.debug('[template] Showing the presets settings')
   cursor: pointer;
 }
 .presets-move button:disabled {
-  opacity: 0.4;
+  color: var(--color-text-muted);
   cursor: default;
 }
 </style>

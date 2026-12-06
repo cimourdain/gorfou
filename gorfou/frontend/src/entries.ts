@@ -12,6 +12,7 @@
  */
 import type { Component } from 'vue'
 import type { ListDefinition } from './list/definition'
+import type { AppTheme, ThemeExtension } from './theme'
 
 /** What every page and settings section has. */
 export interface AppEntry {
@@ -77,6 +78,10 @@ export interface AppCustomization {
   menu?: MenuDefinition
   /** The changes to the template's pages. */
   pages?: EntryCustomization<PageDefinition>
+  /** The application's own themes, listed after the template's. */
+  themes?: readonly AppTheme[]
+  /** The application's own tokens, overrides and style rules for the themes. */
+  themeExtension?: ThemeExtension
   /** The changes to the template's settings sections. */
   settingsSections?: EntryCustomization<SettingsSectionDefinition>
 }

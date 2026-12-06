@@ -126,6 +126,7 @@ console.debug(`[template] Showing the sidebar with ${menu.top.length + menu.bott
   padding: 0.5rem;
   box-sizing: border-box;
   border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
   transition: width 0.15s;
 }
 .sidebar.collapsed {
@@ -155,9 +156,15 @@ console.debug(`[template] Showing the sidebar with ${menu.top.length + menu.bott
   color: inherit;
   cursor: pointer;
 }
+.sidebar a:hover {
+  background: var(--color-hover);
+}
 .sidebar a:hover,
 .sidebar a.sidebar-active {
   color: var(--color-accent);
+}
+.sidebar a.sidebar-active {
+  background: var(--color-selected);
 }
 .sidebar a.sidebar-active {
   font-weight: 700;

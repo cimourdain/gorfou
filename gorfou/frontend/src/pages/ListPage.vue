@@ -929,6 +929,10 @@ onMounted(async () => {
 }
 .icon-button:hover {
   border-color: var(--color-accent);
+  background: var(--color-hover);
+}
+.list-title-search::placeholder {
+  color: var(--color-text-muted);
 }
 .popover-title {
   margin: 0 0 10px;
@@ -1063,7 +1067,7 @@ onMounted(async () => {
   padding: 8px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--color-text) 7%, var(--color-background));
+  background: var(--color-surface);
   font-size: 12px;
 }
 .list-card {
@@ -1140,7 +1144,7 @@ onMounted(async () => {
   border-collapse: collapse;
 }
 .list-table tbody tr {
-  background: color-mix(in srgb, var(--color-text) 7%, var(--color-background));
+  background: var(--color-surface);
 }
 .list-table th,
 .list-table td {

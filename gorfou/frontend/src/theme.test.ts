@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { THEME_TOKENS } from './theme'
+import { DEFAULT_THEME_ID, INCLUDED_THEMES } from './themes'
 
 // The source of every component of the template's frontend and the application's, by path.
 const SOURCES = {
@@ -24,10 +25,9 @@ const defined = [...THEME.matchAll(/^\s*(--[\w-]+):/gm)].map((match) => match[1]
 describe('the theme tokens', () => {
   it("have the default theme's values, Catppuccin Frappé", () => {
     const value = (name: string) => new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(THEME)?.[1]
+    const frappe = INCLUDED_THEMES.find((theme) => theme.id === DEFAULT_THEME_ID)
+    for (const token of THEME_TOKENS) expect(value(token), token).toBe(frappe?.tokens[token])
     expect(value('--color-background')).toBe('#303446')
-    expect(value('--color-text')).toBe('#c6d0f5')
-    expect(value('--color-accent')).toBe('#8caaee')
-    expect(value('--color-border')).toBe('#51576d')
     expect(defined).toEqual([...THEME_TOKENS])
   })
 

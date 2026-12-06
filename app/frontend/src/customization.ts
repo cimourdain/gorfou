@@ -24,10 +24,14 @@
 import type { AppCustomization } from '@template/frontend'
 import { list } from './list'
 import StarterPage from './pages/StarterPage.vue'
+import { themeExtension } from './themeExtension'
+import { themes } from './themes'
 
 /** The application's menu, and its changes to the template's lists: its content of the home page. */
 export const customization: AppCustomization = {
   list,
+  themes,
+  themeExtension,
   menu: { top: ['home', 'list'], bottom: ['settings', 'about'] },
   pages: {
     replace: { home: { component: StarterPage } }

@@ -4,7 +4,8 @@
  * Exports nothing.
  */
 import { describe, expect, it } from 'vitest'
-import { THEME_TOKENS, missingTokens } from '@template/frontend'
+import { THEME_TOKENS, INCLUDED_THEMES, checkExtension, missingTokens } from '@template/frontend'
+import { themeExtension } from './themeExtension'
 import { gruvboxLight, themes } from './themes'
 
 describe('the application themes', () => {
@@ -25,9 +26,14 @@ describe('the application themes', () => {
   it("use Gruvbox's published light palette", () => {
     expect(gruvboxLight.tokens).toEqual({
       '--color-background': '#fbf1c7',
+      '--color-surface': '#f2e5bc',
       '--color-text': '#3c3836',
+      '--color-text-muted': '#7c6f64',
       '--color-accent': '#076678',
-      '--color-border': '#d5c4a1'
+      '--color-border': '#d5c4a1',
+      '--color-hover': '#ebdbb2',
+      '--color-selected': '#d5c4a1',
+      '--color-scrollbar': '#bdae93'
     })
   })
 })
@@ -39,5 +45,19 @@ describe('missingTokens', () => {
       tokens: { ...gruvboxLight.tokens, '--color-accent': '', '--color-border': '  ' }
     }
     expect(missingTokens(broken)).toEqual(['--color-accent', '--color-border'])
+  })
+})
+
+describe('the application theme extension', () => {
+  const ids = [...INCLUDED_THEMES, ...themes].map((t) => t.id)
+
+  it('only names themes and tokens that exist', () => {
+    expect(() => checkExtension(themeExtension, ids)).not.toThrow()
+  })
+
+  it('gives its token a value or a fallback in every theme', () => {
+    const token = themeExtension.tokens?.[0]
+    expect(token?.name).toBe('--app-heading')
+    expect(token?.fallback).toBe('--color-accent')
   })
 })

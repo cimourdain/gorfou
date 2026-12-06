@@ -14,6 +14,15 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### The themes have nine tokens and a gallery
+
+The theme tokens grow from four to nine (`--color-surface`, `--color-text-muted`, `--color-hover`,
+`--color-selected`, `--color-scrollbar` are new): an application theme (`themes` in
+`app/frontend/src/themes.ts`) must give a value to each, `missingTokens(theme)` lists what is missing.
+Pass the application's themes and its `themeExtension` (optional tokens, overrides and style rules,
+see the Themes page) in the customization (`themes`, `themeExtension`): `app/frontend/src/index.ts`'s
+`themes` export is no longer read.
+
 ### The presets have a place in the sidebar
 
 Each preset saved in `presets.json` gains `showInSidebar`, `sidebarName` and `order`: a preset saved before is shown, unnamed, in its file position. Nothing to change by hand; a repository that replaced the `presets` settings section keeps its own component.

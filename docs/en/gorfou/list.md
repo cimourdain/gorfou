@@ -65,7 +65,10 @@ import { svgIcon, type ListDefinition, type ListStructure } from '@template/fron
 import structure from '../../data/structure.json'
 
 /** A person: a head above shoulders. */
-const PersonIcon = svgIcon('person', ['M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4 21a8 8 0 0 1 16 0'])
+const PersonIcon = svgIcon('person', [
+  'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  'M4 21a8 8 0 0 1 16 0'
+])
 
 export const list: ListDefinition = {
   structure: structure as ListStructure,
@@ -213,7 +216,9 @@ const tagAll: ElementAction = {
   key: 'tag',
   label: 'Tag the selection',
   run: async (elements) => ({
-    skipped: elements.filter((e) => e.values.archived === true).map((e) => ({ id: e.id, reason: 'archived' }))
+    skipped: elements
+      .filter((e) => e.values.archived === true)
+      .map((e) => ({ id: e.id, reason: 'archived' }))
   })
 }
 export const list: ListDefinition = { structure, searchedFields: ['title'], actions: [tagAll] }
@@ -294,7 +299,9 @@ const archive: ElementAction = {
   key: 'archive',
   label: 'Archive',
   run: async (elements) => ({
-    skipped: elements.filter((e) => e.values.archived === true).map((e) => ({ id: e.id, reason: 'already archived' }))
+    skipped: elements
+      .filter((e) => e.values.archived === true)
+      .map((e) => ({ id: e.id, reason: 'already archived' }))
   })
 }
 export const list: ListDefinition = { structure, searchedFields: ['title'], itemActions: [archive] }
@@ -343,7 +350,10 @@ import { mount } from '@vue/test-utils'
 import { LIST_DEFINITION, type ListDefinition } from '@template/frontend'
 
 const definition: ListDefinition = {
-  structure: { titleLabel: 'Star', attributes: [{ key: 'mag', label: 'Magnitude', type: 'number' }] },
+  structure: {
+    titleLabel: 'Star',
+    attributes: [{ key: 'mag', label: 'Magnitude', type: 'number' }]
+  },
   searchedFields: ['title']
 }
 mount(ListPage, { global: { provide: { [LIST_DEFINITION as symbol]: definition } } })

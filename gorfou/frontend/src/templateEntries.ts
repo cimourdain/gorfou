@@ -16,6 +16,7 @@ import AboutPage from './pages/AboutPage.vue'
 import HomePage from './pages/HomePage.vue'
 import ListPage from './pages/ListPage.vue'
 import SettingsEmptySection from './pages/SettingsEmptySection.vue'
+import SettingsThemes from './pages/SettingsThemes.vue'
 import SettingsPresets from './pages/SettingsPresets.vue'
 import SettingsPage from './pages/SettingsPage.vue'
 
@@ -31,7 +32,7 @@ export const templatePages: readonly PageDefinition[] = Object.freeze([
 export const templateSettingsSections: readonly SettingsSectionDefinition[] = Object.freeze([
   { id: 'general', title: 'General', component: SettingsEmptySection },
   { id: 'presets', title: 'Presets', component: SettingsPresets },
-  { id: 'themes', title: 'Themes', component: SettingsEmptySection },
+  { id: 'themes', title: 'Themes', component: SettingsThemes },
   { id: 'import-export', title: 'Import/Export', component: SettingsEmptySection },
   { id: 'sync', title: 'Sync', component: SettingsEmptySection },
   { id: 'notifications', title: 'Notifications', component: SettingsEmptySection },

@@ -97,11 +97,18 @@ export {
 } from './sidebar'
 export {
   THEME_TOKENS,
+  checkExtension,
   missingTokens,
+  resolveTokens,
+  ThemeExtensionError,
   type AppTheme,
+  type AppTokenDefinition,
+  type ThemeExtension,
   type ThemeScheme,
   type ThemeToken
 } from './theme'
+export { DEFAULT_THEME_ID, INCLUDED_THEMES } from './themes'
+export { createThemeStore, useThemeStore, type CustomTheme, type ThemeStore } from './themeStore'
 export { svgIcon } from './icons'
 export { createAppRouter, pagePath, pageRoutes } from './router'
 export { templatePages, templateSettingsSections } from './templateEntries'

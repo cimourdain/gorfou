@@ -14,9 +14,14 @@ export const gruvboxLight: AppTheme = {
   scheme: 'light',
   tokens: {
     '--color-background': '#fbf1c7', // bg0
+    '--color-surface': '#f2e5bc', // bg0 soft
     '--color-text': '#3c3836', // fg1
+    '--color-text-muted': '#7c6f64', // gray
     '--color-accent': '#076678', // faded blue
-    '--color-border': '#d5c4a1' // bg2
+    '--color-border': '#d5c4a1', // bg2
+    '--color-hover': '#ebdbb2', // bg1
+    '--color-selected': '#d5c4a1', // bg2
+    '--color-scrollbar': '#bdae93' // bg3
   }
 }
 

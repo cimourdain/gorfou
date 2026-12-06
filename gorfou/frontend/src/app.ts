@@ -14,6 +14,7 @@ import { LIST_DEFINITION } from './list/definition'
 import { createListSession, LIST_SESSION, type ListSession } from './list/presets'
 import { resolveEntries, resolveMenu, type AppCustomization } from './entries'
 import { createAppRouter } from './router'
+import { createThemeStore, THEME_STORE, type ThemeStore } from './themeStore'
 import { createSidebar, SIDEBAR } from './sidebar'
 import { templatePages, templateSettingsSections } from './templateEntries'
 import TemplateShell from './TemplateShell.vue'
@@ -26,6 +27,8 @@ export interface StartedApp extends AppEntries {
   router: Router
   /** The List page's presets and remembered state. */
   session: ListSession
+  /** The themes and the one in use. */
+  themeStore: ThemeStore
 }
 
 /**
@@ -56,13 +59,15 @@ export function createTemplateApp(
   const router = createAppRouter(entries.pages, entries.settingsSections, history)
   const app = createApp(TemplateShell)
   app.provide(APP_ENTRIES, entries)
+  const themeStore = createThemeStore(customization.themes, customization.themeExtension)
+  app.provide(THEME_STORE, themeStore)
   const sidebar = createSidebar()
   const session = createListSession(sidebar)
   app.provide(SIDEBAR, sidebar)
   app.provide(LIST_SESSION, session)
   if (customization.list) app.provide(LIST_DEFINITION, customization.list)
   app.use(router)
-  return { app, router, session, ...entries }
+  return { app, router, session, themeStore, ...entries }
 }
 
 /**
@@ -80,6 +85,7 @@ export function startApp(customization: AppCustomization = {}, selector = '#app'
     const started = createTemplateApp(customization)
     started.app.mount(selector)
     void started.session.load()
+    void started.themeStore.load()
     console.info(`[template] The application started with ${started.pages.length} page(s)`)
     return started
   } catch (error) {
