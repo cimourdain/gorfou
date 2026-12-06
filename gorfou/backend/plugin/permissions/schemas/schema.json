@@ -331,6 +331,66 @@
           "markdownDescription": "Denies the collection_remove command without any pre-configured scope."
         },
         {
+          "description": "Enables the collection_replace command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-collection-replace",
+          "markdownDescription": "Enables the collection_replace command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the collection_replace command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-collection-replace",
+          "markdownDescription": "Denies the collection_replace command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the elements_export command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-elements-export",
+          "markdownDescription": "Enables the elements_export command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the elements_export command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-elements-export",
+          "markdownDescription": "Denies the elements_export command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the elements_import command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-elements-import",
+          "markdownDescription": "Enables the elements_import command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the elements_import command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-elements-import",
+          "markdownDescription": "Denies the elements_import command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the file_read_text command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-file-read-text",
+          "markdownDescription": "Enables the file_read_text command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the file_read_text command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-file-read-text",
+          "markdownDescription": "Denies the file_read_text command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the file_write_text command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-file-write-text",
+          "markdownDescription": "Enables the file_write_text command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the file_write_text command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-file-write-text",
+          "markdownDescription": "Denies the file_write_text command without any pre-configured scope."
+        },
+        {
           "description": "Enables the is_portable command without any pre-configured scope.",
           "type": "string",
           "const": "allow-is-portable",
@@ -391,10 +451,10 @@
           "markdownDescription": "Denies the storage_save command without any pre-configured scope."
         },
         {
-          "description": "Allows every command of the template: is_portable, list_elements and the storage commands.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`",
+          "description": "Allows every command of the template: is_portable, list_elements, the storage commands and the import and export ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows every command of the template: is_portable, list_elements and the storage commands.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`"
+          "markdownDescription": "Allows every command of the template: is_portable, list_elements, the storage commands and the import and export ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`"
         }
       ]
     }

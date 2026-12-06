@@ -14,6 +14,13 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### Import and export need the dialog plugin
+
+The Settings' Import/Export uses Tauri's dialog plugin: add `"@tauri-apps/plugin-dialog": "^2"` to the
+`dependencies` of the root `package.json` (then `make install`). The Rust side (`tauri-plugin-dialog`,
+the `dialog:default` permission) is in `gorfou/`. The export format is `formatVersion` 2 and files of
+version 1 are still imported.
+
 ### The themes have nine tokens and a gallery
 
 The theme tokens grow from four to nine (`--color-surface`, `--color-text-muted`, `--color-hover`,

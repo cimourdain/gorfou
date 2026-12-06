@@ -3,5 +3,5 @@
   "identifier": "template",
   "description": "The template's permissions in the main window",
   "windows": ["main"],
-  "permissions": ["core:default", "log:default", "opener:default", "template:default"]
+  "permissions": ["core:default", "log:default", "opener:default", "dialog:default", "template:default"]
 }

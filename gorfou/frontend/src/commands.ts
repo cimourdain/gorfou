@@ -5,7 +5,8 @@
  *
  * Exports `isPortable`, `listElements`, the storage wrappers (`storageLoad`, `storageSave`,
  * `storageDelete`) and the collection wrappers (`collectionGet`, `collectionPut`,
- * `collectionRemove`) with the `Collection` types.
+ * `collectionRemove`, `collectionReplace`) with the `Collection` types, and the import and export
+ * ones (`elementsExport`, `elementsImport`, `fileWriteText`, `fileReadText`).
  */
 import { invoke } from '@tauri-apps/api/core'
 import type { ListElement } from './list/definition'
@@ -138,4 +139,83 @@ export async function collectionPut(name: string, id: string, data: unknown): Pr
 export async function collectionRemove(name: string, id: string): Promise<void> {
   console.debug('[template] Calling the collection_remove command')
   return invoke<void>('plugin:template|collection_remove', { name, id })
+}
+
+/** What the database holds: the elements and the records of the deleted ones. */
+export interface ElementsSnapshot {
+  /** The elements, each with its identifier, title, values and modification date. */
+  elements: ListElement[]
+  /** The deleted elements, for Story SYN's merge. */
+  deletions: { id: string; deleted: number }[]
+}
+
+/**
+ * Replaces a whole collection, keeping the identifiers and dates it holds.
+ *
+ * @param name - the collection's name.
+ * @param collection - its items and deletion records.
+ * @throws when the name is invalid or the data folder is unavailable.
+ * @example
+ * await collectionReplace('presets', { items: [], deletions: [] })
+ */
+export async function collectionReplace(name: string, collection: Collection): Promise<void> {
+  console.debug('[template] Calling the collection_replace command')
+  return invoke<void>('plugin:template|collection_replace', { name, collection })
+}
+
+/**
+ * Reads everything the application's database holds.
+ *
+ * @returns its elements and deletion records.
+ * @throws when the application opened no database or it can't be read.
+ * @example
+ * const { elements } = await elementsExport()
+ */
+export async function elementsExport(): Promise<ElementsSnapshot> {
+  console.debug('[template] Calling the elements_export command')
+  return invoke<ElementsSnapshot>('plugin:template|elements_export')
+}
+
+/**
+ * Replaces everything the database holds with a snapshot, after checking it against the
+ * application's structure.
+ *
+ * @param snapshot - the elements and deletion records to hold from now on.
+ * @param dryRun - only check the snapshot: nothing changes.
+ * @throws with the reason when an element doesn't match the structure or the database can't be
+ * written; it then keeps its former content.
+ * @example
+ * await elementsImport(snapshot, true) // checks only
+ */
+export async function elementsImport(snapshot: ElementsSnapshot, dryRun = false): Promise<void> {
+  console.debug('[template] Calling the elements_import command')
+  return invoke<void>('plugin:template|elements_import', { snapshot, dryRun })
+}
+
+/**
+ * Writes a text file the user chose with a save dialog.
+ *
+ * @param path - the file, replaced when it exists.
+ * @param contents - the text.
+ * @throws when the file can't be written.
+ * @example
+ * await fileWriteText('/home/me/export.json', '{}')
+ */
+export async function fileWriteText(path: string, contents: string): Promise<void> {
+  console.debug('[template] Calling the file_write_text command')
+  return invoke<void>('plugin:template|file_write_text', { path, contents })
+}
+
+/**
+ * Reads a text file the user chose with an open dialog.
+ *
+ * @param path - the file.
+ * @returns its text.
+ * @throws when the file can't be read or is larger than 64 MiB.
+ * @example
+ * const text = await fileReadText('/home/me/export.json')
+ */
+export async function fileReadText(path: string): Promise<string> {
+  console.debug('[template] Calling the file_read_text command')
+  return invoke<string>('plugin:template|file_read_text', { path })
 }

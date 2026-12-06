@@ -40,3 +40,35 @@ const { items, deletions } = await collectionGet('bookmarks')
   leaves the file as it is; a save over it first copies it to `<name>.damaged.json`.
 - **Plain JSON for now:** Story CPP adds encryption inside `AppStorage`, without changing its callers.
 - **Errors:** the commands reject with a message the page can show; the content is never logged.
+
+## Export and import
+
+Settings → Import/Export (the template's `import-export` settings section) saves and restores the
+presets, the custom themes, the settings and the application's data as one JSON file. The code is in
+`gorfou/frontend/src/exchange.ts`:
+
+```ts
+import { applyImport, gatherExport, parseExport } from '@template/frontend'
+
+const file = await gatherExport({ presets: true, customThemes: true, settings: false, data: true })
+const parsed = parseExport(JSON.stringify(file)) // { ok: true, file } or { ok: false, reason }
+if (parsed.ok)
+  await applyImport(parsed.file, {
+    presets: true,
+    customThemes: false,
+    settings: false,
+    data: true
+  })
+```
+
+The file has a `formatVersion` (2; files of version 1, which held presets and custom themes only, are
+still read), the `app` that made it (the package name of `app.identity.json`, which an import must
+match), `exportedAt` and the chosen parts: `presets` and `customThemes` (collections: each item with
+its `id`, `modified` date and `data`, and the `deletions`), `settings` (`selectedTheme`) and `data` (the
+`elements`, with their dates, and the `deletions`). Only these parts are ever written: no secret, no
+password, no path of this computer. The data goes through the storage interface whatever the
+database, and is checked against the structure (`elements_import`) before anything is replaced; a
+failure while writing puts back what was replaced.
+
+The save and open dialogs come from Tauri's dialog plugin (`dialog:default`, granted in the template's
+capability), and the file is written and read by the `file_write_text` and `file_read_text` commands.

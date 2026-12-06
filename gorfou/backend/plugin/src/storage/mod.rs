@@ -324,6 +324,59 @@ impl Database {
         self.storage.write(&snapshot)
     }
 
+    /// Reads everything the database holds: the elements and the records of deleted elements, with
+    /// their identifiers and modification dates, as an export carries them.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Storage::read`].
+    ///
+    /// # Examples
+    ///
+    /// See the tests of this module.
+    pub fn snapshot(&mut self) -> Result<Snapshot, StorageError> {
+        log::debug!("Reading the whole database");
+        self.storage.read()
+    }
+
+    /// Replaces everything with a snapshot, keeping each element's identifier and modification date
+    /// (which a merge needs). Every element is checked against the structure first: the database is
+    /// left as it was when one doesn't match, an identifier is used twice, or `dry_run` is set.
+    ///
+    /// # Arguments
+    ///
+    /// * `snapshot` - the elements and deletion records to hold from now on.
+    /// * `dry_run` - only check the snapshot.
+    ///
+    /// # Errors
+    ///
+    /// [`StorageError::Mismatch`] when the snapshot is invalid, or those of [`Storage::write`].
+    ///
+    /// # Examples
+    ///
+    /// See the tests of this module.
+    pub fn replace_all(&mut self, snapshot: Snapshot, dry_run: bool) -> Result<(), StorageError> {
+        let mut seen = std::collections::BTreeSet::new();
+        for element in &snapshot.elements {
+            validate_element(&self.structure, element)?;
+            if !seen.insert(element.id.as_str()) {
+                return Err(StorageError::Mismatch(format!(
+                    "the element {} appears twice",
+                    element.id
+                )));
+            }
+        }
+        if dry_run {
+            log::debug!("The snapshot is valid");
+            return Ok(());
+        }
+        log::info!(
+            "Replacing the database with {} element(s)",
+            snapshot.elements.len()
+        );
+        self.storage.write(&snapshot)
+    }
+
     /// Lists the records of deleted elements.
     ///
     /// # Errors
@@ -422,6 +475,40 @@ pub(crate) mod tests {
         assert_eq!(db.deletions().expect("reads")[0].id, "a");
         db.save(element("a")).expect("saves again");
         assert!(db.deletions().expect("reads").is_empty());
+
+        // A snapshot replaces everything, keeping dates; an invalid one changes nothing.
+        let mut kept = element("k");
+        kept.modified = 42;
+        let wanted = Snapshot {
+            elements: vec![kept.clone()],
+            deletions: vec![Deletion {
+                id: "gone".into(),
+                deleted: 7,
+            }],
+        };
+        db.replace_all(wanted.clone(), true).expect("checks");
+        assert_eq!(db.list().expect("lists")[0].id, "a");
+        db.replace_all(wanted.clone(), false).expect("replaces");
+        assert_eq!(db.snapshot().expect("reads"), wanted);
+        let mut wrong = element("w");
+        wrong.values.insert("size".into(), Value::from("big"));
+        let twice = Snapshot {
+            elements: vec![element("t"), element("t")],
+            deletions: vec![],
+        };
+        for invalid in [
+            Snapshot {
+                elements: vec![wrong],
+                deletions: vec![],
+            },
+            twice,
+        ] {
+            assert!(matches!(
+                db.replace_all(invalid, false),
+                Err(StorageError::Mismatch(_))
+            ));
+            assert_eq!(db.snapshot().expect("reads"), wanted);
+        }
     }
 
     /// The contract holds over the in-memory implementation.

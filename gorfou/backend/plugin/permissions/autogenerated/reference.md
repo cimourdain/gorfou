@@ -1,6 +1,6 @@
 ## Default Permission
 
-Allows every command of the template: is_portable, list_elements and the storage commands.
+Allows every command of the template: is_portable, list_elements, the storage commands and the import and export ones.
 
 #### This default permission set includes the following:
 
@@ -12,6 +12,11 @@ Allows every command of the template: is_portable, list_elements and the storage
 - `allow-collection-get`
 - `allow-collection-put`
 - `allow-collection-remove`
+- `allow-collection-replace`
+- `allow-elements-export`
+- `allow-elements-import`
+- `allow-file-write-text`
+- `allow-file-read-text`
 
 ## Permission Table
 
@@ -96,6 +101,136 @@ Enables the collection_remove command without any pre-configured scope.
 <td>
 
 Denies the collection_remove command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-collection-replace`
+
+</td>
+<td>
+
+Enables the collection_replace command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-collection-replace`
+
+</td>
+<td>
+
+Denies the collection_replace command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-elements-export`
+
+</td>
+<td>
+
+Enables the elements_export command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-elements-export`
+
+</td>
+<td>
+
+Denies the elements_export command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-elements-import`
+
+</td>
+<td>
+
+Enables the elements_import command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-elements-import`
+
+</td>
+<td>
+
+Denies the elements_import command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-file-read-text`
+
+</td>
+<td>
+
+Enables the file_read_text command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-file-read-text`
+
+</td>
+<td>
+
+Denies the file_read_text command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-file-write-text`
+
+</td>
+<td>
+
+Enables the file_write_text command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-file-write-text`
+
+</td>
+<td>
+
+Denies the file_write_text command without any pre-configured scope.
 
 </td>
 </tr>

@@ -365,7 +365,7 @@ invoke<ListElement[]>('plugin:template|list_elements')
 ```
 
 `AppStorage` (`storage_load`, `storage_save`, `storage_delete`, `collection_get`, `collection_put` and
-`collection_remove`) saves the template's named items; see [Saving data](../gorfou/storage.md).
+`collection_remove`) saves the template's named items; see [Saving data](../gorfou/storage.md). The import and export use `collection_replace`, `elements_export`, `elements_import`, `file_write_text` and `file_read_text`, and Tauri's dialog plugin.
 
 The storage components behind it (`gorfou/backend/plugin/src/storage/`) are an interface any
 database implements (`Storage`), the template's JSON implementation and one layer, `Database`, that

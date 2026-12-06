@@ -321,6 +321,33 @@ impl AppStorage {
         self.save_collection(name, &collection)
     }
 
+    /// Replaces a whole collection, items and deletion records, keeping each item's identifier and
+    /// modification date (what an import carries).
+    ///
+    /// # Errors
+    ///
+    /// As [`AppStorage::save`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use tauri_plugin_template::app_storage::{AppStorage, Collection};
+    /// let dir = std::env::temp_dir().join("gorfou-doc-replace");
+    /// # let _ = std::fs::remove_dir_all(&dir);
+    /// let storage = AppStorage::new(dir.clone());
+    /// storage.replace_collection("presets", &Collection::default()).unwrap();
+    /// assert!(storage.collection("presets").unwrap().items.is_empty());
+    /// # let _ = std::fs::remove_dir_all(&dir);
+    /// ```
+    pub fn replace_collection(
+        &self,
+        name: &str,
+        collection: &Collection,
+    ) -> Result<(), AppStorageError> {
+        log::debug!("Replacing a collection");
+        self.save_collection(name, collection)
+    }
+
     /// Saves a collection.
     fn save_collection(&self, name: &str, collection: &Collection) -> Result<(), AppStorageError> {
         let value = serde_json::to_value(collection)

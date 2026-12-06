@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-collection-replace"
+description = "Enables the collection_replace command without any pre-configured scope."
+commands.allow = ["collection_replace"]
+
+[[permission]]
+identifier = "deny-collection-replace"
+description = "Denies the collection_replace command without any pre-configured scope."
+commands.deny = ["collection_replace"]

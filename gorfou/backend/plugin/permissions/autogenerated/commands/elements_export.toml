@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-elements-export"
+description = "Enables the elements_export command without any pre-configured scope."
+commands.allow = ["elements_export"]
+
+[[permission]]
+identifier = "deny-elements-export"
+description = "Denies the elements_export command without any pre-configured scope."
+commands.deny = ["elements_export"]

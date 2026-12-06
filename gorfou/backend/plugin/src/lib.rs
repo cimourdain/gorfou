@@ -51,7 +51,12 @@ pub fn init<R: Runtime>() -> TauriPlugin<R, Option<logging::Config>> {
             commands::storage_delete,
             commands::collection_get,
             commands::collection_put,
-            commands::collection_remove
+            commands::collection_remove,
+            commands::collection_replace,
+            commands::elements_export,
+            commands::elements_import,
+            commands::file_write_text,
+            commands::file_read_text
         ])
         .setup(|_app, _api| {
             log::info!("The {PLUGIN_NAME} plugin is ready");

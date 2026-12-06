@@ -14,6 +14,11 @@ const COMMANDS: &[&str] = &[
     "collection_get",
     "collection_put",
     "collection_remove",
+    "collection_replace",
+    "elements_export",
+    "elements_import",
+    "file_write_text",
+    "file_read_text",
 ];
 
 /// Generates the plugin's permission files.
