@@ -524,17 +524,6 @@ onMounted(async () => {
           </button>
         </PopoverMenu>
 
-        <button
-          v-if="session && !presetId"
-          type="button"
-          class="icon-button list-reset"
-          aria-label="Reset"
-          title="Reset the search, filters, sort and view"
-          @click="resetState"
-        >
-          <BroomIcon />
-        </button>
-
         <PopoverMenu
           v-if="sorting && sorting.criteria.length > 0"
           class="list-sort-menu"
@@ -604,6 +593,17 @@ onMounted(async () => {
             </label>
           </fieldset>
         </PopoverMenu>
+
+        <button
+          v-if="session && !presetId"
+          type="button"
+          class="icon-button list-reset"
+          aria-label="Reset"
+          title="Reset the search, filters, sort and view"
+          @click="resetState"
+        >
+          <BroomIcon />
+        </button>
 
         <template v-if="session && presetId">
           <button
