@@ -47,6 +47,12 @@ const element = (id: string, title: string, values: ListElement['values']): List
   modified: 1
 })
 
+/** Opens one of the page's popovers by its button's name. */
+async function open(wrapper: ReturnType<typeof mount>, label: string): Promise<void> {
+  const trigger = wrapper.find(`button[aria-label="${label}"]`)
+  if (trigger.attributes('aria-expanded') !== 'true') await trigger.trigger('click')
+}
+
 /** Mounts the page on `/list` with a definition (or none) and the given query. */
 async function mountPage(definition: ListDefinition | null, query = '') {
   const router = createRouter({
@@ -133,6 +139,7 @@ describe('ListPage', () => {
     await flushPromises()
     expect(wrapper.find('.list-grid').exists()).toBe(true)
 
+    await open(wrapper, 'View')
     await wrapper.findAll('[aria-label="Layout"] button')[1].trigger('click')
     expect(wrapper.find('table').exists()).toBe(true)
     expect(wrapper.findAll('th').map((h) => h.text())).toEqual(['Book', 'Author', 'Read'])
@@ -151,6 +158,7 @@ describe('ListPage', () => {
       ''
     )
     await flushPromises()
+    await open(wrapper, 'View')
     expect(wrapper.find('[aria-label="Layout"]').exists()).toBe(false)
     expect(wrapper.find('table').exists()).toBe(true)
     expect(wrapper.findAll('.list-view-menu input')).toHaveLength(1)
@@ -175,6 +183,7 @@ describe('ListPage', () => {
     const titles = () => wrapper.findAll('.list-card strong').map((t) => t.text())
     expect(titles()).toEqual(['Alpha', 'Beta', 'Gamma'])
 
+    await open(wrapper, 'Sort')
     const rows = () => wrapper.findAll('.list-sort-row')
     await rows()[1].find('input').trigger('change') // use Magnitude, after the title
     await rows()[1].findAll('button')[0].trigger('click') // descending
@@ -193,6 +202,7 @@ describe('ListPage', () => {
     await flushPromises()
     const titles = () => wrapper.findAll('.list-card strong').map((t) => t.text())
     expect(titles()).toEqual(['Alpha', 'Beta'])
+    await open(wrapper, 'Sort')
     await wrapper.findAll('.list-sort-row')[1].findAll('button')[1].trigger('click') // earlier
     expect(titles()).toEqual(['Beta', 'Alpha'])
   })
@@ -216,14 +226,16 @@ describe('ListPage', () => {
     })
     await flushPromises()
     const titles = () => wrapper.findAll('.list-card strong').map((t) => t.text())
-    expect(wrapper.find('summary.list-filter-active').exists()).toBe(false)
+    expect(wrapper.find('.popover-menu-trigger--active').exists()).toBe(false)
+    await open(wrapper, 'Filter')
+    for (const toggle of wrapper.findAll('.filter-group-toggle')) await toggle.trigger('click')
     expect(titles()).toHaveLength(3)
 
     const chip = (name: string) =>
       wrapper.findAll('.list-chip').find((c) => c.text().includes(name))!
     await chip('Austen').trigger('click') // include
     expect(titles()).toEqual(['Emma'])
-    expect(wrapper.find('summary.list-filter-active').exists()).toBe(true)
+    expect(wrapper.find('.popover-menu-trigger--active').exists()).toBe(true)
     await chip('Austen').trigger('click') // exclude
     expect(titles()).toEqual(['Dune', 'Ulysses'])
     await chip('Austen').trigger('click') // unset
@@ -232,7 +244,7 @@ describe('ListPage', () => {
     await wrapper.find('input[aria-label="Pages minimum"]').setValue('500')
     await wrapper.find('input[aria-label="Pages maximum"]').setValue('700')
     expect(titles()).toEqual(['Dune'])
-    await wrapper.findAll('.list-filter-menu > button').pop()!.trigger('click') // clear
+    await wrapper.find('.list-clear-filters').trigger('click') // clear
     expect(titles()).toHaveLength(3)
   })
 
@@ -294,6 +306,7 @@ describe('ListPage', () => {
       expect(wrapper.text()).toContain('1 selected')
       await wrapper.find('input[type="search"]').setValue('')
       expect(wrapper.text()).toContain('1 selected')
+      await open(wrapper, 'View')
       await wrapper.findAll('[aria-label="Layout"] button')[1].trigger('click')
       expect(wrapper.find('.list-selected-count').exists()).toBe(false)
     })
@@ -364,7 +377,7 @@ describe('ListPage', () => {
     it('saves the state as a preset, replacing one of the same name, and lists it', async () => {
       const { wrapper, session, sidebar } = await mountWithSession()
       await wrapper.find('input[type="search"]').setValue('^e')
-      await wrapper.find('.list-save-preset').trigger('click')
+      await open(wrapper, 'Save preset')
       await wrapper.find('.list-preset-form input').setValue('Only E')
       await wrapper.find('.list-preset-form').trigger('submit')
       await flushPromises()
@@ -376,7 +389,7 @@ describe('ListPage', () => {
         { id: 'only-e', label: 'Only E', to: '/list/presets/only-e' }
       ])
       await wrapper.find('input[type="search"]').setValue('^d')
-      await wrapper.find('.list-save-preset').trigger('click')
+      await open(wrapper, 'Save preset')
       await wrapper.find('.list-preset-form input').setValue('only e')
       await wrapper.find('.list-preset-form').trigger('submit')
       await flushPromises()
@@ -422,9 +435,9 @@ describe('ListPage', () => {
       await flushPromises()
       expect(session.presets.value[0].state.search).toBe('zzz')
 
-      await visit.find('.list-delete-preset').trigger('click')
+      await open(visit, 'Delete preset')
       expect(collectionRemove).not.toHaveBeenCalled()
-      expect(visit.find('[role="alertdialog"]').exists()).toBe(true)
+      expect(visit.find('[role="dialog"][aria-label="Delete preset"]').exists()).toBe(true)
       await visit.find('.list-confirm-delete').trigger('click')
       await flushPromises()
       expect(collectionRemove).toHaveBeenCalledWith('presets', 'mine')
@@ -435,6 +448,7 @@ describe('ListPage', () => {
     it('resets the page to the defaults', async () => {
       const { wrapper } = await mountWithSession()
       await wrapper.find('input[type="search"]').setValue('^e')
+      await open(wrapper, 'View')
       await wrapper.findAll('[aria-label="Layout"] button')[1].trigger('click')
       expect(wrapper.find('table').exists()).toBe(true)
       await wrapper.find('.list-reset').trigger('click')
@@ -445,7 +459,7 @@ describe('ListPage', () => {
     it('reports a save that fails', async () => {
       const { wrapper } = await mountWithSession()
       vi.mocked(collectionPut).mockRejectedValueOnce('the data folder is not available')
-      await wrapper.find('.list-save-preset').trigger('click')
+      await open(wrapper, 'Save preset')
       await wrapper.find('.list-preset-form input').setValue('X')
       await wrapper.find('.list-preset-form').trigger('submit')
       await flushPromises()

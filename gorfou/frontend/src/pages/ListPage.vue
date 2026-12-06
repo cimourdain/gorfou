@@ -12,6 +12,10 @@
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import FilterGroup from '../list/FilterGroup.vue'
+import PopoverMenu from '../list/PopoverMenu.vue'
+import TriStateCheckbox from '../list/TriStateCheckbox.vue'
+import { BroomIcon, FilterIcon, SaveIcon, SortIcon, TrashIcon, ViewIcon } from '../list/listIcons'
 import { listElements } from '../commands'
 import {
   labelOf,
@@ -42,9 +46,9 @@ const session = useListSession()
 const router = useRouter()
 const state = useListState(definition, props.presetId ?? null)
 const preset = computed(() => session?.presets.value.find((p) => p.id === props.presetId))
-const saving = ref(false)
+const savePopover = ref<InstanceType<typeof PopoverMenu> | null>(null)
+const deletePopover = ref<InstanceType<typeof PopoverMenu> | null>(null)
 const presetName = ref('')
-const confirmingDelete = ref(false)
 const presetError = ref('')
 const view = definition ? viewSettings(definition) : null
 const elements = ref<ListElement[]>([])
@@ -184,7 +188,7 @@ async function savePreset(): Promise<void> {
   console.info('[template] The user saved a preset')
   try {
     await session.save(presetName.value, state)
-    saving.value = false
+    savePopover.value?.close()
     presetName.value = ''
     presetError.value = ''
   } catch (error) {
@@ -224,7 +228,7 @@ async function deletePreset(): Promise<void> {
   console.info('[template] The user deleted a preset')
   try {
     await session.remove(props.presetId)
-    confirmingDelete.value = false
+    deletePopover.value?.close()
     await router.replace('/list')
   } catch (error) {
     console.error('[template] The preset could not be deleted:', error)
@@ -422,169 +426,207 @@ onMounted(async () => {
 
 <template>
   <main v-if="definition" class="list-page">
-    <div class="list-toolbar">
-      <div v-if="view && view.modes.length > 1" role="group" aria-label="Layout">
-        <button
-          v-for="mode in view.modes"
-          :key="mode"
-          type="button"
-          :aria-pressed="state.view === mode"
-          @click="state.view = mode"
+    <header class="list-header">
+      <h2 class="list-preset-name">{{ preset ? preset.name : 'List' }}</h2>
+      <div class="list-controls">
+        <input
+          v-model="state.search"
+          type="search"
+          class="list-title-search"
+          placeholder="Search…"
+          aria-label="Search"
+        />
+        <PopoverMenu
+          v-if="filterGroups.length > 0"
+          class="list-filter-menu"
+          label="Filter"
+          :active="filtersActive"
         >
-          {{ mode === 'grid' ? 'Grid' : 'List' }}
-        </button>
-      </div>
-      <details v-if="filterGroups.length > 0" class="list-filter-menu">
-        <summary :class="{ 'list-filter-active': filtersActive }">Filter</summary>
-        <fieldset v-for="group in filterGroups" :key="group.attribute.key">
-          <legend>{{ group.attribute.label }}</legend>
-          <template v-if="group.range">
-            <label>
-              Min
-              <input
-                :type="group.attribute.type === 'date' ? 'date' : 'number'"
-                :aria-label="`${group.attribute.label} minimum`"
-                :value="
-                  (state.filters[group.attribute.key] as { min?: string } | undefined)?.min ?? ''
-                "
-                @input="
-                  setEnd(group.attribute.key, 'min', ($event.target as HTMLInputElement).value)
-                "
-              />
-            </label>
-            <label>
-              Max
-              <input
-                :type="group.attribute.type === 'date' ? 'date' : 'number'"
-                :aria-label="`${group.attribute.label} maximum`"
-                :value="
-                  (state.filters[group.attribute.key] as { max?: string } | undefined)?.max ?? ''
-                "
-                @input="
-                  setEnd(group.attribute.key, 'max', ($event.target as HTMLInputElement).value)
-                "
-              />
-            </label>
-          </template>
-          <template v-else>
-            <button
-              v-for="value in group.values"
-              :key="value"
-              type="button"
-              class="list-chip"
-              :class="`list-chip-${valueState(group.attribute.key, value)}`"
-              :aria-pressed="valueState(group.attribute.key, value) !== 'unset'"
-              @click="cycle(group.attribute.key, value)"
+          <template #icon><FilterIcon /></template>
+          <h3 class="popover-title">Filters Settings</h3>
+          <div class="filter-groups">
+            <FilterGroup
+              v-for="group in filterGroups"
+              :key="group.attribute.key"
+              :label="group.attribute.label"
+              :active="isSet(state.filters[group.attribute.key])"
             >
-              {{ valueState(group.attribute.key, value) === 'include' ? '✓ ' : '' }}
-              {{ valueState(group.attribute.key, value) === 'exclude' ? '✕ ' : '' }}
-              {{ chipLabel(group.attribute.type, value) }}
-            </button>
-          </template>
-        </fieldset>
-        <button v-if="filtersActive" type="button" @click="state.filters = {}">
-          Clear filters
-        </button>
-      </details>
-      <details v-if="sorting && sorting.criteria.length > 0" class="list-sort-menu">
-        <summary>Sort</summary>
-        <div v-for="(row, index) in sortRows" :key="row.key" class="list-sort-row">
-          <label>
-            <input type="checkbox" :checked="row.used" @change="toggleSort(row.key)" />
-            {{ row.label }}
-          </label>
-          <template v-if="row.used">
-            <button type="button" @click="flipSort(row.key)">
-              {{ directionLabels(row.type)[row.direction] }}
-            </button>
-            <button
-              type="button"
-              :aria-label="`Sort ${row.label} earlier`"
-              :disabled="index === 0"
-              @click="moveSort(row.key, -1)"
-            >
-              ↑
-            </button>
-            <button
-              type="button"
-              :aria-label="`Sort ${row.label} later`"
-              :disabled="index === state.sort.length - 1"
-              @click="moveSort(row.key, 1)"
-            >
-              ↓
-            </button>
-          </template>
-        </div>
-      </details>
-      <details v-if="view && view.attributes.length > 0" class="list-view-menu">
-        <summary>View</summary>
-        <label v-for="attribute in view.attributes" :key="attribute.key">
-          <input
-            type="checkbox"
-            :checked="state.visible.includes(attribute.key)"
-            @change="toggleAttribute(attribute.key)"
-          />
-          {{ attribute.label }}
-        </label>
-      </details>
-    </div>
-    <h2 v-if="preset" class="list-preset-name">{{ preset.name }}</h2>
-    <div v-if="session" class="list-presets">
-      <template v-if="!presetId">
+              <template v-if="group.range">
+                <label class="range-bound">
+                  Min
+                  <input
+                    :type="group.attribute.type === 'date' ? 'date' : 'number'"
+                    :aria-label="`${group.attribute.label} minimum`"
+                    :value="
+                      (state.filters[group.attribute.key] as { min?: string } | undefined)?.min ??
+                      ''
+                    "
+                    @input="
+                      setEnd(group.attribute.key, 'min', ($event.target as HTMLInputElement).value)
+                    "
+                  />
+                </label>
+                <label class="range-bound">
+                  Max
+                  <input
+                    :type="group.attribute.type === 'date' ? 'date' : 'number'"
+                    :aria-label="`${group.attribute.label} maximum`"
+                    :value="
+                      (state.filters[group.attribute.key] as { max?: string } | undefined)?.max ??
+                      ''
+                    "
+                    @input="
+                      setEnd(group.attribute.key, 'max', ($event.target as HTMLInputElement).value)
+                    "
+                  />
+                </label>
+              </template>
+              <template v-else>
+                <TriStateCheckbox
+                  v-for="value in group.values"
+                  :key="value"
+                  class="list-chip"
+                  :label="chipLabel(group.attribute.type, value)"
+                  :state="valueState(group.attribute.key, value)"
+                  @cycle="cycle(group.attribute.key, value)"
+                />
+              </template>
+            </FilterGroup>
+          </div>
+          <button
+            v-if="filtersActive"
+            type="button"
+            class="list-clear-filters"
+            @click="state.filters = {}"
+          >
+            Clear filters
+          </button>
+        </PopoverMenu>
+
         <button
+          v-if="session && !presetId"
           type="button"
-          class="list-save-preset"
-          aria-label="Save preset"
-          title="Save preset"
-          @click="saving = !saving"
-        >
-          💾
-        </button>
-        <button
-          type="button"
-          class="list-reset"
+          class="icon-button list-reset"
           aria-label="Reset"
-          title="Reset"
+          title="Reset the search, filters, sort and view"
           @click="resetState"
         >
-          🧹
+          <BroomIcon />
         </button>
-      </template>
-      <template v-else>
-        <button
-          type="button"
-          class="list-update-preset"
-          aria-label="Update preset"
-          title="Update preset"
-          @click="updatePreset"
+
+        <PopoverMenu
+          v-if="sorting && sorting.criteria.length > 0"
+          class="list-sort-menu"
+          label="Sort"
         >
-          💾
-        </button>
-        <button
-          type="button"
-          class="list-delete-preset"
-          aria-label="Delete preset"
-          title="Delete preset"
-          @click="confirmingDelete = true"
+          <template #icon><SortIcon /></template>
+          <h3 class="popover-title">Sort Settings</h3>
+          <ol class="sort-rows">
+            <li v-for="(row, index) in sortRows" :key="row.key" class="list-sort-row">
+              <label class="sort-field-label">
+                <input type="checkbox" :checked="row.used" @change="toggleSort(row.key)" />
+                {{ row.label }}
+              </label>
+              <span v-if="row.used" class="sort-buttons">
+                <button type="button" class="sort-direction-toggle" @click="flipSort(row.key)">
+                  {{ directionLabels(row.type)[row.direction] }}
+                </button>
+                <button
+                  type="button"
+                  :aria-label="`Sort ${row.label} earlier`"
+                  :disabled="index === 0"
+                  @click="moveSort(row.key, -1)"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  :aria-label="`Sort ${row.label} later`"
+                  :disabled="index === state.sort.length - 1"
+                  @click="moveSort(row.key, 1)"
+                >
+                  ↓
+                </button>
+              </span>
+            </li>
+          </ol>
+        </PopoverMenu>
+
+        <PopoverMenu v-if="view" class="list-view-menu" label="View">
+          <template #icon><ViewIcon /></template>
+          <h3 class="popover-title">View Settings</h3>
+          <fieldset v-if="view.modes.length > 1" class="popover-group">
+            <legend>Mode</legend>
+            <div class="view-toggle" role="group" aria-label="Layout">
+              <button
+                v-for="mode in view.modes"
+                :key="mode"
+                type="button"
+                class="view-toggle-button"
+                :class="{ 'view-toggle-button--active': state.view === mode }"
+                :aria-pressed="state.view === mode"
+                @click="state.view = mode"
+              >
+                {{ mode === 'grid' ? 'Grid' : 'List' }}
+              </button>
+            </div>
+          </fieldset>
+          <fieldset v-if="view.attributes.length > 0" class="popover-group">
+            <legend>Fields</legend>
+            <label v-for="attribute in view.attributes" :key="attribute.key" class="field-option">
+              <input
+                type="checkbox"
+                :checked="state.visible.includes(attribute.key)"
+                @change="toggleAttribute(attribute.key)"
+              />
+              {{ attribute.label }}
+            </label>
+          </fieldset>
+        </PopoverMenu>
+
+        <template v-if="session && presetId">
+          <button
+            type="button"
+            class="icon-button list-update-preset"
+            aria-label="Update preset"
+            title="Update preset with the current view"
+            @click="updatePreset"
+          >
+            <SaveIcon />
+          </button>
+          <PopoverMenu ref="deletePopover" label="Delete preset">
+            <template #icon><TrashIcon /></template>
+            <h3 class="popover-title">Delete “{{ preset?.name }}”?</h3>
+            <p class="popover-note">This cannot be undone.</p>
+            <button type="button" class="list-confirm-delete" @click="deletePreset">Delete</button>
+          </PopoverMenu>
+        </template>
+        <PopoverMenu
+          v-else-if="session"
+          ref="savePopover"
+          class="list-save-preset"
+          label="Save preset"
         >
-          🗑
-        </button>
-      </template>
-    </div>
-    <form v-if="saving && !presetId" class="list-preset-form" @submit.prevent="savePreset">
-      <label>
-        Preset name
-        <input v-model="presetName" type="text" autofocus />
-      </label>
-      <button type="submit" :disabled="presetName.trim() === ''">Save</button>
-      <button type="button" @click="saving = false">Cancel</button>
-    </form>
-    <div v-if="confirmingDelete" class="list-confirm" role="alertdialog" aria-label="Delete preset">
-      <p>Delete the preset "{{ preset?.name }}"? This cannot be undone.</p>
-      <button type="button" class="list-confirm-delete" @click="deletePreset">Delete</button>
-      <button type="button" @click="confirmingDelete = false">Cancel</button>
-    </div>
+          <template #icon><SaveIcon /></template>
+          <h3 class="popover-title">Save preset</h3>
+          <form class="list-preset-form" @submit.prevent="savePreset">
+            <input
+              v-model="presetName"
+              type="text"
+              placeholder="Preset name"
+              aria-label="Preset name"
+            />
+            <button type="submit" :disabled="presetName.trim() === ''">Save</button>
+          </form>
+        </PopoverMenu>
+      </div>
+    </header>
+
     <p v-if="presetError" class="list-error" role="alert">{{ presetError }}</p>
+    <p v-if="!search.valid" class="list-error" role="alert">
+      Invalid regular expression: {{ search.error }}
+    </p>
+
     <div v-if="actions.length > 0" class="list-actions">
       <button type="button" class="list-select-all" @click="toggleAll">
         {{ selectedElements.length > 0 ? 'Unselect all' : 'Select all' }}
@@ -615,13 +657,7 @@ onMounted(async () => {
         </p>
       </template>
     </div>
-    <label class="list-search">
-      Search
-      <input v-model="state.search" type="search" placeholder="Regular expression" />
-    </label>
-    <p v-if="!search.valid" class="list-error" role="alert">
-      Invalid regular expression: {{ search.error }}
-    </p>
+
     <p v-if="loading" class="list-status">Loading…</p>
     <p v-else-if="failure" class="list-error" role="alert">
       The elements could not be read: {{ failure }}
@@ -682,74 +718,167 @@ onMounted(async () => {
 
 <style scoped>
 .list-page {
-  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
   color: var(--color-text);
 }
-.list-search input {
-  margin-left: 0.5rem;
-  padding: 0.25rem 0.5rem;
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.list-header h2 {
+  margin: 0;
+}
+.list-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.list-title-search {
+  width: 220px;
+  padding: 7px 10px;
+  border-radius: 8px;
   border: 1px solid var(--color-border);
-  border-radius: 4px;
   background: var(--color-background);
   color: var(--color-text);
 }
-.list-error {
-  color: var(--color-accent);
-}
-.list-toolbar {
+.icon-button {
   display: flex;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+  color: var(--color-text);
+  cursor: pointer;
 }
-.list-toolbar button[aria-pressed='true'] {
+.icon-button :deep(.icon) {
+  width: 18px;
+  height: 18px;
+}
+.icon-button:hover {
+  border-color: var(--color-accent);
+}
+.popover-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.popover-note {
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+.filter-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 240px;
+}
+.range-bound {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+.range-bound input {
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+.list-clear-filters {
+  margin-top: 8px;
+}
+.popover-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.popover-group legend {
+  padding: 0 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+.view-toggle {
+  display: flex;
+}
+.view-toggle-button--active {
   border-color: var(--color-accent);
   color: var(--color-accent);
 }
-.list-presets,
-.list-preset-form,
-.list-confirm {
+.field-option,
+.sort-field-label {
   display: flex;
-  gap: 0.5rem;
   align-items: center;
-  margin-bottom: 0.75rem;
+  gap: 6px;
+  font-size: 13px;
+  white-space: nowrap;
 }
-.list-actions {
+.sort-rows {
   display: flex;
-  gap: 0.75rem;
-  align-items: center;
-  margin-bottom: 0.75rem;
-}
-.list-report {
-  margin-bottom: 0.75rem;
-  padding: 0.25rem 0.75rem;
-  border-left: 3px solid var(--color-accent);
-}
-.list-filter-active {
-  color: var(--color-accent);
-  font-weight: bold;
-}
-.list-chip {
-  margin: 0.125rem;
-}
-.list-chip-include {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-.list-chip-exclude {
-  border-style: dashed;
-  text-decoration: line-through;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .list-sort-row {
   display: flex;
-  gap: 0.5rem;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.list-view-menu label {
-  display: block;
+.sort-buttons {
+  display: flex;
+  gap: 4px;
+}
+.list-preset-form {
+  display: flex;
+  gap: 6px;
+}
+.list-actions,
+.list-report {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.list-report {
+  border-left: 3px solid var(--color-accent);
+}
+.list-report p {
+  margin: 0;
+}
+.list-selected-count {
+  font-weight: 600;
+}
+.list-error {
+  margin: 0;
+  color: var(--color-accent);
+}
+.list-status {
+  margin: 0;
 }
 .list-grid {
   list-style: none;
-  margin: 1rem 0 0;
+  margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
@@ -761,11 +890,10 @@ onMounted(async () => {
   gap: 0.25rem;
   padding: 0.75rem;
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: 8px;
 }
 .list-table {
   width: 100%;
-  margin-top: 1rem;
   border-collapse: collapse;
 }
 .list-table th,

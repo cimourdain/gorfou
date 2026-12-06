@@ -5,6 +5,11 @@ sorting, filtering, selecting elements to run actions on, and presets.
 
 ## Search
 
+The header of the screen holds its controls, from left to right: the **Search** field, then the
+icon buttons **Filter** (a funnel), **Reset** (a broom), **Sort** (two arrows), **View** (an eye) and
+**Save preset** (a floppy disk). Each of Filter, Sort, View and Save preset opens a small panel under
+its button, which closes when you click elsewhere or press Escape.
+
 Type in the **Search** field to narrow the list as you type. The text is a regular expression,
 matched without regard to case against the name and the owner: `^b|notes` keeps the elements whose
 name starts with a "b", or whose name or owner contains "notes". An invalid expression is flagged
@@ -16,9 +21,9 @@ The search is part of the screen's address, so copying it restores the same sear
 
 ## View
 
-The **Grid** and **List** buttons switch the same elements between cards and a table with one row
-per element. The **View** menu lists every attribute with a checkbox: untick one to hide it from the
-cards and from the table; the name is always shown.
+In the **View** panel, **Mode** switches the same elements between **Grid** (cards) and **List** (a
+table with one row per element), and **Fields** lists every attribute with a checkbox: untick one
+to hide it from the cards and from the table; the name is always shown.
 
 ![The List screen as a grid of cards, with the View menu open and every attribute ticked](../../images/list-view-grid.png)
 
@@ -28,7 +33,7 @@ The layout and the shown attributes are part of the screen's address too.
 
 ## Sort
 
-The **Sort** menu lists the fields you can sort by. Tick one to use it; the button next to it
+The **Sort** panel lists the fields you can sort by. Tick one to use it; the button next to it
 flips its direction (worded for the field: A to Z, Low to high, Oldest first, No first), and the
 ↑ and ↓ buttons move it earlier or later in the order. The first field decides the order, the next
 ones only settle ties between elements equal on the earlier ones. Elements without a value for a
@@ -40,9 +45,9 @@ The order is part of the screen's address as well.
 
 ## Filters
 
-The **Filter** button opens one section per filter. For a field with a few values (owner, archived),
-each value is a button that you press to **include** it (✓), again to **exclude** it (✕) and a third
-time to clear it. Within a section, an element stays when it has at least one included value and no
+The **Filter** panel has one collapsible section per filter; a section with something set is open and
+its title is highlighted. For a field with a few values (owner, archived), each value is a box that
+you click to **include** it (✓), again to **exclude** it (✕) and a third time to clear it. Within a section, an element stays when it has at least one included value and no
 excluded one. For a number or a date (size, creation date), type a **Min** and/or a **Max**, both
 included. An element must pass every section that has something set. The Filter button is
 highlighted while any filter is set, and **Clear filters** removes them all.
@@ -59,8 +64,8 @@ selected; in the table, the checkbox of the header does the same and shows a das
 rows are selected. An element that a search or a filter hides is no longer selected, and switching
 between Grid and List clears the selection.
 
-With a selection, the toolbar shows how many elements are selected, a menu of actions and a **Run**
-button. After a run, a note under the toolbar says it is done, or which elements the action skipped
+With a selection, the bar under the header shows how many elements are selected, a menu of actions and a **Run**
+button. After a run, a note under the bar says it is done, or which elements the action skipped
 or failed on, and why.
 
 ![Two elements selected in the table, and the note after running the placeholder action](../../images/list-actions.png)
@@ -72,16 +77,16 @@ The example action only logs how many elements are selected: it changes nothing.
 A preset is a name for a whole arrangement of the List screen: its search, filters, sort, layout and
 shown attributes.
 
-- **Save:** on the List screen, press the floppy-disk button, type a name and press **Save**.
+- **Save:** on the List screen, open the floppy-disk panel, type a name and press **Save**.
   Saving under a name that already exists replaces that preset. The preset appears under **List**
   in the menu (while it is expanded) and survives restarts.
 - **Open:** choose it in the menu. Its own screen, titled with its name, opens with the preset's
   arrangement. What you change there is not saved unless you update the preset, and the List
   screen keeps its own arrangement, whatever you did in a preset.
 - **Update and delete:** on a preset's screen only, the floppy-disk button updates the preset with the
-  current arrangement and the bin button deletes it, after a confirmation. A deleted preset
+  current arrangement and the bin button opens a confirmation panel to delete it. A deleted preset
   disappears from the menu, and cannot be restored.
-- **Reset:** on the List screen only, the broom button clears the search and the filters and puts
+- **Reset:** on the List screen only, the broom button (**Reset**) clears the search and the filters and puts
   back the default sort, layout and attributes.
 
 ![The List screen with the menu showing two presets, and the name of a new preset being typed](../../images/list-presets-save.png)
