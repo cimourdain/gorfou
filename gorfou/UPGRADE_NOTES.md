@@ -14,6 +14,13 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### The application's backend depends on the template's plugin
+
+For the declaration of background tasks, add to `[dependencies]` in your application folder's
+`backend/Cargo.toml`:
+`tauri-plugin-template = { path = "../../gorfou/backend/plugin" }`. Declare your tasks as `TASKS` in
+a `tasks` module and check them in the setup of your plugin, as `app/backend/src/tasks.rs` does.
+
 ### The template has routes
 
 Add Vue Router to your root `package.json`, in `dependencies`: `"vue-router": "^4"`, then run

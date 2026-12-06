@@ -7,12 +7,13 @@
 //! which the application's frontend package wraps. A new command is added here only: to
 //! [`commands`], to `build.rs`, to `permissions/default.toml`, to [`init`] and to [`IPC_EXAMPLES`].
 //!
-//! Exports [`init`], [`PLUGIN_NAME`], [`IpcExample`], [`IPC_EXAMPLES`] and the [`commands`] module.
+//! Exports [`init`], [`PLUGIN_NAME`], [`IpcExample`], [`IPC_EXAMPLES`] and the [`commands`] and [`tasks`] modules.
 
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::Runtime;
 
 pub mod commands;
+pub mod tasks;
 
 /// The plugin's name: the prefix of its permissions (`application:default`) and of its commands'
 /// names on the frontend (`plugin:application|greet`). Not "app", which is Tauri's own plugin.
@@ -56,6 +57,8 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new(PLUGIN_NAME)
         .invoke_handler(tauri::generate_handler![commands::greet])
         .setup(|_app, _api| {
+            // Fails the start, naming the key, when the declared tasks can't be accepted.
+            tauri_plugin_template::tasks::validate(tasks::TASKS)?;
             log::info!("The {PLUGIN_NAME} plugin is ready");
             Ok(())
         })

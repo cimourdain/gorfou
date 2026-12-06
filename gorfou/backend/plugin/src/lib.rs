@@ -12,13 +12,14 @@
 //! start, not by this plugin's setup. The plugin accepts the `plugins > template` configuration the
 //! logger reads.
 //!
-//! Exports [`init`], [`PLUGIN_NAME`] and the [`commands`] and [`logging`] modules.
+//! Exports [`init`], [`PLUGIN_NAME`] and the [`commands`], [`logging`] and [`tasks`] modules.
 
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::Runtime;
 
 pub mod commands;
 pub mod logging;
+pub mod tasks;
 
 /// The plugin's name: the prefix of its permissions (`template:default`) and of its commands'
 /// names on the frontend (`plugin:template|<command>`).

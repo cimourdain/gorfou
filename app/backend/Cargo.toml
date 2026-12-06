@@ -23,3 +23,5 @@ tauri-plugin = { version = "2", features = ["build"] }
 [dependencies]
 tauri = { version = "2", features = [] }
 log = "0.4"
+# The type of a background task, and the check of their declaration (src/tasks.rs).
+tauri-plugin-template = { path = "../../gorfou/backend/plugin" }

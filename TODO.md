@@ -243,21 +243,6 @@ and runs them, and provides no home page content and no background task of its o
 Rust code); their types and what reads them are the template's, in `template/frontend/src/` (and
 `template/backend/plugin/` where Rust reads them).
 
-##### AC-03 - Action - Declare the background tasks
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — the contract Story BGT's runner will use.
-- **Pre-requisites:** None.
-- **Context:** nothing declares a background task, and the template provides none.
-- **Functional description:** the application lists its background tasks in one place; here two
-  placeholders, a quick one and a long one.
-- **Functional requirements:**
-  - The definitions (key, label, description, what runs) are Rust code in the application folder's
-    backend, so tasks don't depend on the window; the template holds only their type.
-  - Duplicate keys fail clearly.
-  - Nothing runs them yet: BGT-00 may refine the contract, and Story BGT builds the runner and the
-    page.
-
 ##### AC-04 - Action - Define the "Gruvbox Light" theme
 
 - **Type:** Feature.

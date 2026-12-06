@@ -227,6 +227,35 @@ if (await isPortable()) {
 It resolves to `false` in an installed application and under `make run-dev`, and rejects when the
 `template:default` permission is not granted.
 
+## Background tasks
+
+The application declares its background tasks in one place, `TASKS` in
+`app/backend/src/tasks.rs`: Rust code, so that they don't depend on the window. The template holds
+only the type, `BackgroundTask` of `tauri_plugin_template::tasks`: a `key` (lowercase letters,
+digits and dashes, unique), a `label`, a `description` and `run`, a function returning
+`Result<(), String>`. The application ships two placeholders, a quick task and a long one. To add
+one:
+
+```rust
+// app/backend/src/tasks.rs
+BackgroundTask {
+    key: "clean-cache",
+    label: "Clean the cache",
+    description: "Removes the temporary files.",
+    run: clean_cache,
+},
+```
+
+where `clean_cache` is a `fn() -> Result<(), String>` of your own. At startup the application checks
+the list and stops with a message naming the key when it is invalid or used twice:
+
+```text
+Two background tasks have the key "clean-cache": give each task its own key.
+```
+
+Nothing runs the tasks yet: the runner and the page that shows them come with the template's Story
+BGT.
+
 ## Backend dependencies
 
 The application's Rust dependencies are in `app/backend/Cargo.toml`, the template's in its crates.
