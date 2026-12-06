@@ -4,8 +4,8 @@
 start it, schedule it and see how it went. Tasks run **one at a time**: a task you start while another
 runs waits its turn, in the order you asked.
 
-The application ships two **placeholder** tasks, a quick one (about two seconds) and a long one (about
-ten seconds, in five steps), to show how the page works. They do nothing useful.
+The application ships a **Sync** task (see [Sync](./sync.md)) and two **placeholder** tasks, a quick one (about two seconds) and a long one (about
+ten seconds, in five steps), to show how the page works. The placeholders do nothing useful.
 
 ![The Background Tasks page: the two tasks, and the Queued tab showing the running task with its current step](../../images/background-tasks-queued.png)
 

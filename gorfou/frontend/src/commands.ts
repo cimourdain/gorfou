@@ -605,3 +605,229 @@ export async function clearLogs(
   console.debug('[template] Calling the clear_logs command')
   return invoke<number>('plugin:template|clear_logs', { mode })
 }
+
+/** The sync settings (see `sync/settings.rs`). */
+export interface SyncSettings {
+  /** "sftp", "ftp" or "drive"; `null`: sync is not set up. */
+  destination: string | null
+  /** The server. */
+  host: string
+  /** Its port; 0 for the protocol's own. */
+  port: number
+  /** The user name. */
+  username: string
+  /** The remote file's path (or name, for Google Drive). */
+  path: string
+  /** SFTP: "password" or "key". */
+  auth: 'password' | 'key'
+  /** SFTP: the private key file. */
+  keyPath: string
+  /** FTP: encrypt the connection. */
+  ftpTls: boolean
+  /** The remote file is protected with a password. */
+  protect: boolean
+  /** Automatic sync is paused. */
+  paused: boolean
+  /** The host keys the user confirmed. */
+  knownHosts: { host: string; fingerprint: string }[]
+}
+
+/** What a sync run did. */
+export interface SyncOutcome {
+  /** When it ended, in milliseconds since the Unix epoch. */
+  at: number
+  /** Whether it worked. */
+  ok: boolean
+  /** What to tell the user. */
+  message: string
+  /** The local data changed. */
+  changedLocal: boolean
+  /** The remote file was written. */
+  changedRemote: boolean
+  /** How many versions the merge set aside. */
+  setAside: number
+}
+
+/** A version a merge set aside. */
+export interface SyncAside {
+  /** Its place in the list. */
+  index: number
+  /** "presets", "customThemes" or "data". */
+  kind: string
+  /** What it was called. */
+  label: string
+  /** "local" or "remote". */
+  side: string
+  /** Why it was set aside. */
+  reason: string
+  /** When, in milliseconds since the Unix epoch. */
+  when: number
+}
+
+/** Everything the Sync page shows. */
+export interface SyncStatus {
+  /** The settings. */
+  settings: SyncSettings
+  /** The server's password is set. */
+  hasPassword: boolean
+  /** The key's passphrase is set. */
+  hasKeyPassphrase: boolean
+  /** The remote file's password is set. */
+  hasFilePassword: boolean
+  /** Google access is granted. */
+  hasGoogleAccess: boolean
+  /** The destinations the application offers. */
+  destinations: { id: string; label: string }[]
+  /** The last run. */
+  last: SyncOutcome | null
+  /** The versions set aside. */
+  setAside: SyncAside[]
+  /** How many copies of the local data are kept. */
+  backups: number
+  /** A sync is running. */
+  running: boolean
+  /** The secrets are stored encrypted. */
+  secretsEncrypted: boolean
+  /** The remote file's default name. */
+  fileName: string
+  /** The application declares the automatic sync. */
+  automatic: boolean
+}
+
+/** What testing the connection found. */
+export interface SyncTestResult {
+  /** It works. */
+  ok: boolean
+  /** What to tell the user. */
+  message: string
+  /** The server's key, when the user must confirm it or it changed. */
+  hostKey: { fingerprint: string; changed: boolean } | null
+}
+
+/**
+ * Reads what the Sync page shows.
+ *
+ * @returns the settings, the offered destinations, the last run and the versions set aside.
+ * @throws a message when the application offers no sync.
+ * @example
+ * const status = await syncState()
+ */
+export async function syncState(): Promise<SyncStatus> {
+  console.debug('[template] Calling the sync_state command')
+  return invoke<SyncStatus>('plugin:template|sync_state')
+}
+
+/**
+ * Saves the sync settings.
+ *
+ * @param settings - the settings; the confirmed host keys in it are ignored.
+ * @throws a message when the destination is not offered or the data can't be written.
+ * @example
+ * await syncSettingsSet({ ...status.settings, destination: 'ftp' })
+ */
+export async function syncSettingsSet(settings: SyncSettings): Promise<void> {
+  console.debug('[template] Calling the sync_settings_set command')
+  return invoke<void>('plugin:template|sync_settings_set', { settings })
+}
+
+/**
+ * Sets or forgets secrets: a field left out is kept, an empty one is forgotten.
+ *
+ * @param secrets - the secrets to change.
+ * @throws a message when the file's password is too short.
+ * @example
+ * await syncSecretsSet({ password: 'hunter2 hunter2' })
+ */
+export async function syncSecretsSet(secrets: {
+  password?: string
+  keyPassphrase?: string
+  filePassword?: string
+}): Promise<void> {
+  console.debug('[template] Calling the sync_secrets_set command')
+  return invoke<void>('plugin:template|sync_secrets_set', secrets)
+}
+
+/**
+ * Tests the connection to the destination.
+ *
+ * @returns whether it works, or why not, with the host key to confirm.
+ * @example
+ * const result = await syncTest()
+ */
+export async function syncTest(): Promise<SyncTestResult> {
+  console.debug('[template] Calling the sync_test command')
+  return invoke<SyncTestResult>('plugin:template|sync_test')
+}
+
+/**
+ * Confirms the SFTP server's host key.
+ *
+ * @param fingerprint - the fingerprint shown by the test.
+ * @example
+ * await syncTrustHost('SHA256:abc')
+ */
+export async function syncTrustHost(fingerprint: string): Promise<void> {
+  console.debug('[template] Calling the sync_trust_host command')
+  return invoke<void>('plugin:template|sync_trust_host', { fingerprint })
+}
+
+/**
+ * Syncs now.
+ *
+ * @returns what the run did.
+ * @throws the reason it failed; nothing is changed on either side then.
+ * @example
+ * const outcome = await syncNow()
+ */
+export async function syncNow(): Promise<SyncOutcome> {
+  console.debug('[template] Calling the sync_now command')
+  return invoke<SyncOutcome>('plugin:template|sync_now')
+}
+
+/**
+ * Restores a version a merge set aside.
+ *
+ * @param index - its place in the list.
+ * @example
+ * await syncRestore(0)
+ */
+export async function syncRestore(index: number): Promise<void> {
+  console.debug('[template] Calling the sync_restore command')
+  return invoke<void>('plugin:template|sync_restore', { index })
+}
+
+/**
+ * Forgets a version a merge set aside.
+ *
+ * @param index - its place in the list.
+ * @example
+ * await syncDiscard(0)
+ */
+export async function syncDiscard(index: number): Promise<void> {
+  console.debug('[template] Calling the sync_discard command')
+  return invoke<void>('plugin:template|sync_discard', { index })
+}
+
+/**
+ * Starts the Google sign-in.
+ *
+ * @returns the address to open in the browser; the access is saved when the user finishes there.
+ * @throws a message when the application has no Google client.
+ * @example
+ * const url = await syncGoogleSignIn()
+ */
+export async function syncGoogleSignIn(): Promise<string> {
+  console.debug('[template] Calling the sync_google_sign_in command')
+  return invoke<string>('plugin:template|sync_google_sign_in')
+}
+
+/**
+ * Forgets the Google access.
+ *
+ * @example
+ * await syncGoogleSignOut()
+ */
+export async function syncGoogleSignOut(): Promise<void> {
+  console.debug('[template] Calling the sync_google_sign_out command')
+  return invoke<void>('plugin:template|sync_google_sign_out')
+}

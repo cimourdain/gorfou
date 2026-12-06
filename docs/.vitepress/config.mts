@@ -46,6 +46,7 @@ export default ({ mode }: { mode: string }) =>
                 { text: 'Themes', link: 'themes' },
                 { text: 'Saving data', link: 'storage' },
                 { text: 'Encryption and data folder', link: 'encryption' },
+                { text: 'Sync', link: 'sync' },
                 { text: 'Logging', link: 'logging' },
                 { text: 'Tauri and window title', link: 'tauri' },
                 { text: 'Icons', link: 'icons' },
@@ -78,6 +79,7 @@ export default ({ mode }: { mode: string }) =>
                         { text: 'Presets', link: 'presets' },
                         { text: 'Themes', link: 'themes' },
                         { text: 'Import/Export', link: 'import-export' },
+                        { text: 'Sync', link: 'sync' },
                         { text: 'Notifications', link: 'notifications' },
                         { text: 'Background Tasks', link: 'background-tasks' },
                         { text: 'Logs', link: 'logs' }

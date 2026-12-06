@@ -12,7 +12,7 @@
 //! start, not by this plugin's setup. The plugin accepts the `plugins > template` configuration the
 //! logger reads.
 //!
-//! Exports [`init`], [`PLUGIN_NAME`] and the [`commands`], [`app_storage`], [`log_store`], [`logging`], [`relocation`], [`security`], [`storage`], [`task_runner`] and [`tasks`] modules.
+//! Exports [`init`], [`PLUGIN_NAME`] and the [`commands`], [`app_storage`], [`log_store`], [`logging`], [`relocation`], [`security`], [`storage`], [`sync`], [`task_runner`] and [`tasks`] modules.
 
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::Runtime;
@@ -24,6 +24,7 @@ pub mod logging;
 pub mod relocation;
 pub mod security;
 pub mod storage;
+pub mod sync;
 pub mod task_runner;
 pub mod tasks;
 
@@ -81,7 +82,17 @@ pub fn init<R: Runtime>() -> TauriPlugin<R, Option<logging::Config>> {
             commands::tasks_retention_set,
             commands::tasks_purge,
             commands::search_logs,
-            commands::clear_logs
+            commands::clear_logs,
+            commands::sync_state,
+            commands::sync_settings_set,
+            commands::sync_secrets_set,
+            commands::sync_test,
+            commands::sync_trust_host,
+            commands::sync_now,
+            commands::sync_restore,
+            commands::sync_discard,
+            commands::sync_google_sign_in,
+            commands::sync_google_sign_out
         ])
         .setup(|_app, _api| {
             log::info!("The {PLUGIN_NAME} plugin is ready");

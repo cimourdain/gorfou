@@ -10,6 +10,8 @@
   optional password that encrypts everything the application saves, asked at every start.
 - [Presets](./usage/features/presets.md), [Themes](./usage/features/themes.md) and
   [Import/Export](./usage/features/import-export.md) (an export can be protected by a password of its own).
+- [Sync](./usage/features/sync.md): keeps your presets, themes and data in step between computers, through a
+  file on your server (SFTP or FTP) or on Google Drive, merged item by item and optionally protected by a password.
 - [Notifications](./usage/features/notifications.md): a button that sends a test notification, to check
   that the application can notify you.
 - [Background Tasks](./usage/features/background-tasks.md): tasks that run one at a time, started by you or

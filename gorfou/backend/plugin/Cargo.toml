@@ -43,8 +43,27 @@ argon2 = "0.5"
 aes-gcm = "0.10"
 base64 = "0.22"
 
+# The sync destinations (src/sync/), optional: an application offers the ones it enables, and builds
+# none of the others' dependencies.
+russh = { version = "0.54", default-features = false, features = ["ring", "flate2", "rsa"], optional = true }
+russh-sftp = { version = "2", optional = true }
+suppaftp = { version = "13", features = ["rustls-ring"], optional = true }
+ureq = { version = "3", optional = true }
+sha2 = { version = "0.11", optional = true }
+tokio = { version = "1", features = ["rt", "net", "time", "io-util", "macros"], optional = true }
+
 [features]
 # The SQLite implementation of the storage interface (storage::sqlite::SqliteStorage).
 sqlite = ["dep:rusqlite"]
 # The PostgreSQL implementation (storage::postgres::PostgresStorage), over TLS.
 postgres = ["dep:postgres", "dep:tokio-postgres-rustls", "dep:rustls", "dep:webpki-roots"]
+# The SFTP destination (sync::sftp), over SSH.
+sftp = ["dep:russh", "dep:russh-sftp", "dep:tokio"]
+# The FTP and FTPS destination (sync::ftp).
+ftp = ["dep:suppaftp", "dep:webpki-roots"]
+# The Google Drive destination (sync::drive): OAuth with PKCE, then HTTPS calls.
+drive = ["dep:ureq", "dep:sha2"]
+
+[dev-dependencies]
+# Disposable local servers for the destinations' tests.
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "io-util", "macros"] }

@@ -390,6 +390,34 @@ user request, it is added to the section of its topic (and removed from the ques
   in each preset's data (`showInSidebar` and `sidebarName` come with it), not by the position in
   `presets.json`: a collection is a set of items, with no order of its own. A preset saved before
   these fields is shown, unnamed, in its file position.
+- **Sync** (2026-12-06, SYN-00): the remote copy is a file in the Import/Export format
+  (`formatVersion` 2: `presets`, `customThemes`, `data`), so that it can also be imported by hand;
+  fields of a newer minor version are kept as they are when the file is written back. The merge is
+  item by item, per kind of data: an addition travels; a change travels; an item changed on both
+  sides keeps the **newest change** (the modification date, then the content, so that the choice
+  never depends on which side is which) and the other version is **set aside** and can be
+  restored; a deletion against a later change keeps the item, a later deletion removes it (and the
+  removed version is set aside). Merging twice changes nothing. A modification date more than a day
+  in the future is taken for a wrong clock and read as "now"; a deletion record is forgotten after
+  90 days. The settings are split as: presets, custom themes and the application's elements are
+  synchronized; the theme in use and the task schedules belong to each computer. A destination has
+  three operations (test, read, write with the version expected); the write replaces the remote file
+  **only once the new one is fully written and only if the remote version is still the one read**,
+  otherwise the run fails and changes nothing; a copy of the local data is kept (five at most) before
+  a merge changes it. A file from a newer format, from another application or not an export is
+  refused. SFTP shows an unknown host key's fingerprint to be confirmed once and refuses a changed
+  one before sending anything; FTP is encrypted (FTPS) unless the user chooses plain FTP with a
+  warning; Google Drive uses OAuth for installed applications with PKCE, a loopback redirect and only
+  the `drive.file` scope, with the application's own client given at build time (the template ships
+  none). Credentials (server password, key passphrase, remote file password, Google refresh token)
+  are in the `sync-secrets` item: encrypted with the data when the application has a password,
+  readable in the data folder otherwise (the page says so); they are never exported, logged or sent
+  back to the window, which only learns whether each is set. Sync runs at start (once the data is
+  unlocked), on a schedule (every hour by default, changeable in Background Tasks), at exit (at most
+  5 seconds, the rest is left for the next start) and on demand, one at a time; a failure that may pass
+  (network, a remote changed meanwhile) is retried after 1, 5 then 15 minutes; a failed run is
+  announced by a notification once per distinct message. The application declares the automatic
+  sync by listing the template's `sync::service::run_task` in its tasks.
 
 ## 5. Themes
 

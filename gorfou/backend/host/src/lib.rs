@@ -102,8 +102,14 @@ pub fn run() {
             }
             Ok(())
         })
-        .run(context)
-        .expect("error while running tauri application");
+        .build(context)
+        .expect("error while building tauri application")
+        .run(|_app, event| {
+            // A sync at exit gets a few seconds: what it can't finish is left for the next start.
+            if let tauri::RunEvent::Exit = event {
+                tauri_plugin_template::sync::service::on_exit(std::time::Duration::from_secs(5));
+            }
+        });
 }
 
 #[cfg(test)]

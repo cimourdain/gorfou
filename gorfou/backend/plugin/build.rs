@@ -40,6 +40,16 @@ const COMMANDS: &[&str] = &[
     "tasks_purge",
     "search_logs",
     "clear_logs",
+    "sync_state",
+    "sync_settings_set",
+    "sync_secrets_set",
+    "sync_test",
+    "sync_trust_host",
+    "sync_now",
+    "sync_restore",
+    "sync_discard",
+    "sync_google_sign_in",
+    "sync_google_sign_out",
 ];
 
 /// Generates the plugin's permission files.

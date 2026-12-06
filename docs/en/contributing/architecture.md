@@ -352,6 +352,12 @@ Tauri's IPC on its mock runtime, with the real configuration and capabilities: t
 `IPC_EXAMPLES`, checking that the main window gets the reply and that a window no capability names
 is refused.
 
+The sync's commands (`sync_state`, `sync_settings_set`, `sync_secrets_set`, `sync_test`,
+`sync_trust_host`, `sync_now`, `sync_restore`, `sync_discard`, `sync_google_sign_in` and
+`sync_google_sign_out`) answer the Settings → Sync page; none returns a secret. The backend tells the
+window about every change by the `template-sync-changed` event, which carries what `sync_state` gives
+(see [Sync](../gorfou/sync.md)).
+
 The template's plugin also has `list_elements`, which reads the List page's elements from the
 database the application opened (see [The List page and its data](../gorfou/list.md)):
 
@@ -383,7 +389,7 @@ filled with the mock elements of `app/data/mocks.json` when empty (their picture
 structure of `app/data/structure.json` is reported, never overwritten. The `GORFOU_DATA_DIR`
 environment variable replaces the data directory (the host's tests use it).
 
-`task-schedules.json` (the background tasks' schedules, each with an identifier, a modification date and a recorded deletion) and `logs.json` (the backend's log entries, 20,000 at most; see [Encryption and the data folder](../gorfou/encryption.md)) and `task-history.json` (the past runs and how many days they are kept) are saved through `AppStorage` like the presets. `security.json` (the password's marker, when a password is set), `location.json` and `move.json` (where the data lives, see [Encryption and the data folder](../gorfou/encryption.md)) are persisted too, unencrypted.
+`task-schedules.json` (the background tasks' schedules, each with an identifier, a modification date and a recorded deletion) and `logs.json` (the backend's log entries, 20,000 at most; see [Encryption and the data folder](../gorfou/encryption.md)) and `task-history.json` (the past runs and how many days they are kept), `sync-settings.json` (the destination, its server, user and path, the host keys the user confirmed), `sync-secrets.json` (the passwords and the Google access, never sent to the window or exported), `sync-state.json` (the last sync's outcome), `sync-aside.json` (the versions a merge set aside, 200 at most) and `sync-backups.json` (the five last copies of the local data kept before a merge changed it; see [Sync](../gorfou/sync.md)) are saved through `AppStorage` like the presets. `security.json` (the password's marker, when a password is set), `location.json` and `move.json` (where the data lives, see [Encryption and the data folder](../gorfou/encryption.md)) are persisted too, unencrypted.
 
 The following is **planned**:
 

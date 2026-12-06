@@ -702,6 +702,7 @@ mod tests {
             "json.rs",
             "commands.rs",
             "security.rs",
+            "local_file.rs",
             "tests.rs",
         ];
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");

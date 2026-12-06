@@ -1,6 +1,6 @@
 ## Default Permission
 
-Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones the background task ones and the log ones.
+Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones the background task ones, the log ones and the sync ones.
 
 #### This default permission set includes the following:
 
@@ -38,6 +38,16 @@ Allows every command of the template: is_portable, list_elements, the storage co
 - `allow-tasks-purge`
 - `allow-search-logs`
 - `allow-clear-logs`
+- `allow-sync-state`
+- `allow-sync-settings-set`
+- `allow-sync-secrets-set`
+- `allow-sync-test`
+- `allow-sync-trust-host`
+- `allow-sync-now`
+- `allow-sync-restore`
+- `allow-sync-discard`
+- `allow-sync-google-sign-in`
+- `allow-sync-google-sign-out`
 
 ## Permission Table
 
@@ -694,6 +704,266 @@ Enables the storage_save command without any pre-configured scope.
 <td>
 
 Denies the storage_save command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-sync-discard`
+
+</td>
+<td>
+
+Enables the sync_discard command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-sync-discard`
+
+</td>
+<td>
+
+Denies the sync_discard command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-sync-google-sign-in`
+
+</td>
+<td>
+
+Enables the sync_google_sign_in command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-sync-google-sign-in`
+
+</td>
+<td>
+
+Denies the sync_google_sign_in command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-sync-google-sign-out`
+
+</td>
+<td>
+
+Enables the sync_google_sign_out command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-sync-google-sign-out`
+
+</td>
+<td>
+
+Denies the sync_google_sign_out command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-sync-now`
+
+</td>
+<td>
+
+Enables the sync_now command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-sync-now`
+
+</td>
+<td>
+
+Denies the sync_now command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-sync-restore`
+
+</td>
+<td>
+
+Enables the sync_restore command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-sync-restore`
+
+</td>
+<td>
+
+Denies the sync_restore command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-sync-secrets-set`
+
+</td>
+<td>
+
+Enables the sync_secrets_set command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-sync-secrets-set`
+
+</td>
+<td>
+
+Denies the sync_secrets_set command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-sync-settings-set`
+
+</td>
+<td>
+
+Enables the sync_settings_set command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-sync-settings-set`
+
+</td>
+<td>
+
+Denies the sync_settings_set command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-sync-state`
+
+</td>
+<td>
+
+Enables the sync_state command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-sync-state`
+
+</td>
+<td>
+
+Denies the sync_state command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-sync-test`
+
+</td>
+<td>
+
+Enables the sync_test command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-sync-test`
+
+</td>
+<td>
+
+Denies the sync_test command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-sync-trust-host`
+
+</td>
+<td>
+
+Enables the sync_trust_host command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-sync-trust-host`
+
+</td>
+<td>
+
+Denies the sync_trust_host command without any pre-configured scope.
 
 </td>
 </tr>

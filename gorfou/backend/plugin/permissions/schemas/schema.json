@@ -595,6 +595,126 @@
           "markdownDescription": "Denies the storage_save command without any pre-configured scope."
         },
         {
+          "description": "Enables the sync_discard command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-discard",
+          "markdownDescription": "Enables the sync_discard command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_discard command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-discard",
+          "markdownDescription": "Denies the sync_discard command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_google_sign_in command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-google-sign-in",
+          "markdownDescription": "Enables the sync_google_sign_in command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_google_sign_in command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-google-sign-in",
+          "markdownDescription": "Denies the sync_google_sign_in command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_google_sign_out command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-google-sign-out",
+          "markdownDescription": "Enables the sync_google_sign_out command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_google_sign_out command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-google-sign-out",
+          "markdownDescription": "Denies the sync_google_sign_out command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_now command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-now",
+          "markdownDescription": "Enables the sync_now command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_now command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-now",
+          "markdownDescription": "Denies the sync_now command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_restore command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-restore",
+          "markdownDescription": "Enables the sync_restore command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_restore command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-restore",
+          "markdownDescription": "Denies the sync_restore command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_secrets_set command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-secrets-set",
+          "markdownDescription": "Enables the sync_secrets_set command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_secrets_set command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-secrets-set",
+          "markdownDescription": "Denies the sync_secrets_set command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_settings_set command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-settings-set",
+          "markdownDescription": "Enables the sync_settings_set command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_settings_set command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-settings-set",
+          "markdownDescription": "Denies the sync_settings_set command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_state command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-state",
+          "markdownDescription": "Enables the sync_state command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_state command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-state",
+          "markdownDescription": "Denies the sync_state command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_test command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-test",
+          "markdownDescription": "Enables the sync_test command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_test command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-test",
+          "markdownDescription": "Denies the sync_test command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sync_trust_host command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sync-trust-host",
+          "markdownDescription": "Enables the sync_trust_host command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sync_trust_host command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sync-trust-host",
+          "markdownDescription": "Denies the sync_trust_host command without any pre-configured scope."
+        },
+        {
           "description": "Enables the task_run command without any pre-configured scope.",
           "type": "string",
           "const": "allow-task-run",
@@ -703,10 +823,10 @@
           "markdownDescription": "Denies the text_seal command without any pre-configured scope."
         },
         {
-          "description": "Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones the background task ones and the log ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`\n- `allow-security-status`\n- `allow-security-set-password`\n- `allow-security-change-password`\n- `allow-security-remove-password`\n- `allow-security-unlock`\n- `allow-text-seal`\n- `allow-text-is-sealed`\n- `allow-text-open`\n- `allow-data-folder`\n- `allow-data-folder-request-move`\n- `allow-data-folder-delete-previous`\n- `allow-data-folder-open`\n- `allow-app-restart`\n- `allow-tasks-state`\n- `allow-task-run`\n- `allow-task-schedule-put`\n- `allow-task-schedule-remove`\n- `allow-tasks-retention-set`\n- `allow-tasks-purge`\n- `allow-search-logs`\n- `allow-clear-logs`",
+          "description": "Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones the background task ones, the log ones and the sync ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`\n- `allow-security-status`\n- `allow-security-set-password`\n- `allow-security-change-password`\n- `allow-security-remove-password`\n- `allow-security-unlock`\n- `allow-text-seal`\n- `allow-text-is-sealed`\n- `allow-text-open`\n- `allow-data-folder`\n- `allow-data-folder-request-move`\n- `allow-data-folder-delete-previous`\n- `allow-data-folder-open`\n- `allow-app-restart`\n- `allow-tasks-state`\n- `allow-task-run`\n- `allow-task-schedule-put`\n- `allow-task-schedule-remove`\n- `allow-tasks-retention-set`\n- `allow-tasks-purge`\n- `allow-search-logs`\n- `allow-clear-logs`\n- `allow-sync-state`\n- `allow-sync-settings-set`\n- `allow-sync-secrets-set`\n- `allow-sync-test`\n- `allow-sync-trust-host`\n- `allow-sync-now`\n- `allow-sync-restore`\n- `allow-sync-discard`\n- `allow-sync-google-sign-in`\n- `allow-sync-google-sign-out`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones the background task ones and the log ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`\n- `allow-security-status`\n- `allow-security-set-password`\n- `allow-security-change-password`\n- `allow-security-remove-password`\n- `allow-security-unlock`\n- `allow-text-seal`\n- `allow-text-is-sealed`\n- `allow-text-open`\n- `allow-data-folder`\n- `allow-data-folder-request-move`\n- `allow-data-folder-delete-previous`\n- `allow-data-folder-open`\n- `allow-app-restart`\n- `allow-tasks-state`\n- `allow-task-run`\n- `allow-task-schedule-put`\n- `allow-task-schedule-remove`\n- `allow-tasks-retention-set`\n- `allow-tasks-purge`\n- `allow-search-logs`\n- `allow-clear-logs`"
+          "markdownDescription": "Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones the background task ones, the log ones and the sync ones.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`\n- `allow-storage-load`\n- `allow-storage-save`\n- `allow-storage-delete`\n- `allow-collection-get`\n- `allow-collection-put`\n- `allow-collection-remove`\n- `allow-collection-replace`\n- `allow-elements-export`\n- `allow-elements-import`\n- `allow-file-write-text`\n- `allow-file-read-text`\n- `allow-security-status`\n- `allow-security-set-password`\n- `allow-security-change-password`\n- `allow-security-remove-password`\n- `allow-security-unlock`\n- `allow-text-seal`\n- `allow-text-is-sealed`\n- `allow-text-open`\n- `allow-data-folder`\n- `allow-data-folder-request-move`\n- `allow-data-folder-delete-previous`\n- `allow-data-folder-open`\n- `allow-app-restart`\n- `allow-tasks-state`\n- `allow-task-run`\n- `allow-task-schedule-put`\n- `allow-task-schedule-remove`\n- `allow-tasks-retention-set`\n- `allow-tasks-purge`\n- `allow-search-logs`\n- `allow-clear-logs`\n- `allow-sync-state`\n- `allow-sync-settings-set`\n- `allow-sync-secrets-set`\n- `allow-sync-test`\n- `allow-sync-trust-host`\n- `allow-sync-now`\n- `allow-sync-restore`\n- `allow-sync-discard`\n- `allow-sync-google-sign-in`\n- `allow-sync-google-sign-out`"
         }
       ]
     }

@@ -795,3 +795,127 @@ pub fn clear_logs(mode: crate::log_store::ClearMode) -> usize {
     log::info!("The user cleared the logs");
     crate::log_store::global().clear(mode)
 }
+
+/// Gives what the Sync page shows (`plugin:template|sync_state`).
+///
+/// # Errors
+///
+/// A message when the application offers no sync or the settings can't be read.
+#[tauri::command]
+pub fn sync_state() -> Result<crate::sync::service::Status, String> {
+    crate::sync::service::global()?.status()
+}
+
+/// Saves the sync settings (`plugin:template|sync_settings_set`); the host keys the user confirmed
+/// are kept as they are.
+///
+/// # Errors
+///
+/// A message when the destination is not offered or the data can't be written.
+#[tauri::command]
+pub fn sync_settings_set(settings: crate::sync::settings::SyncSettings) -> Result<(), String> {
+    crate::sync::service::global()?.set_settings(settings)
+}
+
+/// Sets or forgets the sync secrets (`plugin:template|sync_secrets_set`): a field left out is kept, an
+/// empty one is forgotten. No command gives a secret back.
+///
+/// # Errors
+///
+/// A message when the file's password is too short or the data can't be written.
+#[tauri::command]
+pub fn sync_secrets_set(
+    password: Option<String>,
+    key_passphrase: Option<String>,
+    file_password: Option<String>,
+) -> Result<(), String> {
+    crate::sync::service::global()?.set_secrets(password, key_passphrase, file_password)
+}
+
+/// Tests the connection to the destination (`plugin:template|sync_test`).
+///
+/// # Errors
+///
+/// A message when the settings can't be read; a failed connection is the result's message.
+#[tauri::command]
+pub async fn sync_test() -> Result<crate::sync::service::TestResult, String> {
+    let service = crate::sync::service::global()?;
+    tauri::async_runtime::spawn_blocking(move || service.test())
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// Confirms the host key of the SFTP server (`plugin:template|sync_trust_host`).
+///
+/// # Errors
+///
+/// A message when the data can't be written.
+#[tauri::command]
+pub fn sync_trust_host(fingerprint: String) -> Result<(), String> {
+    crate::sync::service::global()?.trust_host(&fingerprint)
+}
+
+/// Syncs now (`plugin:template|sync_now`).
+///
+/// # Errors
+///
+/// The reason the sync failed; nothing is changed on either side then.
+#[tauri::command]
+pub async fn sync_now() -> Result<crate::sync::Outcome, String> {
+    let service = crate::sync::service::global()?;
+    tauri::async_runtime::spawn_blocking(move || service.run_now())
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// Restores a version a merge set aside (`plugin:template|sync_restore`).
+///
+/// # Errors
+///
+/// A message when it is no longer there or can't be written.
+#[tauri::command]
+pub fn sync_restore(index: usize) -> Result<(), String> {
+    crate::sync::service::global()?.restore(index)
+}
+
+/// Forgets a version a merge set aside (`plugin:template|sync_discard`).
+///
+/// # Errors
+///
+/// A message when it is no longer there or the list can't be written.
+#[tauri::command]
+pub fn sync_discard(index: usize) -> Result<(), String> {
+    crate::sync::service::global()?.discard(index)
+}
+
+/// Starts the Google sign-in (`plugin:template|sync_google_sign_in`).
+///
+/// # Returns
+///
+/// The address to open in the browser; the access is saved when the user finishes there, and the
+/// window learns it through the sync event.
+///
+/// # Errors
+///
+/// A message when no Google client is configured or the build has no Google Drive destination.
+#[tauri::command]
+pub fn sync_google_sign_in() -> Result<String, String> {
+    #[cfg(feature = "drive")]
+    {
+        crate::sync::service::global()?.google_sign_in()
+    }
+    #[cfg(not(feature = "drive"))]
+    {
+        Err("this build has no Google Drive destination".to_string())
+    }
+}
+
+/// Forgets the Google access (`plugin:template|sync_google_sign_out`).
+///
+/// # Errors
+///
+/// A message when the data can't be written.
+#[tauri::command]
+pub fn sync_google_sign_out() -> Result<(), String> {
+    crate::sync::service::global()?.google_sign_out()
+}

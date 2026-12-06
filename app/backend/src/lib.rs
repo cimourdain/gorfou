@@ -16,6 +16,7 @@ use tauri::{Manager, Runtime};
 
 pub mod commands;
 pub mod data;
+pub mod sync;
 pub mod tasks;
 
 /// The plugin's name: the prefix of its permissions (`application:default`) and of its commands'
@@ -84,6 +85,11 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             app.manage(Mutex::new(database));
             tauri_plugin_template::task_runner::start(app, tasks::TASKS, storage.clone());
             tauri_plugin_template::log_store::bind(storage.clone());
+            tauri_plugin_template::sync::service::start(
+                app.app_handle(),
+                sync::SYNC,
+                storage.clone(),
+            );
             app.manage(storage);
             log::info!("The {PLUGIN_NAME} plugin is ready");
             Ok(())

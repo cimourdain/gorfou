@@ -4,6 +4,9 @@
 //! are **placeholders** to replace with your own: a quick task (about two seconds, two steps) and a
 //! long one (about ten seconds, five steps).
 //!
+//! The `sync` task is the template's sync run (see `sync.rs`): the application has it, so sync runs
+//! at start, at exit and on a schedule, and shows in Background Tasks.
+//!
 //! Exports [`TASKS`].
 
 use std::thread::sleep;
@@ -13,6 +16,12 @@ use tauri_plugin_template::tasks::{BackgroundTask, Report};
 /// The application's background tasks. Keys are unique: [`crate::init`] checks them at startup and
 /// stops the application, with a message naming the key, when two are the same.
 pub const TASKS: &[BackgroundTask] = &[
+    BackgroundTask {
+        key: crate::sync::TASK,
+        label: "Sync",
+        description: "Brings the data in step with the remote copy (Settings → Sync).",
+        run: tauri_plugin_template::sync::service::run_task,
+    },
     BackgroundTask {
         key: "quick-task",
         label: "Quick task",
@@ -93,7 +102,7 @@ mod tests {
         assert_eq!(validate(TASKS), Ok(()));
         assert_eq!(
             TASKS.iter().map(|task| task.key).collect::<Vec<_>>(),
-            ["quick-task", "long-task"]
+            ["sync", "quick-task", "long-task"]
         );
     }
 
@@ -117,6 +126,6 @@ mod tests {
 
     #[test]
     fn quick_task_succeeds() {
-        assert_eq!((TASKS[0].run)(&|_| {}), Ok(()));
+        assert_eq!((TASKS[1].run)(&|_| {}), Ok(()));
     }
 }

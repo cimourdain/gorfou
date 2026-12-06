@@ -16,6 +16,7 @@ import { resolveEntries, resolveMenu, type AppCustomization } from './entries'
 import { createAppRouter } from './router'
 import { createSecurityStore, SECURITY_STORE, type SecurityStore } from './securityStore'
 import { createTasksStore, TASKS_STORE, type TasksStore } from './tasksStore'
+import { createSyncStore, SYNC_STORE, type SyncStore } from './syncStore'
 import { createThemeStore, THEME_STORE, type ThemeStore } from './themeStore'
 import { createSidebar, SIDEBAR } from './sidebar'
 import { templatePages, templateSettingsSections } from './templateEntries'
@@ -33,6 +34,8 @@ export interface StartedApp extends AppEntries {
   themeStore: ThemeStore
   /** The background tasks' state. */
   tasks: TasksStore
+  /** The sync's state. */
+  sync: SyncStore
   /** The password protection: nothing renders while the data is locked. */
   security: SecurityStore
 }
@@ -71,13 +74,15 @@ export function createTemplateApp(
   app.provide(SECURITY_STORE, security)
   const tasks = createTasksStore()
   app.provide(TASKS_STORE, tasks)
+  const sync = createSyncStore()
+  app.provide(SYNC_STORE, sync)
   const sidebar = createSidebar()
   const session = createListSession(sidebar)
   app.provide(SIDEBAR, sidebar)
   app.provide(LIST_SESSION, session)
   if (customization.list) app.provide(LIST_DEFINITION, customization.list)
   app.use(router)
-  return { app, router, session, themeStore, security, tasks, ...entries }
+  return { app, router, session, themeStore, security, tasks, sync, ...entries }
 }
 
 /**
@@ -99,6 +104,7 @@ export function startApp(customization: AppCustomization = {}, selector = '#app'
       void started.session.load()
       void started.themeStore.load()
       void started.tasks.start()
+      void started.sync.start()
     })
     console.info(`[template] The application started with ${started.pages.length} page(s)`)
     return started

@@ -27,6 +27,7 @@ const COMMANDS: &[&str] = &["greet"];
 fn main() {
     tauri_plugin::Builder::new(COMMANDS).build();
     embed_images();
+    use_identity();
 }
 
 /// Writes `embedded_images.rs`: a `(name, bytes)` entry per file of `../data/images/`, named
@@ -67,4 +68,31 @@ fn embed_images() {
     code.push_str("]\n");
     let out = PathBuf::from(env::var("OUT_DIR").expect("cargo sets the output folder"));
     fs::write(out.join("embedded_images.rs"), code).expect("the output folder is writable");
+}
+
+/// Gives the compilation the identity's package name (`APP_PACKAGE_NAME`), which the sync file
+/// names, and watches the build-time Google client of the sync's Drive destination.
+///
+/// # Panics
+///
+/// When `app.identity.json` can't be read or has no `packageName`: the build can't go on.
+///
+/// # Examples
+///
+/// ```text
+/// use_identity(); // sets APP_PACKAGE_NAME=gorfou
+/// ```
+fn use_identity() {
+    let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("cargo sets the manifest"));
+    let file = manifest.join("../../app.identity.json");
+    println!("cargo:rerun-if-changed={}", file.display());
+    println!("cargo:rerun-if-env-changed=GORFOU_GOOGLE_CLIENT_ID");
+    println!("cargo:rerun-if-env-changed=GORFOU_GOOGLE_CLIENT_SECRET");
+    let identity: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&file).expect("app.identity.json is readable"))
+            .expect("app.identity.json is JSON");
+    let name = identity["packageName"]
+        .as_str()
+        .expect("app.identity.json has a packageName");
+    println!("cargo:rustc-env=APP_PACKAGE_NAME={name}");
 }

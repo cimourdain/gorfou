@@ -14,6 +14,22 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### Sync
+
+Settings → Sync comes with `gorfou/`. To offer it, in your plugin (`app/backend`):
+
+- Enable the destinations you want on the template dependency of `app/backend/Cargo.toml`:
+  `features = ["sftp", "ftp", "drive"]` (each only builds its own dependencies).
+- Declare what you offer: copy `app/backend/src/sync.rs` (a `SyncConfig` with the destinations, the
+  package name your build script sets as `APP_PACKAGE_NAME`, and the Google client read from
+  `GORFOU_GOOGLE_CLIENT_ID` / `GORFOU_GOOGLE_CLIENT_SECRET` at build time) and the `use_identity`
+  function of `app/backend/build.rs` (add `serde_json` to its build dependencies).
+- In your setup, after managing the database and before managing the storage:
+  `tauri_plugin_template::sync::service::start(app.app_handle(), sync::SYNC, storage.clone())`.
+- For the automatic sync, add a task whose `run` is `tauri_plugin_template::sync::service::run_task`
+  to your tasks (see `app/backend/src/tasks.rs`); without it, sync is on demand only.
+- Without a `start`, the Sync section says the application offers no sync.
+
 ### The stored logs
 
 In your plugin's setup (`app/backend/src/lib.rs`), after building the storage, give it to the log

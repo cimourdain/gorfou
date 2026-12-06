@@ -4,7 +4,7 @@
  *
  * Its pages are `home`, `list`, `settings` and `about`; the application gives `home` its content.
  * Its settings sections are `general`, `presets`, `themes`, `import-export`, `sync`,
- * `notifications`, `background-tasks` and `logs`; the ones whose Story is not done are empty.
+ * `notifications`, `background-tasks` and `logs`; each has its page.
  *
  * Part of the template's frontend package, which a template update replaces.
  *
@@ -15,7 +15,7 @@ import { AboutIcon, HomeIcon, ListIcon, SettingsIcon } from './icons'
 import AboutPage from './pages/AboutPage.vue'
 import HomePage from './pages/HomePage.vue'
 import ListPage from './pages/ListPage.vue'
-import SettingsEmptySection from './pages/SettingsEmptySection.vue'
+import SettingsSync from './pages/SettingsSync.vue'
 import SettingsGeneral from './pages/SettingsGeneral.vue'
 import SettingsNotifications from './pages/SettingsNotifications.vue'
 import SettingsBackgroundTasks from './pages/SettingsBackgroundTasks.vue'
@@ -39,7 +39,7 @@ export const templateSettingsSections: readonly SettingsSectionDefinition[] = Ob
   { id: 'presets', title: 'Presets', component: SettingsPresets },
   { id: 'themes', title: 'Themes', component: SettingsThemes },
   { id: 'import-export', title: 'Import/Export', component: SettingsImportExport },
-  { id: 'sync', title: 'Sync', component: SettingsEmptySection },
+  { id: 'sync', title: 'Sync', component: SettingsSync },
   { id: 'notifications', title: 'Notifications', component: SettingsNotifications },
   { id: 'background-tasks', title: 'Background Tasks', component: SettingsBackgroundTasks },
   { id: 'logs', title: 'Logs', component: SettingsLogs }

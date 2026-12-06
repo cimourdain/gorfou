@@ -83,6 +83,7 @@ tasks (their Story adds it). `GORFOU_DATA_DIR` replaces the default folder and b
 | `elements.json`                    | the example's elements (JSON implementation)                   | titles and values; ids and dates in clear | no                                          |
 | `*.sqlite`                         | the elements, with SQLite                                      | titles and values                         | no                                          |
 | `logs.json`                        | the logs                                                       | yes                                       | no                                          |
+| `sync-*.json`                      | the sync's settings, secrets, state, versions and copies       | yes                                       | no                                          |
 
 File and folder names, sizes and dates stay readable: hiding them is not a goal, and the data folder
 is the identifier's. A new file the application adds goes through `AppStorage` and is encrypted with
