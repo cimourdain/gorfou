@@ -823,6 +823,10 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+/* The elements stand out of the page: a faint mix of the text color into the background. */
+.list-page {
+  --list-item-background: color-mix(in srgb, var(--color-text) 7%, var(--color-background));
+}
 .list-page {
   display: flex;
   flex-direction: column;
@@ -1020,6 +1024,7 @@ onMounted(async () => {
   padding: 8px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
+  background: var(--list-item-background);
   font-size: 12px;
 }
 .list-card {
@@ -1077,7 +1082,8 @@ onMounted(async () => {
 .list-tag {
   align-self: flex-start;
   display: inline-block;
-  padding: 1px 8px;
+  padding: 0 8px;
+  line-height: 1.25;
   border: 1px solid var(--color-accent);
   border-radius: 999px;
   color: var(--color-accent);
@@ -1087,6 +1093,9 @@ onMounted(async () => {
 .list-table {
   width: 100%;
   border-collapse: collapse;
+}
+.list-table tbody tr {
+  background: var(--list-item-background);
 }
 .list-table th,
 .list-table td {
