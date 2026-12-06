@@ -229,41 +229,6 @@ note in `template/UPGRADE_NOTES.md`.
 
 ### 2.1 - Priority 1 — Renaming, documentation and portable build
 
-#### Story WPB - Windows Portable Build
-
-Releases offer a portable version for Windows next to the NSIS and MSI installers: an archive to
-unpack and run, with no installation. It is a template feature, so repositories created from the
-template get it. Tauri has no portable bundle of its own: the archive is made from the built
-executable. It follows the renaming to Gorfou, which moved and renamed the files it changes.
-
-The portable version relies on the WebView2 runtime of Windows, and it doesn't update itself: where
-the installed version offers to install an update (Story ABT), it offers to see the release. It
-keeps its data in the user's data folder, as the installed version, which it shares it with.
-
-**Code:** template: `.github/workflows/template-release.yml`, `template/template.mk`
-(`build-win`), the archive's script and tests in `template/scripts/`, and recognising the portable
-form in `template/backend/plugin/` and `template/frontend/` (WPB-02, done). Repository: `docs/en/` and
-`README.md` (WPB-03).
-
-##### WPB-01 - Action - Build and publish the portable archive
-
-- **Remaining:** the Windows acceptance criteria below (unpack and run a CI build's archive, and
-  see it in a release). WPB-02 and WPB-03 are done and wait on the same check: the portable form's
-  marker is recognised, and documented, from the archive of a real build.
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — one more asset in the Windows release job.
-- **Pre-requisites:** none.
-- **Context:** Windows users can only install the application.
-- **Functional description:** each release also holds a `.zip` that runs once unpacked.
-- **Functional requirements:**
-  - The release has `<app name>_<version>_x64-portable.zip`, holding the release flavor's
-    executable, any file it needs to run, and the license.
-  - The installers, their names, the update manifest and the installation script are unchanged.
-  - `make build-win` makes the same archive, of the local flavor.
-  - Tests cover the archive's name and content.
-- **Acceptance criteria:** on a Windows computer, the archive of a CI build unpacks and the
-  application starts; a release holds the archive once one is published.
-
 ### 2.2 - Priority 2 — Application shell
 
 #### Story LLM - Log Level Management
