@@ -14,6 +14,12 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### Gorfou needs Node 26
+
+Set `"engines": { "node": ">=26.0.0" }` in your `package.json`: the Makefile and the CI read the
+Node version from it, so they stay on 24 until you do. Then install it, with `nvm install 26`, and
+run `pnpm install` again.
+
 ### The template's documentation has a Gorfou section
 
 Its published page `contributing/template.html` is split into pages under `gorfou/`, such as

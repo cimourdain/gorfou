@@ -233,7 +233,7 @@ export function createProject(template) {
     '.github/workflows/ci.yml': "name: The project's CI\n",
     'src/main.ts': "// The project's application\n",
     'app.identity.json': `${JSON.stringify(IDENTITY, null, 2)}\n`,
-    'package.json': '{\n  "name": "x",\n  "engines": { "node": ">=24.0.0" }\n}\n',
+    'package.json': '{\n  "name": "x",\n  "engines": { "node": ">=26.0.0" }\n}\n',
     'rust-toolchain.toml': '[toolchain]\nchannel = "stable"\n',
     Makefile: 'include gorfou/template.mk\n',
     'README.md': '# My App\n',

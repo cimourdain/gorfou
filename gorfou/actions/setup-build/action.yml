@@ -46,7 +46,7 @@ runs:
           patchelf \
           xdg-utils
 
-    # The same extraction as the Makefile's NODE_MAJOR: setup-node, given ">=24.0.0" as is, would
+    # The same extraction as the Makefile's NODE_MAJOR: setup-node, given ">=26.0.0" as is, would
     # take any newer major.
     - name: Read the Node version
       id: node

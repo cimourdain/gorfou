@@ -6,8 +6,8 @@ Rust versions the project pins.
 
 ## Prerequisites
 
-- **Node.js** 24 or later (`engines.node` in `package.json`). If you use
-  [nvm](https://github.com/nvm-sh/nvm), install the major version with `nvm install 24`: the
+- **Node.js** 26 or later (`engines.node` in `package.json`). If you use
+  [nvm](https://github.com/nvm-sh/nvm), install the major version with `nvm install 26`: the
   Makefile finds it under `$NVM_DIR` and uses it without `nvm use`. Without nvm, the `node` on your
   `PATH` must be recent enough, or the command stops with a message.
 - **pnpm**, the version pinned in `packageManager` in `package.json` (currently `pnpm@12.24.0`). It
