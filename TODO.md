@@ -233,41 +233,6 @@ note in `template/UPGRADE_NOTES.md`.
 
 ### 2.3 - Priority 3 — The List page
 
-#### Story LSR - List Sort
-
-**Code:** template: the sort engine and menu in `template/frontend/src/`. Repository: the sort
-criteria and default order in `app/frontend/src/`; `docs/en/guide/usage/features/list.md`.
-
-##### LSR-01 - Action - Implement the multi-attribute sort engine
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — a pure, well-testable sorting function.
-- **Pre-requisites:** none (the List page is built).
-- **Context:** elements are shown in whatever order the backend returned them; there is no
-  explicit ordering yet.
-- **Functional description:** the shown elements (after search/filters) are ordered by an ordered
-  list of `{attribute, direction}` entries: the first entry decides, the next ones break its ties;
-  the default order is the definition's
-  (here `title` ascending).
-- **Functional requirements:**
-  - The sort is stable (equal-by-every-chosen-attribute elements keep their original relative
-    order).
-  - Numeric attributes sort numerically, string attributes case-insensitively, boolean attributes
-    false-then-true (or the reverse, per direction).
-
-##### LSR-02 - Action - Build the Sort menu
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — a menu wired to LSR-01's engine.
-- **Pre-requisites:** LSR-01.
-- **Context:** there is no UI to change the sort order yet.
-- **Functional description:** a Sort menu lists every sort criterion of the definition with a checkbox to use it in the
-  order, a direction toggle (ascending/descending, worded per the attribute's type), and ↑/↓
-  buttons to move a used attribute earlier or later in the tie-break order.
-- **Functional requirements:**
-  - The chosen order is part of the page's state (LST-04).
-- **Technical details:** close out `list.md`'s "Sort" section with its screenshot.
-
 #### Story LFT - List Filters
 
 **Code:** template: the filter engine and popover in `template/frontend/src/`. Repository: the
@@ -368,7 +333,7 @@ JavaScript package in the root `package.json`.
 - **Type:** Feature.
 - **Agent:** most-capable model / medium effort — the isolation rule between the List page's own
   state and a preset's is easy to get subtly wrong.
-- **Pre-requisites:** LSR-02, LFT-02.
+- **Pre-requisites:** LFT-02.
 - **Context:** neither Story has defined yet what exactly a preset saves nor how visiting one
   must never leak into the List page's own, separately-remembered state.
 - **Functional description/requirements this Refinement settles, building LPR-01..05:**

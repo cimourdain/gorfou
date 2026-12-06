@@ -150,4 +150,37 @@ describe('ListPage', () => {
     await flushPromises()
     expect(wrapper.findAll('th').map((h) => h.text())).toEqual(['Book', 'Read'])
   })
+
+  it('sorts by the default order and lets the Sort menu change it', async () => {
+    vi.mocked(listElements).mockResolvedValue([
+      element('1', 'Beta', { mag: 2 }),
+      element('2', 'Alpha', { mag: 9 }),
+      element('3', 'Gamma', { mag: 5 })
+    ])
+    const wrapper = await mountPage(stars)
+    await flushPromises()
+    const titles = () => wrapper.findAll('.list-card strong').map((t) => t.text())
+    expect(titles()).toEqual(['Alpha', 'Beta', 'Gamma'])
+
+    const rows = () => wrapper.findAll('.list-sort-row')
+    await rows()[1].find('input').trigger('change') // use Magnitude, after the title
+    await rows()[1].findAll('button')[0].trigger('click') // descending
+    expect(titles()).toEqual(['Alpha', 'Beta', 'Gamma']) // the title still decides
+    await rows()[0].find('input').trigger('change') // stop using the title
+    expect(titles()).toEqual(['Alpha', 'Gamma', 'Beta'])
+    expect(rows()[0].text()).toContain('High to low')
+  })
+
+  it('moves a criterion earlier in the order', async () => {
+    vi.mocked(listElements).mockResolvedValue([
+      element('1', 'Beta', { mag: 2 }),
+      element('2', 'Alpha', { mag: 9 })
+    ])
+    const wrapper = await mountPage(stars, '?sort=title:asc,mag:asc')
+    await flushPromises()
+    const titles = () => wrapper.findAll('.list-card strong').map((t) => t.text())
+    expect(titles()).toEqual(['Alpha', 'Beta'])
+    await wrapper.findAll('.list-sort-row')[1].findAll('button')[1].trigger('click') // earlier
+    expect(titles()).toEqual(['Beta', 'Alpha'])
+  })
 })

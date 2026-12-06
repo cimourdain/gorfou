@@ -34,6 +34,9 @@ export {
   type ListDefinition,
   type ListElement,
   type ListStructure,
+  type SortDirection,
+  type SortEntry,
+  sortSettings,
   type ViewMode,
   VIEW_MODES,
   viewSettings
@@ -46,6 +49,7 @@ export {
   type ListDefaults,
   type ListState
 } from './list/listState'
+export { directionLabels, sortElements } from './list/sort'
 export { compileSearch, searchElements, type Search } from './list/search'
 export { createLogger, type Logger } from './logger'
 export {

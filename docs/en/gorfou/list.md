@@ -136,10 +136,29 @@ export const list: ListDefinition = {
 
 ![The same elements as a table showing the Owner and Size attributes](./images/list-view-table.png)
 
+## Sort
+
+The Sort menu offers the definition's `sortCriteria` (`title` and/or attribute keys; all of them
+when missing) and starts from `defaultSort` (the title ascending when missing). The order is an
+array of `{ key, direction }` entries, applied by `sortElements(elements, order, structure)`: a
+stable sort where the first entry decides and the next ones break ties, numbers numerically, text
+without regard to case, booleans false first, and missing values last whatever the direction.
+
+```ts
+export const list: ListDefinition = {
+  structure,
+  searchedFields: ['title'],
+  sortCriteria: ['title', 'size', 'created'],
+  defaultSort: [{ key: 'created', direction: 'desc' }] // newest first
+}
+```
+
+![The List page sorted by owner then by size, with the Sort menu open](./images/list-sort.png)
+
 ## The page's state
 
-`useListState(definition)` holds the page's whole state (`search`, `view`, `visible`) as one reactive
-object and reflects it in the address's query string (`#/list?q=pay&view=list&attrs=owner,size`): a link restores the page. Every default is left out of the address. A
+`useListState(definition)` holds the page's whole state (`search`, `view`, `visible`, `sort`) as one reactive
+object and reflects it in the address's query string (`#/list?q=pay&view=list&attrs=owner,size&sort=owner:asc,size:desc`): a link restores the page. Every default is left out of the address. A
 later List Story adds its key to `ListState`, `stateFromQuery` and `stateToQuery`.
 
 ```ts

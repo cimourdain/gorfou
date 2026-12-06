@@ -8,14 +8,32 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { stateFromQuery, stateToQuery, useListState, type ListState } from './listState'
 
 describe('stateFromQuery / stateToQuery', () => {
-  const defaults = { search: '', view: 'grid' as const, visible: ['a', 'b'] }
+  const defaults = {
+    search: '',
+    view: 'grid' as const,
+    visible: ['a', 'b'],
+    sort: [{ key: 'title', direction: 'asc' as const }]
+  }
 
   it('round-trips and leaves out defaults', () => {
     expect(stateFromQuery({}, defaults)).toEqual(defaults)
     expect(stateFromQuery({ q: ['a', 'b'] }, defaults).search).toBe('a')
     expect(stateToQuery(defaults, defaults)).toEqual({})
-    const state = { search: '^x|y$', view: 'list' as const, visible: ['b'] }
-    expect(stateToQuery(state, defaults)).toEqual({ q: '^x|y$', view: 'list', attrs: 'b' })
+    const state = {
+      search: '^x|y$',
+      view: 'list' as const,
+      visible: ['b'],
+      sort: [
+        { key: 'a', direction: 'desc' as const },
+        { key: 'title', direction: 'asc' as const }
+      ]
+    }
+    expect(stateToQuery(state, defaults)).toEqual({
+      q: '^x|y$',
+      view: 'list',
+      attrs: 'b',
+      sort: 'a:desc,title:asc'
+    })
     expect(stateFromQuery(stateToQuery(state, defaults), defaults)).toEqual(state)
   })
 
@@ -23,6 +41,10 @@ describe('stateFromQuery / stateToQuery', () => {
     expect(stateFromQuery({ view: 'cube' }, defaults).view).toBe('grid')
     expect(stateFromQuery({ attrs: 'a,zzz' }, defaults, ['a', 'b']).visible).toEqual(['a'])
     expect(stateFromQuery({ attrs: '' }, defaults).visible).toEqual([])
+    expect(
+      stateFromQuery({ sort: 'a:up,zz:asc,b:desc,b:asc,:asc' }, defaults, undefined, ['a', 'b'])
+        .sort
+    ).toEqual([{ key: 'b', direction: 'desc' }])
   })
 })
 

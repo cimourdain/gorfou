@@ -7,7 +7,7 @@
  * Part of the template's frontend package, which a template update replaces.
  *
  * Exports the `AttributeType`, `ListAttribute`, `ListStructure`, `ListElement` and
- * `ListDefinition` and `ViewMode` types, `VIEW_MODES`, `viewSettings`, `LIST_DEFINITION`, `useListDefinition`,
+ * `ListDefinition`, `SortEntry`, `SortDirection` and `ViewMode` types, `sortSettings`, `VIEW_MODES`, `viewSettings`, `LIST_DEFINITION`, `useListDefinition`,
  * `TITLE_FIELD` and `labelOf`.
  */
 import { inject, type InjectionKey } from 'vue'
@@ -51,6 +51,17 @@ export type ViewMode = 'grid' | 'list'
 /** Every view mode the template knows. */
 export const VIEW_MODES: readonly ViewMode[] = ['grid', 'list']
 
+/** The direction of a sort entry. */
+export type SortDirection = 'asc' | 'desc'
+
+/** One entry of the sort order: the first decides, the next ones break its ties. */
+export interface SortEntry {
+  /** `title` or an attribute key. */
+  key: string
+  /** The direction. */
+  direction: SortDirection
+}
+
 /** What the application provides for the List page. */
 export interface ListDefinition {
   /** The structure of its data. */
@@ -63,6 +74,10 @@ export interface ListDefinition {
   defaultView?: ViewMode
   /** The attribute keys the View menu lets be shown or hidden; every attribute when missing. */
   viewAttributes?: readonly string[]
+  /** The fields the Sort menu offers: `title` and/or attribute keys; all of them when missing. */
+  sortCriteria?: readonly string[]
+  /** The order at first; the title ascending when missing. */
+  defaultSort?: readonly SortEntry[]
   /** The attribute keys shown at first; every `viewAttributes` key when missing. */
   defaultVisible?: readonly string[]
 }
@@ -126,4 +141,31 @@ export function labelOf(value: string | number | boolean | null | undefined): st
   if (value === null || value === undefined) return ''
   if (typeof value === 'boolean') return value ? 'Yes' : 'No'
   return String(value)
+}
+
+/**
+ * Reads the sort settings of a definition with their defaults.
+ *
+ * @param definition - the application's definition.
+ * @returns the offered fields (`title` and attribute keys, each with its label and type) and the
+ * order at first.
+ * @example
+ * sortSettings(definition).order // [{ key: 'title', direction: 'asc' }]
+ */
+export function sortSettings(definition: ListDefinition): {
+  criteria: { key: string; label: string; type: AttributeType }[]
+  order: SortEntry[]
+} {
+  const all = [
+    { key: TITLE_FIELD, label: definition.structure.titleLabel, type: 'text' as AttributeType },
+    ...definition.structure.attributes.map((a) => ({ key: a.key, label: a.label, type: a.type }))
+  ]
+  const criteria = definition.sortCriteria
+    ? all.filter((c) => definition.sortCriteria?.includes(c.key))
+    : all
+  const wanted = definition.defaultSort ?? [{ key: TITLE_FIELD, direction: 'asc' as const }]
+  return {
+    criteria,
+    order: wanted.filter((e) => criteria.some((c) => c.key === e.key)).map((e) => ({ ...e }))
+  }
 }

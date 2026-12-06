@@ -2,7 +2,7 @@
 /**
  * The template's `list` page: the application's elements as simple rows, labelled from its list
  * definition, narrowed by a regular-expression search (its text is in the address, see
- * `useListState`), in a grid of cards or a table, with a View menu choosing the shown attributes.
+ * `useListState`), in a grid of cards or a table, with a View menu choosing the shown attributes and a Sort menu choosing the order.
  * Shows a loading state, an empty state and a message when the elements can't be
  * read. An application without a definition gets an empty page.
  *
@@ -14,10 +14,12 @@ import { listElements } from '../commands'
 import {
   labelOf,
   useListDefinition,
+  sortSettings,
   viewSettings,
   type ListAttribute,
   type ListElement
 } from '../list/definition'
+import { directionLabels, sortElements } from '../list/sort'
 import { useListState } from '../list/listState'
 import { compileSearch, searchElements } from '../list/search'
 
@@ -49,7 +51,71 @@ function toggleAttribute(key: string): void {
 }
 
 const search = computed(() => compileSearch(state.search, definition?.searchedFields ?? []))
-const shown = computed(() => searchElements(elements.value, search.value))
+const sorting = definition ? sortSettings(definition) : null
+const shown = computed(() =>
+  definition
+    ? sortElements(searchElements(elements.value, search.value), state.sort, definition.structure)
+    : []
+)
+
+/** The sort criteria, the used ones first in their order, then the others. */
+const sortRows = computed(() => {
+  const criteria = sorting?.criteria ?? []
+  const used = state.sort.flatMap((entry) => {
+    const criterion = criteria.find((c) => c.key === entry.key)
+    return criterion ? [{ ...criterion, used: true, direction: entry.direction }] : []
+  })
+  const others = criteria
+    .filter((c) => !state.sort.some((e) => e.key === c.key))
+    .map((c) => ({ ...c, used: false, direction: 'asc' as const }))
+  return [...used, ...others]
+})
+
+/**
+ * Uses a criterion (ascending, last in the tie-break order) or stops using it.
+ *
+ * @param key - the criterion's key.
+ * @example
+ * toggleSort('size')
+ */
+function toggleSort(key: string): void {
+  console.info('[template] The user changed the sort order')
+  state.sort = state.sort.some((e) => e.key === key)
+    ? state.sort.filter((e) => e.key !== key)
+    : [...state.sort, { key, direction: 'asc' }]
+}
+
+/**
+ * Flips the direction of a used criterion.
+ *
+ * @param key - the criterion's key.
+ * @example
+ * flipSort('size')
+ */
+function flipSort(key: string): void {
+  console.info('[template] The user flipped a sort direction')
+  state.sort = state.sort.map((e) =>
+    e.key === key ? { key, direction: e.direction === 'asc' ? 'desc' : 'asc' } : e
+  )
+}
+
+/**
+ * Moves a used criterion earlier or later in the tie-break order.
+ *
+ * @param key - the criterion's key.
+ * @param by - -1 for earlier, 1 for later.
+ * @example
+ * moveSort('size', -1)
+ */
+function moveSort(key: string, by: -1 | 1): void {
+  console.info('[template] The user moved a sort criterion')
+  const order = [...state.sort]
+  const from = order.findIndex((e) => e.key === key)
+  const to = from + by
+  if (from < 0 || to < 0 || to >= order.length) return
+  ;[order[from], order[to]] = [order[to], order[from]]
+  state.sort = order
+}
 
 onMounted(async () => {
   if (!definition) {
@@ -83,6 +149,36 @@ onMounted(async () => {
           {{ mode === 'grid' ? 'Grid' : 'List' }}
         </button>
       </div>
+      <details v-if="sorting && sorting.criteria.length > 0" class="list-sort-menu">
+        <summary>Sort</summary>
+        <div v-for="(row, index) in sortRows" :key="row.key" class="list-sort-row">
+          <label>
+            <input type="checkbox" :checked="row.used" @change="toggleSort(row.key)" />
+            {{ row.label }}
+          </label>
+          <template v-if="row.used">
+            <button type="button" @click="flipSort(row.key)">
+              {{ directionLabels(row.type)[row.direction] }}
+            </button>
+            <button
+              type="button"
+              :aria-label="`Sort ${row.label} earlier`"
+              :disabled="index === 0"
+              @click="moveSort(row.key, -1)"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              :aria-label="`Sort ${row.label} later`"
+              :disabled="index === state.sort.length - 1"
+              @click="moveSort(row.key, 1)"
+            >
+              ↓
+            </button>
+          </template>
+        </div>
+      </details>
       <details v-if="view && view.attributes.length > 0" class="list-view-menu">
         <summary>View</summary>
         <label v-for="attribute in view.attributes" :key="attribute.key">
@@ -160,6 +256,11 @@ onMounted(async () => {
 .list-toolbar button[aria-pressed='true'] {
   border-color: var(--color-accent);
   color: var(--color-accent);
+}
+.list-sort-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
 }
 .list-view-menu label {
   display: block;

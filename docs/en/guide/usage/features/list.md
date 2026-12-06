@@ -3,7 +3,7 @@
 The List screen shows your elements, one row each, with their attributes. This page grows as the
 screen does; for now it covers searching.
 
-Will cover next: filtering, sorting and multi-selecting list elements.
+Will cover next: filtering and multi-selecting list elements.
 
 ## Search
 
@@ -27,3 +27,15 @@ cards and from the table; the name is always shown.
 ![The same elements as a table with only Owner and Size ticked in the View menu](../../images/list-view-table.png)
 
 The layout and the shown attributes are part of the screen's address too.
+
+## Sort
+
+The **Sort** menu lists the fields you can sort by. Tick one to use it; the button next to it
+flips its direction (worded for the field: A to Z, Low to high, Oldest first, No first), and the
+↑ and ↓ buttons move it earlier or later in the order. The first field decides the order, the next
+ones only settle ties between elements equal on the earlier ones. Elements without a value for a
+field come last. The order starts as the name, A to Z.
+
+![The List screen sorted by owner then by size, high to low, with the Sort menu open](../../images/list-sort.png)
+
+The order is part of the screen's address as well.
