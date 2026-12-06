@@ -1,0 +1,144 @@
+# The List page and its data
+
+The template provides a **List page** that works with the application's own data. The application
+folder declares the data's **structure**, its **mock elements**, the **database** it chooses and the
+list's **definition**; the template provides the page, the storage components and the commands. No
+attribute name appears in `gorfou/`.
+
+## What the application provides
+
+Four things, all in the application folder (`app/`):
+
+1. **The structure**, `app/data/structure.json`, read by the backend and the frontend: the label of
+   the element's title and the attributes, each with a `key`, a `label` and a `type` (`text`,
+   `number`, `boolean` or `date`).
+2. **The mock elements**, `app/data/mocks.json`: written into the database once, when it is empty.
+   Existing data is never overwritten.
+3. **The database**, chosen in `app/backend/src/data.rs`: this application uses the template's JSON
+   implementation, `elements.json` in the data folder.
+4. **The definition** of the list, `list` in `app/frontend/src/customization.ts`, from
+   `app/frontend/src/list.ts`: the structure and the fields the search looks in.
+
+```json
+// app/data/structure.json
+{
+  "titleLabel": "Name",
+  "attributes": [
+    { "key": "owner", "label": "Owner", "type": "text" },
+    { "key": "size", "label": "Size (MB)", "type": "number" }
+  ]
+}
+```
+
+```ts
+// app/frontend/src/list.ts
+import type { ListDefinition, ListStructure } from '@template/frontend'
+import structure from '../../data/structure.json'
+
+/** Search in the name and the owner. */
+export const list: ListDefinition = {
+  structure: structure as ListStructure,
+  searchedFields: ['title', 'owner']
+}
+```
+
+`searchedFields` holds `title` and/or attribute keys. Add `list` to the customization
+(`export const customization: AppCustomization = { list, … }`) and the List page shows the
+elements: one row per element, its title then each attribute labelled from the structure.
+
+![The List page: three elements matching the search "^b|notes", each with its owner, size, archived flag and creation date](./images/list-search.png)
+
+## Storage components
+
+- **`Storage`** (`gorfou/backend/plugin/src/storage/mod.rs`) is the interface any database
+  implements: `read()` a whole `Snapshot` (elements and deletion records) and `write()` one, all or
+  nothing. It knows nothing of the structure, dates or encryption.
+- **`JsonStorage`** is the template's implementation: one JSON file, written through a temporary file
+  and a rename, so that a failed write keeps the previous content. An unparsable file is reported
+  and never overwritten.
+- **`Database`** is the single layer every read and write goes through, whatever the
+  implementation. It validates elements against the structure (an unknown attribute or a value of
+  the wrong type is a `StorageError::Mismatch`, and stored data is left untouched), seeds an empty
+  database, stamps each element's modification date and records each deletion. Each element has a
+  stable `id`; Story SYN's merge reads the dates and the deletion records.
+- **`list_elements`** is the template's command (`plugin:template|list_elements`, wrapped by
+  `listElements()`): it reads the `Database` the application managed in its plugin's setup.
+
+### SQLite and PostgreSQL
+
+Both are optional features of the template's plugin: an application not choosing one builds none of
+their dependencies. Both store each element's attributes in one JSON column, use only parameterized
+queries (an attribute name never becomes SQL), write in one transaction (a failure keeps the previous
+content) and pass the same `contract` tests as the JSON implementation.
+
+To choose **SQLite**, enable the feature in `app/backend/Cargo.toml` and open the file:
+
+```toml
+tauri-plugin-template = { path = "../../gorfou/backend/plugin", features = ["sqlite"] }
+```
+
+```rust
+// app/backend/src/data.rs, in open()
+use tauri_plugin_template::storage::sqlite::SqliteStorage;
+let storage = SqliteStorage::open(&data_dir.join("elements.sqlite")).map_err(|e| e.to_string())?;
+```
+
+To choose **PostgreSQL**, enable `features = ["postgres"]` and connect with
+`PostgresStorage::connect(&config, &password)`. The `PostgresConfig` (host, port, database, user)
+is not secret and lives in your code or settings. The **password never does**: the caller gives it,
+for instance from an environment variable, and it is never logged; once Story CPP exists, the
+encrypted store holds it. The connection uses **TLS** with the bundled web certificate roots; set
+`allow_plain_for_local: true` only for a server on this machine (`localhost`, `127.0.0.1`, `::1`),
+any other host is refused. An unreachable server or a refused password is a
+`StorageError::Unavailable` and nothing is lost: the data stays where it was.
+
+The PostgreSQL tests run against a disposable server named by `GORFOU_TEST_POSTGRES`
+(`host:port:database:user:password`); the CI starts one, and without the variable they are skipped
+with a message.
+
+To use another database, give `Database::open` your own `Storage` in `data()` of
+`app/backend/src/data.rs`: the contract is tested in `storage/mod.rs`, so run the same `contract`
+function over yours.
+
+### Encryption and secrets
+
+Story CPP adds encryption inside `Database`, once, for every implementation: the storage receives
+content that is already encrypted. A database can then no longer search or sort inside the
+encrypted content, which is why the page filters, sorts and searches the elements it has read, not
+in the database. An implementation that needs a secret, such as a server's password, receives it
+from the layer that holds it (never from the repository, the build or the logs).
+
+## Search
+
+The search text is a **case-insensitive regular expression** tested against the searched fields:
+`^foo-.*-(web|bff)$` or `pay|pricing`. An invalid expression is flagged under the field and shows no
+element. `compileSearch(text, fields)` and `searchElements(elements, search)` do it outside the
+page.
+
+## The page's state
+
+`useListState()` holds the page's whole state as one reactive object and reflects it in the address's
+query string (`#/list?q=pay`): a link restores the page. Every default is left out of the address. A
+later List Story adds its key to `ListState`, `stateFromQuery` and `stateToQuery`.
+
+```ts
+import { useListState } from '@template/frontend'
+
+const state = useListState()
+state.search = '^foo' // the address becomes #/list?q=%5Efoo
+```
+
+## Testing with your own definition
+
+The page reads its definition by injection, so a test provides any structure:
+
+```ts
+import { mount } from '@vue/test-utils'
+import { LIST_DEFINITION, type ListDefinition } from '@template/frontend'
+
+const definition: ListDefinition = {
+  structure: { titleLabel: 'Star', attributes: [{ key: 'mag', label: 'Magnitude', type: 'number' }] },
+  searchedFields: ['title']
+}
+mount(ListPage, { global: { provide: { [LIST_DEFINITION as symbol]: definition } } })
+```

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "element-01",
+    "title": "Garden club newsletter",
+    "values": {
+      "owner": "Ada Example",
+      "size": 0.4,
+      "archived": false,
+      "created": "2026-01-01"
+    }
+  },
+  {
+    "id": "element-02",
+    "title": "Budget 2027 draft",
+    "values": {
+      "owner": "Grace Sample",
+      "size": 2.1,
+      "archived": false,
+      "created": "2026-02-03"
+    }
+  },
+  {
+    "id": "element-03",
+    "title": "Holiday photos",
+    "values": {
+      "owner": "Linus Mock",
+      "size": 3.8,
+      "archived": false,
+      "created": "2026-03-05"
+    }
+  },
+  {
+    "id": "element-04",
+    "title": "Recipe collection",
+    "values": {
+      "owner": "Ada Example",
+      "size": 5.5,
+      "archived": true,
+      "created": "2026-04-07"
+    }
+  },
+  {
+    "id": "element-05",
+    "title": "Chess openings notes",
+    "values": {
+      "owner": "Grace Sample",
+      "size": 7.2,
+      "archived": false,
+      "created": "2026-05-09"
+    }
+  },
+  {
+    "id": "element-06",
+    "title": "Bike repair log",
+    "values": {
+      "owner": "Linus Mock",
+      "size": 8.9,
+      "archived": false,
+      "created": "2026-06-11"
+    }
+  },
+  {
+    "id": "element-07",
+    "title": "Reading list",
+    "values": {
+      "owner": "Ada Example",
+      "size": 10.6,
+      "archived": false,
+      "created": "2026-07-13"
+    }
+  },
+  {
+    "id": "element-08",
+    "title": "Meeting minutes",
+    "values": {
+      "owner": "Grace Sample",
+      "size": 12.3,
+      "archived": true,
+      "created": "2026-08-15"
+    }
+  },
+  {
+    "id": "element-09",
+    "title": "Podcast script",
+    "values": {
+      "owner": "Linus Mock",
+      "size": 14.0,
+      "archived": false,
+      "created": "2026-09-17"
+    }
+  },
+  {
+    "id": "element-10",
+    "title": "Travel itinerary",
+    "values": {
+      "owner": "Ada Example",
+      "size": 15.7,
+      "archived": false,
+      "created": "2026-10-19"
+    }
+  },
+  {
+    "id": "element-11",
+    "title": "Home inventory",
+    "values": {
+      "owner": "Grace Sample",
+      "size": 17.4,
+      "archived": false,
+      "created": "2026-11-21"
+    }
+  },
+  {
+    "id": "element-12",
+    "title": "Workshop slides",
+    "values": {
+      "owner": "Linus Mock",
+      "size": 19.1,
+      "archived": true,
+      "created": "2026-12-23"
+    }
+  }
+]

@@ -4,6 +4,8 @@
 
 - [Home](./usage/features/home.md): the single screen of %APP_NAME%, where you get a greeting for the
   name you type.
+- [List](./usage/features/list.md): your elements as rows, narrowed by a search typed as a regular
+  expression.
 - [Windows portable version](./usage/installation.md#portable-version): a `.zip` to unpack and run,
   with no installation, next to the Windows installers.
 
@@ -11,7 +13,6 @@
 
 None of these can be used yet:
 
-- [List](./usage/features/list.md)
 - [General settings](./usage/features/general.md)
 - [Presets](./usage/features/presets.md)
 - [Themes](./usage/features/themes.md)

@@ -193,6 +193,19 @@ user request, it is added to the section of its topic (and removed from the ques
   through it, with JSON, SQLite and PostgreSQL implementations. This repository's example uses JSON, the simplest, which
   also keeps the Android build free of a native database dependency. The import/export format
   (Story IEX) stays JSON either way.
+- **List data and storage** (2026-12-06): the list's data structure and mocks are two JSON files in
+  `app/data/`, read by the backend (`include_str!`) and the frontend (a JSON import) so they are
+  defined once. The `Storage` interface reads and writes a whole snapshot (elements and deletion
+  records): simple for every implementation, JSON, SQLite or PostgreSQL, and one layer, `Database`,
+  validates, seeds, stamps dates and records deletions, so that Story CPP encrypts there once. A
+  consequence of encryption is that the page searches, filters and sorts the elements it has read,
+  not in the database. Elements are `{ id, title, values, modified }`. The data folder can be
+  replaced by `GORFOU_DATA_DIR`, which the host tests use so they never touch the user's data.
+- **Optional databases** (2026-12-06): SQLite (`rusqlite`, bundled) and PostgreSQL (`postgres` with
+  rustls over `ring`, TLS required) are cargo features of the template's plugin, off by default.
+  The PostgreSQL password is given by the caller at connection and never stored by the template; the
+  host must be local for a plain connection. The CI's `test` job runs a disposable PostgreSQL
+  service; the TLS handshake against a real TLS server is not covered by a test.
 - **License** (2026-12-05): MIT, the most permissive common choice for a public template others
   build on. `LICENSE.md` names the template's author as copyright holder; a project generated from
   the template updates it.

@@ -14,6 +14,15 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### The template has a List page and its storage
+
+Add the application's data to your application folder: `data/structure.json` (the structure) and
+`data/mocks.json` (the mock elements), as `app/data/` does, and a `list` definition in your
+customization (`app/frontend/src/list.ts`). In `app/backend/`, add `serde_json = "1"` to
+`[dependencies]`, copy `src/data.rs` and `pub mod data;` of `src/lib.rs`, and open the database in
+your plugin's setup (`app.manage(Mutex::new(data::open(&dir)?))`). In `gorfou/backend/host`'s tests, nothing to do: they set `GORFOU_DATA_DIR`, which replaces the data
+folder. Without a `list` definition, the List page stays empty.
+
 ### The application's backend depends on the template's plugin
 
 For the declaration of background tasks, add to `[dependencies]` in your application folder's

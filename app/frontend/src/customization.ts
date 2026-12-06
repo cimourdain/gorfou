@@ -10,6 +10,7 @@
  *
  * ```ts
  * export const customization: AppCustomization = {
+  list,
  *   pages: {
  *     add: [{ id: 'reports', title: 'Reports', component: ReportsPage }],
  *     replace: { home: { component: MyHomePage } }
@@ -21,10 +22,12 @@
  * Exports `customization`.
  */
 import type { AppCustomization } from '@template/frontend'
+import { list } from './list'
 import StarterPage from './pages/StarterPage.vue'
 
 /** The application's menu, and its changes to the template's lists: its content of the home page. */
 export const customization: AppCustomization = {
+  list,
   menu: { top: ['home', 'list'], bottom: ['settings', 'about'] },
   pages: {
     replace: { home: { component: StarterPage } }

@@ -57,6 +57,8 @@ WITH_NODE = if [ -s "$(NVM_DIR)/nvm.sh" ]; then \
 # crate, and the crates a repository adds to the workspace's members. rustfmt covers them too
 # (`--all`).
 CARGO_SELECT := --workspace
+# The template plugin's optional database implementations, which no other crate enables, checked too.
+CARGO_OPTIONAL := -p tauri-plugin-template --all-features
 # Runs the Tauri CLI with the application folder's configuration (see the script).
 TAURI := node gorfou/scripts/tauri.mjs
 # The icon generator is a crate of its own, outside any Cargo workspace.
@@ -77,6 +79,7 @@ ICON_SCRATCH := gorfou/tools/icon-generator/target/tauri-icon
 LINT_CHECKS = pnpm lint:identity && node gorfou/scripts/template-checksums.mjs && pnpm lint:md \
 	&& cargo fmt --all --check \
 	&& cargo clippy $(CARGO_SELECT) --all-targets -- -D warnings \
+	&& cargo clippy $(CARGO_OPTIONAL) --all-targets -- -D warnings \
 	&& cargo fmt $(ICON_MANIFEST) --check \
 	&& cargo clippy $(ICON_MANIFEST) --all-targets -- -D warnings
 
@@ -135,7 +138,7 @@ icons: check-rust icon-fonts ## Regenerate the flavors' icons from the applicati
 
 tests: check-rust icon-fonts ## Run the frontend, script and Rust tests
 	@$(WITH_NODE); pnpm test && pnpm test:scripts && cargo test $(CARGO_SELECT) \
-		&& cargo test $(ICON_MANIFEST)
+		&& cargo test $(CARGO_OPTIONAL) && cargo test $(ICON_MANIFEST)
 
 lint: check-rust ## ESLint (fixes files), rustfmt, clippy, identity sync and Markdown checks
 	@$(WITH_NODE); pnpm lint && $(LINT_CHECKS)
@@ -145,6 +148,7 @@ lint-check: check-rust ## Same checks as lint, without fixing any file (what the
 
 typecheck: check-rust ## Type check the frontend (vue-tsc) and the Rust crates (cargo check)
 	@$(WITH_NODE); pnpm typecheck && cargo check $(CARGO_SELECT) --all-targets \
+		&& cargo check $(CARGO_OPTIONAL) --all-targets \
 		&& cargo check $(ICON_MANIFEST) --all-targets
 
 run-dev: check-rust ## Run the app in development (dev flavor)

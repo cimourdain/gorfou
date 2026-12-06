@@ -10,6 +10,7 @@
 import { createApp, type App } from 'vue'
 import type { Router, RouterHistory } from 'vue-router'
 import { APP_ENTRIES, type AppEntries } from './appEntries'
+import { LIST_DEFINITION } from './list/definition'
 import { resolveEntries, resolveMenu, type AppCustomization } from './entries'
 import { createAppRouter } from './router'
 import { createSidebar, SIDEBAR } from './sidebar'
@@ -53,6 +54,7 @@ export function createTemplateApp(
   const app = createApp(TemplateShell)
   app.provide(APP_ENTRIES, entries)
   app.provide(SIDEBAR, createSidebar())
+  if (customization.list) app.provide(LIST_DEFINITION, customization.list)
   app.use(router)
   return { app, router, ...entries }
 }

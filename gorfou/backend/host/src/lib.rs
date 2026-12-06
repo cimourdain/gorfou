@@ -122,6 +122,11 @@ mod tests {
     /// Takes no argument. Returns the application, or Tauri's error when it can't be built.
     /// Example: `let app = mock_app()?;`.
     fn mock_app() -> tauri::Result<App<MockRuntime>> {
+        // The tests never touch the user's data.
+        std::env::set_var(
+            tauri_plugin_application::DATA_DIR_VARIABLE,
+            std::env::temp_dir().join(format!("gorfou-host-tests-{}", std::process::id())),
+        );
         register(mock_builder()).build(tauri::generate_context!())
     }
 

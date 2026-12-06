@@ -61,6 +61,22 @@ jobs:
   test:
     if: ${{ !(startsWith(github.head_ref, 'release-please') && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
+    # A disposable PostgreSQL server for the tests of the PostgreSQL storage (without it they are
+    # skipped with a message). It lives for the job only; its password is a throwaway.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: gorfou
+          POSTGRES_PASSWORD: ci-throwaway
+          POSTGRES_DB: testdb
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gorfou" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    env:
+      GORFOU_TEST_POSTGRES: 127.0.0.1:5432:testdb:gorfou:ci-throwaway
     steps:
       - uses: actions/checkout@v7
         with:

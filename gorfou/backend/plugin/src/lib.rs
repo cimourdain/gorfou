@@ -12,13 +12,14 @@
 //! start, not by this plugin's setup. The plugin accepts the `plugins > template` configuration the
 //! logger reads.
 //!
-//! Exports [`init`], [`PLUGIN_NAME`] and the [`commands`], [`logging`] and [`tasks`] modules.
+//! Exports [`init`], [`PLUGIN_NAME`] and the [`commands`], [`logging`], [`storage`] and [`tasks`] modules.
 
 use tauri::plugin::{Builder, TauriPlugin};
 use tauri::Runtime;
 
 pub mod commands;
 pub mod logging;
+pub mod storage;
 pub mod tasks;
 
 /// The plugin's name: the prefix of its permissions (`template:default`) and of its commands'
@@ -41,7 +42,10 @@ pub const PLUGIN_NAME: &str = "template";
 pub fn init<R: Runtime>() -> TauriPlugin<R, Option<logging::Config>> {
     log::debug!("Building the {PLUGIN_NAME} plugin");
     Builder::<R, Option<logging::Config>>::new(PLUGIN_NAME)
-        .invoke_handler(tauri::generate_handler![commands::is_portable])
+        .invoke_handler(tauri::generate_handler![
+            commands::is_portable,
+            commands::list_elements
+        ])
         .setup(|_app, _api| {
             log::info!("The {PLUGIN_NAME} plugin is ready");
             Ok(())

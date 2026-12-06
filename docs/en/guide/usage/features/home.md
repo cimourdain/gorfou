@@ -1,7 +1,7 @@
 # Home
 
 Home is the screen %APP_NAME% opens on. The menu on the left, collapsed to its icons until the mouse
-is over it, leads to the other screens (List, Settings and About, which are still empty), and the
+is over it, leads to the other screens (List, which shows your elements, and Settings and About, which are still empty), and the
 breadcrumb above the screen shows where you are.
 
 ![The home screen after greeting Ada](../../images/starter-screen.png)

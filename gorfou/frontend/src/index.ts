@@ -5,7 +5,7 @@
  *
  * Exports `startApp`, `createTemplateApp` and `useAppEntries` (the application), the entry types,
  * `AppEntryError`, `resolveEntries` and `resolveMenu` (the lists and the menu), `templatePages` and
- * `templateSettingsSections` (the template's lists), `isPortable` (a command), `createLogger` (the logger), and
+ * `templateSettingsSections` (the template's lists), `isPortable` and `listElements` (commands), the list contract (`ListDefinition`, `useListState`, `compileSearch`), `createLogger` (the logger), and
  * `createAppRouter`, `pageRoutes` and `pagePath` (the routes), and `useSidebar` (the sidebar's
  * groups), and `THEME_TOKENS`, `missingTokens` and the theme types. The build flavors are in the
  * `@template/frontend/appFlavor` entry, usable outside the browser.
@@ -24,7 +24,19 @@ export {
   type PageDefinition,
   type SettingsSectionDefinition
 } from './entries'
-export { isPortable } from './commands'
+export { isPortable, listElements } from './commands'
+export {
+  labelOf,
+  TITLE_FIELD,
+  useListDefinition,
+  type AttributeType,
+  type ListAttribute,
+  type ListDefinition,
+  type ListElement,
+  type ListStructure
+} from './list/definition'
+export { stateFromQuery, stateToQuery, useListState, type ListState } from './list/listState'
+export { compileSearch, searchElements, type Search } from './list/search'
 export { createLogger, type Logger } from './logger'
 export {
   createSidebar,

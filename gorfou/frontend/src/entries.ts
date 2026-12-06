@@ -11,6 +11,7 @@
  * and `resolveMenu`.
  */
 import type { Component } from 'vue'
+import type { ListDefinition } from './list/definition'
 
 /** What every page and settings section has. */
 export interface AppEntry {
@@ -70,6 +71,8 @@ export interface ResolvedMenu {
 
 /** Everything a repository changes in the template's lists. */
 export interface AppCustomization {
+  /** What the List page needs: the structure of the data and the list's definition. */
+  list?: ListDefinition
   /** The sidebar's menu; without it, every page in order, Settings and About at the bottom. */
   menu?: MenuDefinition
   /** The changes to the template's pages. */

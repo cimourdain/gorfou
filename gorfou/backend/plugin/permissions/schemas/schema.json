@@ -307,10 +307,22 @@
           "markdownDescription": "Denies the is_portable command without any pre-configured scope."
         },
         {
-          "description": "Allows every command of the template: is_portable.\n#### This default permission set includes:\n\n- `allow-is-portable`",
+          "description": "Enables the list_elements command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-list-elements",
+          "markdownDescription": "Enables the list_elements command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the list_elements command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-list-elements",
+          "markdownDescription": "Denies the list_elements command without any pre-configured scope."
+        },
+        {
+          "description": "Allows every command of the template: is_portable and list_elements.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows every command of the template: is_portable.\n#### This default permission set includes:\n\n- `allow-is-portable`"
+          "markdownDescription": "Allows every command of the template: is_portable and list_elements.\n#### This default permission set includes:\n\n- `allow-is-portable`\n- `allow-list-elements`"
         }
       ]
     }

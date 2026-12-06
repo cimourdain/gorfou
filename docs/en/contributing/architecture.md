@@ -352,13 +352,33 @@ Tauri's IPC on its mock runtime, with the real configuration and capabilities: t
 `IPC_EXAMPLES`, checking that the main window gets the reply and that a window no capability names
 is refused.
 
-**Planned:** commands of the template's plugin that read and write the List page's elements, with
-typed wrappers on the frontend (Story LST). They will work through a storage interface of the
-template, over the database the application folder chooses and the data structure it declares.
+The template's plugin also has `list_elements`, which reads the List page's elements from the
+database the application opened (see [The List page and its data](../gorfou/list.md)):
+
+```rust
+#[tauri::command]
+pub fn list_elements<R: Runtime>(app: AppHandle<R>) -> Result<Vec<Element>, String>
+```
+
+```ts
+invoke<ListElement[]>('plugin:template|list_elements')
+```
+
+The storage components behind it (`gorfou/backend/plugin/src/storage/`) are an interface any
+database implements (`Storage`), the template's JSON implementation and one layer, `Database`, that
+validates against the application's structure, seeds, stamps dates and records deletions; Story CPP
+adds encryption in that layer. The SQLite and PostgreSQL implementations are optional features of
+the plugin (`sqlite`, `postgres`), tested by `make tests` (the PostgreSQL ones only when
+`GORFOU_TEST_POSTGRES` names a server, which the CI provides); see [Choosing the database](../gorfou/list.md#sqlite-and-postgresql).
 
 ## Persisted data
 
-**Today the app's own code persists nothing:** no settings file, no database.
+**Today the app persists one file:** `elements.json` in the data directory, the elements of the List
+page (the application's own data, in the database its folder chooses: here the template's JSON
+implementation), with each element's modification date and the records of deleted elements. It is
+filled with the mock elements of `app/data/mocks.json` when empty, and a file that doesn't match the
+structure of `app/data/structure.json` is reported, never overwritten. The `GORFOU_DATA_DIR`
+environment variable replaces the data directory (the host's tests use it).
 
 The following is **planned**:
 
@@ -375,10 +395,8 @@ The following is **planned**:
   | Logs                                      | not named yet                          | LOG   |
   | Sync settings and state of the last sync  | not named yet                          | SYN   |
 
-- The application's own data is in the database its application folder chooses: JSON files, SQLite,
-  PostgreSQL or another, through the template's storage components (Story LST).
 - Items that will be synchronized (Story SYN) have a stable identifier, a modification date and a
-  record of their deletion.
+  record of their deletion; the List's elements already have them.
 - A single Rust module, `AppStorage`, will be the only way to read and write the persisted data
   (Story CPP). Once a user sets an optional password, it will encrypt that data at rest. There will
   be no password recovery. The password marker file stays unencrypted. Exported files are plain

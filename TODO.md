@@ -233,149 +233,6 @@ note in `template/UPGRADE_NOTES.md`.
 
 ### 2.3 - Priority 3 — The List page
 
-#### Story LST - List Page Core, Data Model and Search
-
-The template provides a List page that an application uses with its own data. The application
-folder chooses the database and declares the data structure, its mock data and the list's
-definition: searched fields, view modes and attributes, sort criteria, filters and actions on a
-selection. No attribute name appears in `template/`. The template provides the components that work
-with the database and encrypt its content, with JSON, SQLite and PostgreSQL implementations; this
-application uses the JSON one
-([DECISIONS.md](./DECISIONS.md), "Local data format").
-
-**Code:** template: the storage interface, its implementations and commands in
-`template/backend/plugin/`; the List page, the definition's types and its state in
-`template/frontend/src/`; LST-06's CI server in `.github/workflows/template-ci.yml`. Repository:
-the structure, mock data, choice of database and list definition in `app/`; the List guide page in
-`docs/en/guide/usage/features/list.md`.
-
-##### LST-00 - Refinement - Define the list contract and the database components
-
-- **Type:** Feature.
-- **Agent:** most-capable model / medium effort — the boundary every later List Story builds on.
-- **Pre-requisites:** none (NAV-03 is done: the shell and the theme tokens).
-- **Context:** nothing says what an application must provide to get a List page.
-- **Functional description/requirements this Refinement settles, building LST-01..04:**
-  - A typed list definition the application provides: the data structure (each attribute's key,
-    label and type, plus the Element's id and title), searched fields, view modes and shown
-    attributes, sort criteria and default order, filters, and multi-selection actions.
-  - The database structure is defined once, in the application folder, and read by both the frontend
-    and the backend; the template validates stored data against it.
-  - The template provides a storage interface that does not assume a kind of database (JSON files,
-    SQLite, PostgreSQL or another), the JSON implementation, and the commands that use the
-    interface. The application chooses an implementation, the template's or its own.
-  - Everything passes through one template layer where Story CPP adds encryption, for any
-    implementation; the design says what a database can no longer do with encrypted content, and how
-    an implementation keeps a secret it needs, such as a server's password.
-  - The application provides the mock data written into the database when it is empty.
-  - Builds LST-01 (structure, storage and mocks), LST-05 (SQLite), LST-06 (PostgreSQL), LST-02
-    (the page), LST-03 (search), LST-04 (routing and docs stub), each an `Action` task.
-
-##### LST-01 - Action - Create the database from the application's structure, with mocks
-
-- **Type:** Feature.
-- **Agent:** capable model / high effort — an interface, its JSON implementation and typed commands.
-- **Pre-requisites:** LST-00.
-- **Persisted data impact:** adds the elements file in the app's data directory, following the
-  application's structure; no migration needed (first version). Story CPP adds encryption.
-- **Context:** the application stores no data.
-- **Functional description:** on first start the database holds the application's mock elements,
-  and the frontend reads them through one typed call.
-- **Functional requirements:**
-  - The structure definition, the choice of database and the mock data (a dozen clearly fake
-    elements, with varied attributes) are in the application folder; the template holds none.
-  - The storage interface and its JSON implementation are in the template; this application uses
-    the latter. A test runs the same commands over a second implementation.
-  - An empty database is filled with the mocks once; existing data is never overwritten.
-  - Data that doesn't match the structure fails clearly, without being destroyed.
-  - Rust and frontend tests cover seeding, reading and a mismatch.
-  - Each element has a stable identifier, and the template records its modification date and keeps
-    a record of deletions, for Story SYN's merge.
-
-##### LST-05 - Action - Add the SQLite implementation of the storage interface
-
-- **Type:** Feature.
-- **Agent:** capable model / high effort — a second implementation, with a native dependency.
-- **Pre-requisites:** LST-01.
-- **Persisted data impact:** for an application choosing it, a SQLite file in the app's data
-  directory; this application keeps JSON, so nothing to migrate.
-- **Context:** the template only provides the JSON implementation.
-- **Functional description:** an application chooses SQLite in its folder, without writing storage
-  code.
-- **Functional requirements:**
-  - It implements LST-00's interface and passes the same tests as the JSON one, seeding, structure
-    mismatch and encrypted content included.
-  - It is optional: an application not choosing it builds none of its dependencies.
-  - Queries are parameterized; an application's attribute names never become raw SQL.
-  - Desktop builds on Linux, Windows and macOS succeed with it; Android is checked by Story AND.
-  - The architecture page says how to choose it.
-
-##### LST-06 - Action - Add the PostgreSQL implementation of the storage interface
-
-- **Type:** Feature.
-- **Agent:** most-capable model / medium effort — a remote server: connection, secrets and failures.
-- **Pre-requisites:** LST-05.
-- **Persisted data impact:** for an application choosing it, tables on its server and the local
-  connection settings; this application keeps JSON, so nothing to migrate.
-- **Context:** the template provides no implementation for a database server.
-- **Functional description:** an application chooses PostgreSQL in its folder and says where the
-  server is; the app reports clearly when it can't reach it.
-- **Functional requirements:**
-  - It implements LST-00's interface and passes the same tests as the others, run in CI against a
-    real, disposable server; without one, they are skipped with a message.
-  - It is optional: an application not choosing it builds none of its dependencies.
-  - Connections are encrypted (TLS) unless the application explicitly allows otherwise for a local
-    server.
-  - The server's password is never in the repository, the build or the logs; it is kept as LST-00
-    designs.
-  - An unreachable server or refused password shows an error without losing anything.
-  - Queries are parameterized.
-
-##### LST-02 - Action - Build the List page skeleton
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — the base page every later List Story extends.
-- **Pre-requisites:** LST-01.
-- **Context:** the List route is still an empty placeholder (Story NAV).
-- **Functional description:** the template's List page, given the application's definition, shows
-  every element as a simple row (title plus its attributes), with no styling polish, filters, sort or selection yet — the foundation the other
-  List Stories build on.
-- **Functional requirements:**
-  - On load, the page calls `listElements()` and renders one row per element, labelled from the
-    definition; a test uses a second, unrelated definition.
-  - A loading state and an empty state (no element returned) are both handled.
-
-##### LST-03 - Action - Add the search input
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — one engine function plus the input wiring.
-- **Pre-requisites:** LST-02.
-- **Context:** there is no way to narrow the list yet.
-- **Functional description:** typing in the search field narrows the shown elements to those
-  whose searched fields match, live as the user types.
-- **Functional requirements:**
-  - The search field filters on the fields the definition searches (here the `title`),
-    case-insensitively, as a **regular
-    expression** (as in the inspiration projects): `^foo-.*-(web|bff)$`, `pay|pricing`.
-  - An invalid regular expression is flagged under the field and shows no element, rather than
-    throwing.
-
-##### LST-04 - Action - Reserve the List page's shareable state and its docs stub
-
-- **Type:** Feature.
-- **Agent:** small/fast model / low effort — a URL query-param contract plus a documentation stub.
-- **Pre-requisites:** LST-03.
-- **Context:** the later List Stories (LVM, LSR, LFT, LMA, LPR) each add their own piece of page
-  state; without an agreed shape up front, each would invent its own convention.
-- **Functional description:** the List page's full state (search, filters, sort, view mode,
-  visible attributes) is expressed as one reactive object and reflected in the URL's query string,
-  so later Stories only add their own key to it.
-- **Functional requirements:**
-  - A single composable (e.g. `useListState()`) holds the state and (de)serializes it to/from the
-    route's query string.
-  - `docs/en/guide/usage/features/list.md` (its stub) gains a short "Search" section with its
-    screenshot; the rest of the page is filled in as LVM/LSR/LFT/LMA/LPR close.
-
 #### Story LVM - List View Modes and Attributes
 
 **Code:** template: the toggle and the View menu in `template/frontend/src/`. Repository: the view
@@ -385,7 +242,7 @@ modes and shown attributes in `app/frontend/src/`; `docs/en/guide/usage/features
 
 - **Type:** Feature.
 - **Agent:** capable model / medium effort — two layouts over the same data.
-- **Pre-requisites:** LST-04.
+- **Pre-requisites:** none (the List page is built).
 - **Context:** elements are shown as plain rows only; there is no grid.
 - **Functional description:** a toggle switches the same (filtered/sorted) elements between a
   **Grid** (cards) and a **List** (table-like rows) layout; the choice is part of the page's state
@@ -418,7 +275,7 @@ criteria and default order in `app/frontend/src/`; `docs/en/guide/usage/features
 
 - **Type:** Feature.
 - **Agent:** capable model / medium effort — a pure, well-testable sorting function.
-- **Pre-requisites:** LST-04.
+- **Pre-requisites:** none (the List page is built).
 - **Context:** elements are shown in whatever order the backend returned them; there is no
   explicit ordering yet.
 - **Functional description:** the shown elements (after search/filters) are ordered by an ordered
@@ -454,7 +311,7 @@ declared filters in `app/frontend/src/`; `docs/en/guide/usage/features/list.md`.
 - **Type:** Feature.
 - **Agent:** most-capable model / medium effort — generalizing grepo's tri-state groups and
   animonitor's numeric ranges to an arbitrary attribute set needs a single, careful rule.
-- **Pre-requisites:** LST-04.
+- **Pre-requisites:** none (the List page is built).
 - **Context:** neither inspiration project's filters are generic (they're hardcoded to Org/Tags or
   to specific anime attributes); this template needs the same UX over the open `Element.attributes`
   bag.
@@ -544,7 +401,7 @@ JavaScript package in the root `package.json`.
 - **Type:** Feature.
 - **Agent:** most-capable model / medium effort — the isolation rule between the List page's own
   state and a preset's is easy to get subtly wrong.
-- **Pre-requisites:** LST-04, LVM-02, LSR-02, LFT-02.
+- **Pre-requisites:** LVM-02, LSR-02, LFT-02.
 - **Context:** neither Story has defined yet what exactly a preset saves nor how visiting one
   must never leak into the List page's own, separately-remembered state.
 - **Functional description/requirements this Refinement settles, building LPR-01..05:**
@@ -587,7 +444,7 @@ JavaScript package in the root `package.json`.
 - **Type:** Feature.
 - **Agent:** most-capable model / medium effort — the layer every saved file goes through, and
   which encryption is later added to.
-- **Pre-requisites:** LST-01.
+- **Pre-requisites:** none (the List page is built).
 - **Context:** the template's own data (presets, themes, settings) has no common way to be saved.
 - **Functional description:** a feature saves and loads a named item, without handling files.
 - **Functional requirements:**
@@ -728,7 +585,7 @@ move to the tokens (THM-01); `docs/en/guide/usage/features/themes.md` and the ar
 - **Type:** Feature.
 - **Agent:** most-capable model / high effort — every page built so far needs its colors expressed
   as tokens, and the mock-preview mechanism is reused by every later page/story.
-- **Pre-requisites:** LST-02, LVM-02, LFT-01, SET-01.
+- **Pre-requisites:** LVM-02, LFT-01, SET-01.
 - **Context:** NAV-03 defined a minimal token set; by this point several pages exist and must all
   be re-expressed over one consistent token set before a gallery/custom themes can work.
 - **Functional description/requirements this Refinement settles, building THM-01..05:**
@@ -908,7 +765,7 @@ plugin's JavaScript package in the root `package.json`;
 
 - **Type:** Feature.
 - **Agent:** capable model / high effort — the export format now carries any application's data.
-- **Pre-requisites:** IEX-03, LST-01.
+- **Pre-requisites:** IEX-03.
 - **Persisted data impact:** extends the export format (new parts, a new `formatVersion`); files of
   the former version are still imported.
 - **Context:** an export holds presets and custom themes only, not the application's configuration
@@ -963,7 +820,7 @@ in `docs/en/`.
 - **Agent:** most-capable model / medium effort — a cross-cutting module every other
   persisted-data Story (LPR, THM, IEX, BGT, LOG) ends up going through; getting its contract and
   the no-recovery trade-off right matters more than any single task.
-- **Pre-requisites:** SET-02, LST-01, LST-05, LST-06, LPR-06, LPR-03, THM-02, THM-03.
+- **Pre-requisites:** SET-02, LPR-06, LPR-03, THM-02, THM-03.
 - **Context:** presets and themes already go through `AppStorage` (LPR-06), and the database
   through Story LST's storage layer, both in clear; nothing lets a user relocate or encrypt their
   data.
@@ -1057,7 +914,7 @@ in `docs/en/`.
 - **Type:** Precision (refines an existing task).
 - **Agent:** capable model / medium effort — checks and wiring once CPP-03 exists; no behavior
   change when no password is set.
-- **Pre-requisites:** CPP-03, LST-01, LPR-03, THM-02, THM-03.
+- **Pre-requisites:** CPP-03, LPR-03, THM-02, THM-03.
 - **Context:** presets, themes (through `AppStorage`) and the application's database (Story LST)
   were written before encryption existed.
 - **Functional description:** no visible change when no password is set; once one is set, presets

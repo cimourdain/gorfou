@@ -6,9 +6,17 @@
 //! release instead of installing an update: both forms use the same data folder, which comes from
 //! the identifier.
 //!
-//! Exports [`PORTABLE_MARKER`], [`is_portable_in`] and the [`is_portable`] command.
+//! [`list_elements`] reads the list's elements from the database the application opened (see
+//! [`crate::storage`]); it fails with a message when the application opened none.
+//!
+//! Exports [`PORTABLE_MARKER`], [`is_portable_in`] and the [`is_portable`] and [`list_elements`]
+//! commands.
 
 use std::path::Path;
+
+use tauri::{AppHandle, Manager, Runtime};
+
+use crate::storage::{DatabaseState, Element};
 
 /// The marker file the portable archive holds next to the executable.
 pub const PORTABLE_MARKER: &str = ".portable";
@@ -112,4 +120,32 @@ mod tests {
         assert!(!is_portable_in(&dir));
         let _ = fs::remove_dir_all(&dir);
     }
+}
+
+/// Lists the elements of the application's database.
+///
+/// The frontend calls it as `plugin:template|list_elements`. The elements are the user's data:
+/// they are not logged.
+///
+/// # Returns
+///
+/// Every element, in storage order.
+///
+/// # Errors
+///
+/// A message for the user when the application opened no database or it can't be read; the data is
+/// never changed by a failed read.
+#[tauri::command]
+pub fn list_elements<R: Runtime>(app: AppHandle<R>) -> Result<Vec<Element>, String> {
+    log::debug!("Listing the elements for the frontend");
+    let state = app
+        .try_state::<DatabaseState>()
+        .ok_or_else(|| "the application opened no database".to_string())?;
+    let mut database = state
+        .lock()
+        .map_err(|_| "the database is locked by a failure".to_string())?;
+    database.list().map_err(|e| {
+        log::error!("The elements could not be listed: {e}");
+        e.to_string()
+    })
 }

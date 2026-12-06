@@ -4,7 +4,7 @@ The application is built from two lists, its **pages** and its **settings sectio
 has a stable identifier (`id`: lowercase letters, digits and dashes, starting with a letter), a
 `title` and the `component` it shows. The template's lists are in
 `gorfou/frontend/src/templateEntries.ts`: the pages `home`, `list`, `settings` and
-`about`, all empty until their own Story fills them in, and no settings section yet. Each page has a
+`about`: `list` shows the application's elements (see [The List page and its data](./list.md)), the others stay empty until their own Story fills them in, and there is no settings section yet. Each page has a
 [route](#routes).
 
 `app/frontend/src/customization.ts` holds the application's changes to each list. Here it replaces
