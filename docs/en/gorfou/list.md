@@ -136,6 +136,27 @@ export const list: ListDefinition = {
 
 ![The same elements as a table showing the Owner and Size attributes](./images/list-view-table.png)
 
+## Filters
+
+The definition's `filters` lists the attribute keys that get a filter group (none when missing, and
+the Filter button is then hidden). A **text or boolean** attribute gets a categorical group: every
+distinct value the elements have is a tri-state button (unset, included ✓, excluded ✕); within the
+group an element passes when it matches at least one included value (if any) and no excluded one. A
+**number or date** attribute gets an inclusive range group with an optional Min and Max. Across
+groups an element must pass every group with something set; a group with nothing set never excludes
+anything. `filterElements(elements, filters, structure)` applies them, after the search and before
+the sort; the state is `filters: { owner: { include, exclude }, size: { min, max } }`.
+
+```ts
+export const list: ListDefinition = {
+  structure,
+  searchedFields: ['title'],
+  filters: ['owner', 'size', 'created']
+}
+```
+
+![The Filter popover with two owners included and a minimum size](./images/list-filter.png)
+
 ## Sort
 
 The Sort menu offers the definition's `sortCriteria` (`title` and/or attribute keys; all of them
@@ -157,8 +178,8 @@ export const list: ListDefinition = {
 
 ## The page's state
 
-`useListState(definition)` holds the page's whole state (`search`, `view`, `visible`, `sort`) as one reactive
-object and reflects it in the address's query string (`#/list?q=pay&view=list&attrs=owner,size&sort=owner:asc,size:desc`): a link restores the page. Every default is left out of the address. A
+`useListState(definition)` holds the page's whole state (`search`, `view`, `visible`, `filters`, `sort`) as one reactive
+object and reflects it in the address's query string (`#/list?q=pay&view=list&attrs=owner,size&sort=owner:asc,size:desc&filters={…}` (the filters as JSON)): a link restores the page. Every default is left out of the address. A
 later List Story adds its key to `ListState`, `stateFromQuery` and `stateToQuery`.
 
 ```ts

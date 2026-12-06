@@ -2,7 +2,7 @@
 /**
  * The template's `list` page: the application's elements as simple rows, labelled from its list
  * definition, narrowed by a regular-expression search (its text is in the address, see
- * `useListState`), in a grid of cards or a table, with a View menu choosing the shown attributes and a Sort menu choosing the order.
+ * `useListState`), in a grid of cards or a table, with a View menu choosing the shown attributes a Sort menu choosing the order and a Filter popover narrowing the elements.
  * Shows a loading state, an empty state and a message when the elements can't be
  * read. An application without a definition gets an empty page.
  *
@@ -17,8 +17,17 @@ import {
   sortSettings,
   viewSettings,
   type ListAttribute,
+  type FilterValue,
   type ListElement
 } from '../list/definition'
+import {
+  activeFilters,
+  cycleValue,
+  distinctValues,
+  filterElements,
+  isRange,
+  isSet
+} from '../list/filter'
 import { directionLabels, sortElements } from '../list/sort'
 import { useListState } from '../list/listState'
 import { compileSearch, searchElements } from '../list/search'
@@ -54,9 +63,117 @@ const search = computed(() => compileSearch(state.search, definition?.searchedFi
 const sorting = definition ? sortSettings(definition) : null
 const shown = computed(() =>
   definition
-    ? sortElements(searchElements(elements.value, search.value), state.sort, definition.structure)
+    ? sortElements(
+        filterElements(
+          searchElements(elements.value, search.value),
+          state.filters,
+          definition.structure
+        ),
+        state.sort,
+        definition.structure
+      )
     : []
 )
+
+/** The filter groups the definition declares, with the values the elements have. */
+const filterGroups = computed(() =>
+  (definition?.structure.attributes ?? [])
+    .filter((a) => definition?.filters?.includes(a.key))
+    .map((attribute) => ({
+      attribute,
+      range: attribute.type === 'number' || attribute.type === 'date',
+      values: distinctValues(elements.value, attribute.key)
+    }))
+)
+const filtersActive = computed(() => activeFilters(state.filters) > 0)
+
+/**
+ * Reads a categorical group of the state.
+ *
+ * @param key - the attribute's key.
+ * @returns its included and excluded values.
+ * @example
+ * categorical('owner').include
+ */
+function categorical(key: string): { include: string[]; exclude: string[] } {
+  const group = state.filters[key]
+  return group && !isRange(group) ? group : { include: [], exclude: [] }
+}
+
+/**
+ * Tells how a value stands in a categorical group.
+ *
+ * @param key - the attribute's key.
+ * @param value - the value.
+ * @returns `'include'`, `'exclude'` or `'unset'`.
+ * @example
+ * valueState('owner', 'Ada')
+ */
+function valueState(key: string, value: string): 'include' | 'exclude' | 'unset' {
+  const group = categorical(key)
+  return group.include.includes(value)
+    ? 'include'
+    : group.exclude.includes(value)
+      ? 'exclude'
+      : 'unset'
+}
+
+/**
+ * Moves a value to its next state: unset, included, excluded, unset.
+ *
+ * @param key - the attribute's key.
+ * @param value - the value.
+ * @example
+ * cycle('owner', 'Ada')
+ */
+function cycle(key: string, value: string): void {
+  console.info('[template] The user changed a filter')
+  setGroup(key, cycleValue(categorical(key), value))
+}
+
+/**
+ * Sets one end of a range group.
+ *
+ * @param key - the attribute's key.
+ * @param end - `min` or `max`.
+ * @param text - the new end, `''` to open it.
+ * @example
+ * setEnd('size', 'min', '2')
+ */
+function setEnd(key: string, end: 'min' | 'max', text: string): void {
+  console.info('[template] The user changed a filter')
+  const group = state.filters[key]
+  const range = group && isRange(group) ? group : { min: '', max: '' }
+  setGroup(key, { ...range, [end]: text })
+}
+
+/**
+ * Replaces a group, removing it when nothing is set in it.
+ *
+ * @param key - the attribute's key.
+ * @param group - the new group.
+ * @example
+ * setGroup('owner', { include: [], exclude: [] })
+ */
+function setGroup(key: string, group: FilterValue): void {
+  const next = { ...state.filters }
+  if (isSet(group)) next[key] = group
+  else delete next[key]
+  state.filters = next
+}
+
+/**
+ * Names a value for a chip: Yes or No for a boolean attribute, the value itself otherwise.
+ *
+ * @param type - the attribute's type.
+ * @param value - the value.
+ * @returns the chip's text.
+ * @example
+ * chipLabel('boolean', 'true') // 'Yes'
+ */
+function chipLabel(type: string, value: string): string {
+  return type === 'boolean' ? (value === 'true' ? 'Yes' : 'No') : value
+}
 
 /** The sort criteria, the used ones first in their order, then the others. */
 const sortRows = computed(() => {
@@ -149,6 +266,58 @@ onMounted(async () => {
           {{ mode === 'grid' ? 'Grid' : 'List' }}
         </button>
       </div>
+      <details v-if="filterGroups.length > 0" class="list-filter-menu">
+        <summary :class="{ 'list-filter-active': filtersActive }">Filter</summary>
+        <fieldset v-for="group in filterGroups" :key="group.attribute.key">
+          <legend>{{ group.attribute.label }}</legend>
+          <template v-if="group.range">
+            <label>
+              Min
+              <input
+                :type="group.attribute.type === 'date' ? 'date' : 'number'"
+                :aria-label="`${group.attribute.label} minimum`"
+                :value="
+                  (state.filters[group.attribute.key] as { min?: string } | undefined)?.min ?? ''
+                "
+                @input="
+                  setEnd(group.attribute.key, 'min', ($event.target as HTMLInputElement).value)
+                "
+              />
+            </label>
+            <label>
+              Max
+              <input
+                :type="group.attribute.type === 'date' ? 'date' : 'number'"
+                :aria-label="`${group.attribute.label} maximum`"
+                :value="
+                  (state.filters[group.attribute.key] as { max?: string } | undefined)?.max ?? ''
+                "
+                @input="
+                  setEnd(group.attribute.key, 'max', ($event.target as HTMLInputElement).value)
+                "
+              />
+            </label>
+          </template>
+          <template v-else>
+            <button
+              v-for="value in group.values"
+              :key="value"
+              type="button"
+              class="list-chip"
+              :class="`list-chip-${valueState(group.attribute.key, value)}`"
+              :aria-pressed="valueState(group.attribute.key, value) !== 'unset'"
+              @click="cycle(group.attribute.key, value)"
+            >
+              {{ valueState(group.attribute.key, value) === 'include' ? '✓ ' : '' }}
+              {{ valueState(group.attribute.key, value) === 'exclude' ? '✕ ' : '' }}
+              {{ chipLabel(group.attribute.type, value) }}
+            </button>
+          </template>
+        </fieldset>
+        <button v-if="filtersActive" type="button" @click="state.filters = {}">
+          Clear filters
+        </button>
+      </details>
       <details v-if="sorting && sorting.criteria.length > 0" class="list-sort-menu">
         <summary>Sort</summary>
         <div v-for="(row, index) in sortRows" :key="row.key" class="list-sort-row">
@@ -256,6 +425,21 @@ onMounted(async () => {
 .list-toolbar button[aria-pressed='true'] {
   border-color: var(--color-accent);
   color: var(--color-accent);
+}
+.list-filter-active {
+  color: var(--color-accent);
+  font-weight: bold;
+}
+.list-chip {
+  margin: 0.125rem;
+}
+.list-chip-include {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.list-chip-exclude {
+  border-style: dashed;
+  text-decoration: line-through;
 }
 .list-sort-row {
   display: flex;

@@ -3,7 +3,7 @@
 The List screen shows your elements, one row each, with their attributes. This page grows as the
 screen does; for now it covers searching.
 
-Will cover next: filtering and multi-selecting list elements.
+Will cover next: multi-selecting list elements.
 
 ## Search
 
@@ -39,3 +39,16 @@ field come last. The order starts as the name, A to Z.
 ![The List screen sorted by owner then by size, high to low, with the Sort menu open](../../images/list-sort.png)
 
 The order is part of the screen's address as well.
+
+## Filters
+
+The **Filter** button opens one section per filter. For a field with a few values (owner, archived),
+each value is a button that you press to **include** it (✓), again to **exclude** it (✕) and a third
+time to clear it. Within a section, an element stays when it has at least one included value and no
+excluded one. For a number or a date (size, creation date), type a **Min** and/or a **Max**, both
+included. An element must pass every section that has something set. The Filter button is
+highlighted while any filter is set, and **Clear filters** removes them all.
+
+![The Filter popover: Ada Example and Grace Sample included, and a minimum size of 2](../../images/list-filter.png)
+
+The filters apply after the search and before the sort, and are part of the screen's address.

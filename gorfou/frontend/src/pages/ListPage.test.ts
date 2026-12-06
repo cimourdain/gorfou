@@ -183,4 +183,50 @@ describe('ListPage', () => {
     await wrapper.findAll('.list-sort-row')[1].findAll('button')[1].trigger('click') // earlier
     expect(titles()).toEqual(['Beta', 'Alpha'])
   })
+
+  it('filters with the popover: tri-state chips, ranges, and the active state', async () => {
+    vi.mocked(listElements).mockResolvedValue([
+      element('1', 'Dune', { author: 'Herbert', pages: 600 }),
+      element('2', 'Emma', { author: 'Austen', pages: 400 }),
+      element('3', 'Ulysses', { author: 'Joyce', pages: 900 })
+    ])
+    const wrapper = await mountPage({
+      structure: {
+        titleLabel: 'Book',
+        attributes: [
+          { key: 'author', label: 'Author', type: 'text' },
+          { key: 'pages', label: 'Pages', type: 'number' }
+        ]
+      },
+      searchedFields: ['title'],
+      filters: ['author', 'pages']
+    })
+    await flushPromises()
+    const titles = () => wrapper.findAll('.list-card strong').map((t) => t.text())
+    expect(wrapper.find('summary.list-filter-active').exists()).toBe(false)
+    expect(titles()).toHaveLength(3)
+
+    const chip = (name: string) =>
+      wrapper.findAll('.list-chip').find((c) => c.text().includes(name))!
+    await chip('Austen').trigger('click') // include
+    expect(titles()).toEqual(['Emma'])
+    expect(wrapper.find('summary.list-filter-active').exists()).toBe(true)
+    await chip('Austen').trigger('click') // exclude
+    expect(titles()).toEqual(['Dune', 'Ulysses'])
+    await chip('Austen').trigger('click') // unset
+    expect(titles()).toHaveLength(3)
+
+    await wrapper.find('input[aria-label="Pages minimum"]').setValue('500')
+    await wrapper.find('input[aria-label="Pages maximum"]').setValue('700')
+    expect(titles()).toEqual(['Dune'])
+    await wrapper.findAll('.list-filter-menu > button').pop()!.trigger('click') // clear
+    expect(titles()).toHaveLength(3)
+  })
+
+  it('offers no filter without declared filters', async () => {
+    vi.mocked(listElements).mockResolvedValue([element('1', 'Dune', { author: 'H' })])
+    const wrapper = await mountPage(books)
+    await flushPromises()
+    expect(wrapper.find('.list-filter-menu').exists()).toBe(false)
+  })
 })

@@ -7,7 +7,7 @@
  * Part of the template's frontend package, which a template update replaces.
  *
  * Exports the `AttributeType`, `ListAttribute`, `ListStructure`, `ListElement` and
- * `ListDefinition`, `SortEntry`, `SortDirection` and `ViewMode` types, `sortSettings`, `VIEW_MODES`, `viewSettings`, `LIST_DEFINITION`, `useListDefinition`,
+ * `ListDefinition`, `FilterState`, `FilterValue`, `SortEntry`, `SortDirection` and `ViewMode` types, `sortSettings`, `VIEW_MODES`, `viewSettings`, `LIST_DEFINITION`, `useListDefinition`,
  * `TITLE_FIELD` and `labelOf`.
  */
 import { inject, type InjectionKey } from 'vue'
@@ -62,6 +62,16 @@ export interface SortEntry {
   direction: SortDirection
 }
 
+/**
+ * What one filter group holds: for a text or boolean attribute the values to include and to
+ * exclude (a boolean's are `'true'` and `'false'`); for a number or date attribute an inclusive
+ * range, `''` for an open end.
+ */
+export type FilterValue = { include: string[]; exclude: string[] } | { min: string; max: string }
+
+/** The filters set, by attribute key; an attribute without an entry has nothing set. */
+export type FilterState = Record<string, FilterValue>
+
 /** What the application provides for the List page. */
 export interface ListDefinition {
   /** The structure of its data. */
@@ -74,6 +84,8 @@ export interface ListDefinition {
   defaultView?: ViewMode
   /** The attribute keys the View menu lets be shown or hidden; every attribute when missing. */
   viewAttributes?: readonly string[]
+  /** The attribute keys that get a filter group in the Filter popover; none when missing. */
+  filters?: readonly string[]
   /** The fields the Sort menu offers: `title` and/or attribute keys; all of them when missing. */
   sortCriteria?: readonly string[]
   /** The order at first; the title ascending when missing. */

@@ -7,12 +7,15 @@
  * Exports the `ListState` and `ListDefaults` types, `defaultsOf`, `stateFromQuery`,
  * `stateToQuery` and `useListState`.
  */
-import { reactive, watch } from 'vue'
+import { reactive, toRaw, watch } from 'vue'
+import { isSet } from './filter'
 import { useRoute, useRouter, type LocationQuery } from 'vue-router'
 import {
   sortSettings,
   VIEW_MODES,
   viewSettings,
+  type FilterState,
+  type FilterValue,
   type ListDefinition,
   type SortEntry,
   type ViewMode
@@ -26,6 +29,8 @@ export interface ListState {
   view: ViewMode
   /** The keys of the shown attributes. */
   visible: string[]
+  /** The filters set. */
+  filters: FilterState
   /** The sort order. */
   sort: SortEntry[]
 }
@@ -39,13 +44,25 @@ export type ListDefaults = ListState
  * @param definition - the application's definition, or `null` for none.
  * @returns the default state.
  * @example
- * defaultsOf(null) // { search: '', view: 'grid', visible: [], sort: [title asc] }
+ * defaultsOf(null) // { search: '', view: 'grid', visible: [], filters: {}, sort: [title asc] }
  */
 export function defaultsOf(definition: ListDefinition | null): ListDefaults {
   if (!definition)
-    return { search: '', view: 'grid', visible: [], sort: [{ key: 'title', direction: 'asc' }] }
+    return {
+      search: '',
+      view: 'grid',
+      visible: [],
+      filters: {},
+      sort: [{ key: 'title', direction: 'asc' }]
+    }
   const { mode, visible } = viewSettings(definition)
-  return { search: '', view: mode, visible: [...visible], sort: sortSettings(definition).order }
+  return {
+    search: '',
+    view: mode,
+    visible: [...visible],
+    filters: {},
+    sort: sortSettings(definition).order
+  }
 }
 
 /**
@@ -83,11 +100,47 @@ function parseSort(text: string, keys?: readonly string[]): SortEntry[] {
 }
 
 /**
+ * Reads the filters written as JSON in the address; anything malformed, unknown or empty is
+ * ignored.
+ *
+ * @param text - the query's value.
+ * @param keys - the accepted attributes; all when missing.
+ * @returns the filters.
+ * @example
+ * parseFilters('{"size":{"min":"2","max":""}}') // { size: { min: '2', max: '' } }
+ */
+function parseFilters(text: string, keys?: readonly string[]): FilterState {
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    return {}
+  }
+  const strings = (v: unknown): v is string[] =>
+    Array.isArray(v) && v.every((s) => typeof s === 'string')
+  const filters: FilterState = {}
+  if (typeof raw !== 'object' || raw === null) return filters
+  for (const [key, group] of Object.entries(raw)) {
+    if (keys && !keys.includes(key)) continue
+    const g = group as Record<string, unknown>
+    const value: FilterValue | null =
+      typeof g?.min === 'string' && typeof g?.max === 'string'
+        ? { min: g.min, max: g.max }
+        : strings(g?.include) && strings(g?.exclude)
+          ? { include: g.include, exclude: g.exclude }
+          : null
+    if (value && isSet(value)) filters[key] = value
+  }
+  return filters
+}
+
+/**
  * Reads the state from a query string. An unknown view or attribute is ignored.
  *
  * @param query - the route's query.
  * @param defaults - what a missing key takes.
  * @param known - the attribute keys that can be shown; every key is accepted when missing.
+ * @param filterKeys - the attributes that can be filtered; all when missing.
  * @param sortKeys - the fields that can be sorted; every field is accepted when missing.
  * @returns the state.
  * @example
@@ -97,11 +150,13 @@ export function stateFromQuery(
   query: LocationQuery,
   defaults: ListDefaults = defaultsOf(null),
   known?: readonly string[],
-  sortKeys?: readonly string[]
+  sortKeys?: readonly string[],
+  filterKeys?: readonly string[]
 ): ListState {
   const view = first(query.view)
   const attributes = first(query.attrs)
   const sort = first(query.sort)
+  const filters = first(query.filters)
   return {
     search: first(query.q) ?? defaults.search,
     view: VIEW_MODES.includes(view as ViewMode) ? (view as ViewMode) : defaults.view,
@@ -109,6 +164,7 @@ export function stateFromQuery(
       attributes === undefined
         ? [...defaults.visible]
         : attributes.split(',').filter((k) => k !== '' && (!known || known.includes(k))),
+    filters: filters === undefined ? {} : parseFilters(filters, filterKeys),
     sort: sort === undefined ? defaults.sort.map((e) => ({ ...e })) : parseSort(sort, sortKeys)
   }
 }
@@ -127,6 +183,8 @@ export function stateToQuery(state: ListState, defaults: ListDefaults): Record<s
   if (state.search !== defaults.search) query.q = state.search
   if (state.view !== defaults.view) query.view = state.view
   if (state.visible.join(',') !== defaults.visible.join(',')) query.attrs = state.visible.join(',')
+  const active = Object.fromEntries(Object.entries(state.filters).filter(([, g]) => isSet(g)))
+  if (Object.keys(active).length > 0) query.filters = JSON.stringify(active)
   const written = (order: SortEntry[]) => order.map((e) => `${e.key}:${e.direction}`).join(',')
   if (written(state.sort) !== written(defaults.sort)) query.sort = written(state.sort)
   return query
@@ -148,11 +206,19 @@ export function useListState(definition: ListDefinition | null = null): ListStat
   const defaults = defaultsOf(definition)
   const known = definition ? viewSettings(definition).attributes.map((a) => a.key) : undefined
   const sortKeys = definition ? sortSettings(definition).criteria.map((c) => c.key) : undefined
-  const state = reactive<ListState>(stateFromQuery(route.query, defaults, known, sortKeys))
+  const filterKeys = definition?.filters
+  const state = reactive<ListState>(
+    stateFromQuery(route.query, defaults, known, sortKeys, filterKeys)
+  )
   // Our own address changes come back through the route: they must not overwrite newer input.
   let pending = 0
   watch(
-    () => ({ ...state, visible: [...state.visible], sort: state.sort.map((e) => ({ ...e })) }),
+    () => ({
+      ...state,
+      visible: [...state.visible],
+      filters: structuredClone(toRaw(state.filters)),
+      sort: state.sort.map((e) => ({ ...e }))
+    }),
     (next) => {
       console.debug('[template] Reflecting the list state in the address')
       pending++
@@ -162,7 +228,8 @@ export function useListState(definition: ListDefinition | null = null): ListStat
   watch(
     () => route.query,
     (query) => {
-      if (pending === 0) Object.assign(state, stateFromQuery(query, defaults, known, sortKeys))
+      if (pending === 0)
+        Object.assign(state, stateFromQuery(query, defaults, known, sortKeys, filterKeys))
     }
   )
   return state

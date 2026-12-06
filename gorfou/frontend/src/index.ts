@@ -34,6 +34,8 @@ export {
   type ListDefinition,
   type ListElement,
   type ListStructure,
+  type FilterState,
+  type FilterValue,
   type SortDirection,
   type SortEntry,
   sortSettings,
@@ -49,6 +51,14 @@ export {
   type ListDefaults,
   type ListState
 } from './list/listState'
+export {
+  activeFilters,
+  cycleValue,
+  distinctValues,
+  filterElements,
+  isRange,
+  isSet
+} from './list/filter'
 export { directionLabels, sortElements } from './list/sort'
 export { compileSearch, searchElements, type Search } from './list/search'
 export { createLogger, type Logger } from './logger'

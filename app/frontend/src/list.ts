@@ -7,8 +7,9 @@
 import type { ListDefinition, ListStructure } from '@template/frontend'
 import structure from '../../data/structure.json'
 
-/** The List page's definition: search in the name and the owner. */
+/** The List page's definition: search in the name and the owner, filter by owner, size, archived and creation date. */
 export const list: ListDefinition = {
   structure: structure as ListStructure,
-  searchedFields: ['title', 'owner']
+  searchedFields: ['title', 'owner'],
+  filters: ['owner', 'size', 'archived', 'created']
 }

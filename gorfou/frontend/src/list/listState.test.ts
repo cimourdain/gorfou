@@ -12,6 +12,7 @@ describe('stateFromQuery / stateToQuery', () => {
     search: '',
     view: 'grid' as const,
     visible: ['a', 'b'],
+    filters: {},
     sort: [{ key: 'title', direction: 'asc' as const }]
   }
 
@@ -23,6 +24,7 @@ describe('stateFromQuery / stateToQuery', () => {
       search: '^x|y$',
       view: 'list' as const,
       visible: ['b'],
+      filters: { a: { include: ['x'], exclude: [] }, b: { min: '1', max: '' } },
       sort: [
         { key: 'a', direction: 'desc' as const },
         { key: 'title', direction: 'asc' as const }
@@ -32,6 +34,7 @@ describe('stateFromQuery / stateToQuery', () => {
       q: '^x|y$',
       view: 'list',
       attrs: 'b',
+      filters: '{"a":{"include":["x"],"exclude":[]},"b":{"min":"1","max":""}}',
       sort: 'a:desc,title:asc'
     })
     expect(stateFromQuery(stateToQuery(state, defaults), defaults)).toEqual(state)
@@ -41,6 +44,19 @@ describe('stateFromQuery / stateToQuery', () => {
     expect(stateFromQuery({ view: 'cube' }, defaults).view).toBe('grid')
     expect(stateFromQuery({ attrs: 'a,zzz' }, defaults, ['a', 'b']).visible).toEqual(['a'])
     expect(stateFromQuery({ attrs: '' }, defaults).visible).toEqual([])
+    expect(stateFromQuery({ filters: 'not json' }, defaults).filters).toEqual({})
+    expect(
+      stateFromQuery(
+        {
+          filters:
+            '{"a":{"include":["x"],"exclude":[]},"zz":{"min":"1","max":""},"b":{"include":[],"exclude":[]}}'
+        },
+        defaults,
+        undefined,
+        undefined,
+        ['a', 'b']
+      ).filters
+    ).toEqual({ a: { include: ['x'], exclude: [] } })
     expect(
       stateFromQuery({ sort: 'a:up,zz:asc,b:desc,b:asc,:asc' }, defaults, undefined, ['a', 'b'])
         .sort

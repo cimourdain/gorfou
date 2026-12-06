@@ -206,6 +206,10 @@ user request, it is added to the section of its topic (and removed from the ques
   The PostgreSQL password is given by the caller at connection and never stored by the template; the
   host must be local for a plain connection. The CI's `test` job runs a disposable PostgreSQL
   service; the TLS handshake against a real TLS server is not covered by a test.
+- **Filter states without new colors** (2026-12-06): the tri-state filter values are told apart by a
+  ✓ or ✕ mark and a border or strike-through, in the accent and text colors, not by green and red:
+  the theme has four tokens and a success/danger pair would be a theme-token change for Story THM
+  to take on. The filters travel in the address as JSON (`filters=`).
 - **License** (2026-12-05): MIT, the most permissive common choice for a public template others
   build on. `LICENSE.md` names the template's author as copyright holder; a project generated from
   the template updates it.

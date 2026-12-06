@@ -233,55 +233,6 @@ note in `template/UPGRADE_NOTES.md`.
 
 ### 2.3 - Priority 3 — The List page
 
-#### Story LFT - List Filters
-
-**Code:** template: the filter engine and popover in `template/frontend/src/`. Repository: the
-declared filters in `app/frontend/src/`; `docs/en/guide/usage/features/list.md`.
-
-##### LFT-00 - Refinement - Design the generic filter model
-
-- **Type:** Feature.
-- **Agent:** most-capable model / medium effort — generalizing grepo's tri-state groups and
-  animonitor's numeric ranges to an arbitrary attribute set needs a single, careful rule.
-- **Pre-requisites:** none (the List page is built).
-- **Context:** neither inspiration project's filters are generic (they're hardcoded to Org/Tags or
-  to specific anime attributes); this template needs the same UX over the open `Element.attributes`
-  bag.
-- **Functional description/requirements this Refinement settles, building LFT-01/02:**
-  - One filter group per filter the application's definition declares. A `string`/`string[]`/
-    `boolean` attribute gets a **categorical** group: every distinct value seen, each a tri-state
-    control (unset → include (green) → exclude (red) → unset); within a group, an element passes
-    when it matches at least one **included** value and no **excluded** value (OR within a group).
-    A `number` attribute gets a **range** group: an optional inclusive Min and Max.
-  - Across groups, an element must pass every group that has any filter set (AND across groups);
-    a group with nothing set never excludes anything.
-  - Builds LFT-01 (the popover UI) and LFT-02 (the engine), each an `Action` task.
-
-##### LFT-01 - Action - Build the Filter popover
-
-- **Type:** Feature.
-- **Agent:** capable model / high effort — a non-trivial, dynamically-built popover UI.
-- **Pre-requisites:** LFT-00.
-- **Context:** there is no filter UI yet.
-- **Functional description:** a Filter button opens a popover with one section per declared
-  filter group (per LFT-00's rule); the button turns to an active/alert color while any filter is set.
-- **Functional requirements:**
-  - Categorical groups show every distinct value as a tri-state chip/checkbox; range groups show
-    Min/Max number fields.
-  - The current filter set is part of the page's state (LST-04).
-
-##### LFT-02 - Action - Implement the filter engine
-
-- **Type:** Feature.
-- **Agent:** capable model / medium effort — a pure function applying LFT-00's rule.
-- **Pre-requisites:** LFT-01.
-- **Context:** the popover (LFT-01) can express a filter selection, but nothing applies it yet.
-- **Functional description:** the shown elements are exactly those passing the search (LST-03)
-  and every filter group with something set, applied before sort (LSR) and view (LVM).
-- **Functional requirements:**
-  - Implements LFT-00's AND-across-groups/OR-within-a-group/inclusive-range rule exactly.
-- **Technical details:** close out `list.md`'s "Filters" section with its screenshot.
-
 #### Story LMA - List Multi-Selection and Actions
 
 **Code:** template: selection, the action menu and the action's type in `template/frontend/src/`.
@@ -333,7 +284,7 @@ JavaScript package in the root `package.json`.
 - **Type:** Feature.
 - **Agent:** most-capable model / medium effort — the isolation rule between the List page's own
   state and a preset's is easy to get subtly wrong.
-- **Pre-requisites:** LFT-02.
+- **Pre-requisites:** none.
 - **Context:** neither Story has defined yet what exactly a preset saves nor how visiting one
   must never leak into the List page's own, separately-remembered state.
 - **Functional description/requirements this Refinement settles, building LPR-01..05:**
@@ -517,7 +468,7 @@ move to the tokens (THM-01); `docs/en/guide/usage/features/themes.md` and the ar
 - **Type:** Feature.
 - **Agent:** most-capable model / high effort — every page built so far needs its colors expressed
   as tokens, and the mock-preview mechanism is reused by every later page/story.
-- **Pre-requisites:** LFT-01, SET-01.
+- **Pre-requisites:** SET-01.
 - **Context:** NAV-03 defined a minimal token set; by this point several pages exist and must all
   be re-expressed over one consistent token set before a gallery/custom themes can work.
 - **Functional description/requirements this Refinement settles, building THM-01..05:**
