@@ -14,6 +14,8 @@
   that the application can notify you.
 - [Background Tasks](./usage/features/background-tasks.md): tasks that run one at a time, started by you or
   on a schedule, with their progress and their history.
+- [Logs](./usage/features/logs.md): what the application recorded, searched by regular expression over a date
+  range, and cleared.
 - [Windows portable version](./usage/installation.md#portable-version): a `.zip` to unpack and run,
   with no installation, next to the Windows installers.
 
@@ -21,5 +23,4 @@
 
 None of these can be used yet:
 
-- [Logs](./usage/features/logs.md)
 - [About](./usage/features/about.md)

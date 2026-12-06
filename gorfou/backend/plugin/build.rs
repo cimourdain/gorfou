@@ -38,6 +38,8 @@ const COMMANDS: &[&str] = &[
     "task_schedule_remove",
     "tasks_retention_set",
     "tasks_purge",
+    "search_logs",
+    "clear_logs",
 ];
 
 /// Generates the plugin's permission files.

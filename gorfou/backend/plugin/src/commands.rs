@@ -761,3 +761,37 @@ fn now_millis() -> i64 {
         .map(|d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
         .unwrap_or(0)
 }
+
+/// Searches the stored logs (`plugin:template|search_logs`).
+///
+/// # Arguments
+///
+/// * `pattern` - a case-insensitive regular expression on the message; none: every entry.
+/// * `from`, `to` - the range, in milliseconds since the Unix epoch, both included.
+///
+/// # Returns
+///
+/// The matching entries, newest first.
+///
+/// # Errors
+///
+/// A message when the expression is invalid.
+#[tauri::command]
+pub fn search_logs(
+    pattern: Option<String>,
+    from: i64,
+    to: i64,
+) -> Result<Vec<crate::log_store::LogEntry>, String> {
+    crate::log_store::global().search(pattern.as_deref(), from, to)
+}
+
+/// Clears stored logs (`plugin:template|clear_logs`): all, or the ones before a date.
+///
+/// # Returns
+///
+/// How many entries were removed.
+#[tauri::command]
+pub fn clear_logs(mode: crate::log_store::ClearMode) -> usize {
+    log::info!("The user cleared the logs");
+    crate::log_store::global().clear(mode)
+}

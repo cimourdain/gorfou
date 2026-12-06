@@ -383,7 +383,7 @@ filled with the mock elements of `app/data/mocks.json` when empty (their picture
 structure of `app/data/structure.json` is reported, never overwritten. The `GORFOU_DATA_DIR`
 environment variable replaces the data directory (the host's tests use it).
 
-`task-schedules.json` (the background tasks' schedules, each with an identifier, a modification date and a recorded deletion) and `task-history.json` (the past runs and how many days they are kept) are saved through `AppStorage` like the presets. `security.json` (the password's marker, when a password is set), `location.json` and `move.json` (where the data lives, see [Encryption and the data folder](../gorfou/encryption.md)) are persisted too, unencrypted.
+`task-schedules.json` (the background tasks' schedules, each with an identifier, a modification date and a recorded deletion) and `logs.json` (the backend's log entries, 20,000 at most; see [Encryption and the data folder](../gorfou/encryption.md)) and `task-history.json` (the past runs and how many days they are kept) are saved through `AppStorage` like the presets. `security.json` (the password's marker, when a password is set), `location.json` and `move.json` (where the data lives, see [Encryption and the data folder](../gorfou/encryption.md)) are persisted too, unencrypted.
 
 The following is **planned**:
 
@@ -394,7 +394,6 @@ The following is **planned**:
   | ----------------------------------------- | -------------------------------------- | ----- |
   | Active theme                              | `theme.json` or a general settings key | THM   |
   | Custom themes                             | `custom-themes.json`                   | THM   |
-  | Logs                                      | not named yet                          | LOG   |
   | Sync settings and state of the last sync  | not named yet                          | SYN   |
 
 - Items that will be synchronized (Story SYN) have a stable identifier, a modification date and a

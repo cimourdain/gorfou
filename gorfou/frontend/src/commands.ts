@@ -11,7 +11,7 @@
  * `securityRemovePassword`, `securityUnlock`, `textSeal`, `textIsSealed`, `textOpen`) and the data
  * folder ones (`dataFolder`, `dataFolderRequestMove`, `dataFolderDeletePrevious`,
  * `dataFolderOpen`, `appRestart`) and the background task ones (`tasksState`, `taskRun`,
- * `taskSchedulePut`, `taskScheduleRemove`, `tasksRetentionSet`, `tasksPurge`) with their types.
+ * `taskSchedulePut`, `taskScheduleRemove`, `tasksRetentionSet`, `tasksPurge`) with their types, and the log ones (`searchLogs`, `clearLogs`).
  */
 import { invoke } from '@tauri-apps/api/core'
 import type { ListElement } from './list/definition'
@@ -561,4 +561,47 @@ export async function tasksRetentionSet(days: number): Promise<void> {
 export async function tasksPurge(): Promise<void> {
   console.debug('[template] Calling the tasks_purge command')
   return invoke<void>('plugin:template|tasks_purge')
+}
+
+/** One stored log record. */
+export interface LogEntry {
+  /** When it was logged, in milliseconds since the Unix epoch. */
+  timestamp: number
+  /** Its level: ERROR, WARN, INFO, DEBUG or TRACE. */
+  level: string
+  /** The module that logged it. */
+  target: string
+  /** What it says. */
+  message: string
+}
+
+/**
+ * Searches the stored logs.
+ *
+ * @param pattern - a case-insensitive regular expression on the message; empty: every entry.
+ * @param from - the start of the range, in milliseconds since the Unix epoch.
+ * @param to - the end of the range.
+ * @returns the matching entries, newest first.
+ * @throws a message when the expression is invalid.
+ * @example
+ * const entries = await searchLogs('error', Date.now() - 600_000, Date.now())
+ */
+export async function searchLogs(pattern: string, from: number, to: number): Promise<LogEntry[]> {
+  console.debug('[template] Calling the search_logs command')
+  return invoke<LogEntry[]>('plugin:template|search_logs', { pattern, from, to })
+}
+
+/**
+ * Clears stored logs, for good.
+ *
+ * @param mode - every entry, or the ones before a date.
+ * @returns how many entries were removed.
+ * @example
+ * await clearLogs({ kind: 'before', at: Date.now() - 86_400_000 })
+ */
+export async function clearLogs(
+  mode: { kind: 'all' } | { kind: 'before'; at: number }
+): Promise<number> {
+  console.debug('[template] Calling the clear_logs command')
+  return invoke<number>('plugin:template|clear_logs', { mode })
 }

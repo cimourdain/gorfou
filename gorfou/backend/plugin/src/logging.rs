@@ -311,6 +311,10 @@ pub fn settings_from(
 pub fn plugin<R: Runtime>(settings: &Settings) -> TauriPlugin<R> {
     tauri_plugin_log::Builder::new()
         .level(settings.active.level)
+        // Every record is also kept for the Settings → Logs page.
+        .target(tauri_plugin_log::Target::new(
+            tauri_plugin_log::TargetKind::Dispatch(crate::log_store::sink()),
+        ))
         .build()
 }
 

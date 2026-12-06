@@ -354,7 +354,8 @@ user request, it is added to the section of its topic (and removed from the ques
   seals each database element's title and values under `$enc`, so JSON, SQLite, PostgreSQL and an
   application's own implementation all work and the database can't query contents.
 - **What stays readable** (2026-12-06, CPP-00): file and folder names, sizes and dates, the elements'
-  identifiers and modification dates, the records of deleted elements, the marker file and the logs.
+  identifiers and modification dates, the records of deleted elements, the marker file. The logs are encrypted with the rest (2026-12-06, LOG-00: they are
+  an `AppStorage` item).
   Hiding names is not a goal; identifiers and dates are what a merge and the database's keys need.
   The marker is written first when a password is set, and deleted last when it is removed, so an
   interruption leaves everything readable.
@@ -363,6 +364,11 @@ user request, it is added to the section of its topic (and removed from the ques
   opened. Only local files move. A folder holding data is used as it is.
 - **Exports' own password** (2026-12-06, IEX-05): a protected export carries its own salt and cost, so
   the file and the password are enough anywhere; the application's password plays no part.
+- **Stored logs** (2026-12-06, LOG-00): the backend logger's records are also kept as entries
+  (timestamp, level, target, message) in memory, saved every two seconds in the `logs` item (so
+  encrypted with a password; while the data is locked they wait in memory and merge after the
+  unlock), 20,000 at most. The window reaches them only through `search_logs` and `clear_logs`.
+  The storage's own logs are not stored, or saving would log forever.
 - **Sync merge** (2026-12-05): sync is automatic and merges both sides item by item, so every
   synchronized item has a stable identifier, a modification date and a record of its deletion.
 - **Sync** (2026-12-05): a Settings page synchronizes the application's configuration and data with a

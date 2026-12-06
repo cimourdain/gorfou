@@ -1,6 +1,6 @@
 ## Default Permission
 
-Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones and the background task ones.
+Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones the background task ones and the log ones.
 
 #### This default permission set includes the following:
 
@@ -36,6 +36,8 @@ Allows every command of the template: is_portable, list_elements, the storage co
 - `allow-task-schedule-remove`
 - `allow-tasks-retention-set`
 - `allow-tasks-purge`
+- `allow-search-logs`
+- `allow-clear-logs`
 
 ## Permission Table
 
@@ -68,6 +70,32 @@ Enables the app_restart command without any pre-configured scope.
 <td>
 
 Denies the app_restart command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-clear-logs`
+
+</td>
+<td>
+
+Enables the clear_logs command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-clear-logs`
+
+</td>
+<td>
+
+Denies the clear_logs command without any pre-configured scope.
 
 </td>
 </tr>
@@ -432,6 +460,32 @@ Enables the list_elements command without any pre-configured scope.
 <td>
 
 Denies the list_elements command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:allow-search-logs`
+
+</td>
+<td>
+
+Enables the search_logs command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`template:deny-search-logs`
+
+</td>
+<td>
+
+Denies the search_logs command without any pre-configured scope.
 
 </td>
 </tr>

@@ -82,7 +82,7 @@ tasks (their Story adds it). `GORFOU_DATA_DIR` replaces the default folder and b
 | `<name>.damaged.json`              | a copy of an item found damaged                                | as the item was                           | no                                          |
 | `elements.json`                    | the example's elements (JSON implementation)                   | titles and values; ids and dates in clear | no                                          |
 | `*.sqlite`                         | the elements, with SQLite                                      | titles and values                         | no                                          |
-| the log files                      | the logs                                                       | **no**                                    | no                                          |
+| `logs.json`                        | the logs                                                       | yes                                       | no                                          |
 
 File and folder names, sizes and dates stay readable: hiding them is not a goal, and the data folder
 is the identifier's. A new file the application adds goes through `AppStorage` and is encrypted with

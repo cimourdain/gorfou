@@ -14,6 +14,12 @@ keep the paths of the versions they describe: follow them with those paths.
 
 ## Unreleased
 
+### The stored logs
+
+In your plugin's setup (`app/backend/src/lib.rs`), after building the storage, give it to the log
+store: `tauri_plugin_template::log_store::bind(storage.clone())`. The Settings' Logs section and the
+logger's sink come with `gorfou/`; the logs are saved encrypted when a password is set.
+
 ### The background task runner
 
 A task's `run` now receives a `report` function: `fn run(report: &Report) -> Result<(), String>` (with

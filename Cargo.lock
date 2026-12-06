@@ -4460,6 +4460,7 @@ dependencies = [
  "base64 0.22.1",
  "log",
  "postgres",
+ "regex",
  "rusqlite",
  "rustls",
  "serde",

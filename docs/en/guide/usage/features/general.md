@@ -50,8 +50,9 @@ titles and attributes of your elements. It does **not** hide:
 
 - the **names** of the files and of the folder, and their sizes and dates;
 - the **identifiers** of the elements and the dates they were modified, and how many there are;
-- the small file that says a password is set (`security.json`), which holds no secret;
-- the **logs**.
+- the small file that says a password is set (`security.json`), which holds no secret.
+
+The logs are encrypted with the rest.
 
 The mock data shipped with the application is not secret: anyone can read it in its source. Exports are
 not encrypted by this password either; see [Import/Export](./import-export.md) to protect one.

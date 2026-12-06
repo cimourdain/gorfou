@@ -4,7 +4,7 @@
 "$schema" = "schemas/schema.json"
 
 [default]
-description = "Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones and the background task ones."
+description = "Allows every command of the template: is_portable, list_elements, the storage commands, the import and export ones the password protection ones the data folder ones the background task ones and the log ones."
 permissions = ["allow-is-portable", "allow-list-elements",
   "allow-storage-load", "allow-storage-save", "allow-storage-delete",
   "allow-collection-get", "allow-collection-put", "allow-collection-remove",
@@ -16,4 +16,5 @@ permissions = ["allow-is-portable", "allow-list-elements",
   "allow-data-folder-request-move", "allow-data-folder-delete-previous",
   "allow-data-folder-open", "allow-app-restart",
   "allow-tasks-state", "allow-task-run", "allow-task-schedule-put", "allow-task-schedule-remove",
-  "allow-tasks-retention-set", "allow-tasks-purge"]
+  "allow-tasks-retention-set", "allow-tasks-purge",
+  "allow-search-logs", "allow-clear-logs"]
