@@ -239,10 +239,16 @@ onMounted(load)
 
     <section class="general-block" aria-labelledby="general-password">
       <h4 id="general-password">Password</h4>
-      <p class="general-warning" role="note">
-        This password cannot be recovered. If you forget it, your encrypted data is permanently
-        lost.
-      </p>
+      <div class="general-warning" role="note">
+        <svg class="general-warning-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3 2 21h20L12 3Z" />
+          <path d="M12 10v5M12 18v.5" />
+        </svg>
+        <p>
+          <strong>Warning:</strong> This password cannot be recovered. If you forget it, your
+          encrypted data is permanently lost.
+        </p>
+      </div>
       <form v-if="!encrypted" class="general-form" @submit.prevent="setPassword">
         <label>New password<input v-model="password" type="password" autocomplete="new-password" /></label>
         <label>Confirm the password<input v-model="confirmation" type="password" autocomplete="new-password" /></label>
@@ -303,10 +309,27 @@ onMounted(load)
   font-size: 13px;
 }
 .general-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   padding: 8px 12px;
   border: 1px solid var(--color-accent);
+  border-left-width: 4px;
   border-radius: 6px;
+  background: color-mix(in srgb, var(--color-accent) 15%, var(--color-surface));
+}
+.general-warning p {
   font-weight: 700;
+}
+.general-warning-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .general-actions {
   display: flex;
